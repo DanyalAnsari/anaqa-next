@@ -48,7 +48,6 @@ function getPreviousPeriodDate() {
 }
 
 export async function getDashboardStats(): Promise<DashboardStats> {
-	const now = new Date();
 	const thirtyDaysAgo = getComparisonDate();
 	const sixtyDaysAgo = getPreviousPeriodDate();
 
@@ -79,7 +78,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 		prevRevenueResult,
 		prevOrdersResult,
 		prevCustomersResult,
-		prevProductsResult,
 	] = await Promise.all([
 		// Revenue last 30 days
 		db

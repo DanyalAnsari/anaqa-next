@@ -2,7 +2,7 @@ import "server-only";
 
 import { db } from "@/database";
 import { category, product } from "@/database/schemas";
-import { eq, asc, count, sql, isNull } from "drizzle-orm";
+import { eq, asc, count } from "drizzle-orm";
 
 export interface CategoryItem {
 	id: string;
@@ -25,10 +25,6 @@ export interface CategoryOption {
 }
 
 export async function getCategories(): Promise<CategoryItem[]> {
-	const parentAlias = db
-		.select({ id: category.id, name: category.name })
-		.from(category)
-		.as("parent");
 
 	const categories = await db
 		.select({

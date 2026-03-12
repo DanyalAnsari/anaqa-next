@@ -36,42 +36,37 @@ export async function getWaitlist(filters: WaitlistFilters = {}) {
 		.where(whereClause);
 
 	const items = await db
-		.select()
+		.select({
+			id: waitlist.id,
+			email: waitlist.email,
+			userId: waitlist.userId,
+			productId: waitlist.productId,
+			variantSize: waitlist.variantSize,
+			notified: waitlist.notified,
+			notifiedAt: waitlist.notifiedAt,
+			createdAt: waitlist.createdAt,
+			productName: product.name,
+			userName: user.name,
+		})
 		.from(waitlist)
+		.leftJoin(product, eq(waitlist.productId, product.id))
+		.leftJoin(user, eq(waitlist.userId, user.id))
 		.where(whereClause)
 		.orderBy(desc(waitlist.createdAt))
 		.limit(pageSize)
 		.offset((page - 1) * pageSize);
 
-	const enriched: WaitlistItem[] = await Promise.all(
-		items.map(async (w) => {
-			const [productData, userData] = await Promise.all([
-				db
-					.select({ name: product.name })
-					.from(product)
-					.where(eq(product.id, w.productId))
-					.limit(1),
-				w.userId ?
-					db
-						.select({ name: user.name })
-						.from(user)
-						.where(eq(user.id, w.userId))
-						.limit(1)
-				:	Promise.resolve([]),
-			]);
-			return {
-				id: w.id,
-				email: w.email,
-				userName: userData[0]?.name ?? null,
-				productName: productData[0]?.name ?? "Unknown",
-				productId: w.productId,
-				variantSize: w.variantSize,
-				notified: w.notified,
-				notifiedAt: w.notifiedAt,
-				createdAt: w.createdAt,
-			};
-		}),
-	);
+	const enriched: WaitlistItem[] = items.map((w) => ({
+		id: w.id,
+		email: w.email,
+		userName: w.userName ?? null,
+		productName: w.productName ?? "Unknown",
+		productId: w.productId,
+		variantSize: w.variantSize,
+		notified: w.notified,
+		notifiedAt: w.notifiedAt,
+		createdAt: w.createdAt,
+	}));
 
 	return {
 		items: enriched,

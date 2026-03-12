@@ -58,11 +58,12 @@ function Stars({ rating }: { rating: number }) {
 }
 
 function formatDate(date: Date) {
+	const d = typeof date === "string" ? new Date(date) : date;
 	return new Intl.DateTimeFormat("en-US", {
 		month: "short",
 		day: "numeric",
 		year: "numeric",
-	}).format(date);
+	}).format(d);
 }
 
 export function ReviewsTable({

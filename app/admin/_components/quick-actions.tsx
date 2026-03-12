@@ -7,7 +7,6 @@ import {
 	Users,
 	Plus,
 	ArrowRight,
-	AlertTriangle,
 } from "lucide-react";
 
 interface QuickActionsProps {

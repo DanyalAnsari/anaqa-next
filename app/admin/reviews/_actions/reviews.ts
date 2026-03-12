@@ -2,7 +2,7 @@
 
 import { db } from "@/database";
 import { review, product } from "@/database/schemas";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
@@ -22,7 +22,7 @@ async function recalculateProductRating(productId: string) {
 			count: sql<number>`COUNT(*)`,
 		})
 		.from(review)
-		.where(eq(review.productId, productId));
+		.where(and(eq(review.productId, productId), eq(review.isApproved, true)));
 
 	await db
 		.update(product)
