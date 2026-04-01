@@ -51,22 +51,22 @@ export async function StoreHeader() {
 
 					{/* Actions */}
 					<div className="flex items-center space-x-1">
-						<Link href="/search">
-							<Button variant="ghost" size="icon" aria-label="Search">
+						<Button variant="ghost" size="icon" aria-label="Search" asChild>
+							<Link href="/search">
 								<Search className="h-5 w-5" />
-							</Button>
-						</Link>
+							</Link>
+						</Button>
 
 						<ThemeToggle />
 
 						{/* User Menu */}
 						{user ?
 							<UserMenu user={user} isAdmin={isAdmin} />
-						:	<Link href="/auth/sign-in" className="hidden sm:block">
-								<Button variant="ghost" size="icon" aria-label="Sign in">
+						:	<Button variant="ghost" size="icon" aria-label="Sign in" asChild >
+								<Link href="/auth/sign-in" className="hidden sm:block">
 									<User className="h-5 w-5" />
-								</Button>
-							</Link>
+								</Link>
+							</Button>
 						}
 
 						<CartButton itemCount={cartItemCount} />
