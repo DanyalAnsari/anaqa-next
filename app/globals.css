@@ -193,6 +193,10 @@
 		@apply py-16 md:py-24 lg:py-32;
 	}
 
+	.link {
+		@apply text-muted-foreground hover:text-foreground transition-colors
+	}
+
 	.text-balance {
 		text-wrap: balance;
 	}
