@@ -22,6 +22,24 @@ interface UserMenuProps {
 	isAdmin: boolean;
 }
 
+const userMenuItems = [
+	{
+		href: "/account",
+		icon: User,
+		label: "My Account",
+	},
+	{
+		href: "/account/orders",
+		icon: Package,
+		label: "My Orders",
+	},
+	{
+		href: "/account/wishlist",
+		icon: Heart,
+		label: "Wishlist",
+	},
+];
+
 export function UserMenu({ user, isAdmin }: UserMenuProps) {
 	return (
 		<DropdownMenu>
@@ -32,7 +50,7 @@ export function UserMenu({ user, isAdmin }: UserMenuProps) {
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-56">
 				<DropdownMenuLabel>
-					<div className="flex flex-col">
+					<div className="flex flex-col gap-0.5">
 						<span className="truncate">{user.name}</span>
 						<span className="text-xs font-normal text-muted-foreground truncate">
 							{user.email}
@@ -40,24 +58,14 @@ export function UserMenu({ user, isAdmin }: UserMenuProps) {
 					</div>
 				</DropdownMenuLabel>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem asChild>
-					<Link href="/account" className="cursor-pointer">
-						<User className="mr-2 h-4 w-4" />
-						My Account
-					</Link>
-				</DropdownMenuItem>
-				<DropdownMenuItem asChild>
-					<Link href="/account/orders" className="cursor-pointer">
-						<Package className="mr-2 h-4 w-4" />
-						My Orders
-					</Link>
-				</DropdownMenuItem>
-				<DropdownMenuItem asChild>
-					<Link href="/account/wishlist" className="cursor-pointer">
-						<Heart className="mr-2 h-4 w-4" />
-						Wishlist
-					</Link>
-				</DropdownMenuItem>
+				{userMenuItems.map((i) => (
+					<DropdownMenuItem asChild>
+						<Link href={i.href} className="cursor-pointer">
+							<i.icon className="mr-2 h-4 w-4" />
+							{i.label}
+						</Link>
+					</DropdownMenuItem>
+				))}
 				{isAdmin && (
 					<>
 						<DropdownMenuSeparator />
