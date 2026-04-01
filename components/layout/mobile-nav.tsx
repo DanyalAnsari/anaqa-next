@@ -15,6 +15,8 @@ import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { User } from "@/lib/auth-client";
+import { Separator } from "../ui/separator";
+import { BRAND } from "@/constants";
 
 interface MobileNavProps {
 	navigation: { name: string; href: string }[];
@@ -35,13 +37,14 @@ export function MobileNav({ navigation, user, isAdmin }: MobileNavProps) {
 					<Menu className="h-5 w-5" />
 				</Button>
 			</SheetTrigger>
-			<SheetContent side="left" className="w-[300px] sm:w-[350px] pl-4">
+			<SheetContent side="left" className="w-[240px] sm:w-[300px]">
 				<SheetHeader>
 					<SheetTitle className="text-left text-2xl font-medium tracking-tight">
-						Anāqa
+						{BRAND}
 					</SheetTitle>
 				</SheetHeader>
-				<nav className="mt-8 flex flex-col space-y-4">
+				<Separator />
+				<nav className="mt-8 flex flex-col space-y-1 pl-4">
 					{navigation.map((item) => (
 						<Link
 							key={item.name}
@@ -62,21 +65,18 @@ export function MobileNav({ navigation, user, isAdmin }: MobileNavProps) {
 
 					{user ?
 						<>
-							<Link
+							<UserLink
 								href="/account"
-								onClick={() => setOpen(false)}
-								className="text-lg font-medium py-2 text-muted-foreground hover:text-foreground transition-colors"
-							>
-								My Account
-							</Link>
+								action={() => setOpen(false)}
+								label="My Account"
+							/>
+
 							{isAdmin && (
-								<Link
+								<UserLink
 									href="/admin"
-									onClick={() => setOpen(false)}
-									className="text-lg font-medium py-2 text-muted-foreground hover:text-foreground transition-colors"
-								>
-									Admin Dashboard
-								</Link>
+									action={() => setOpen(false)}
+									label="Admin Dashboard"
+								/>
 							)}
 							<SignOutButton
 								variant="mobile"
@@ -84,20 +84,16 @@ export function MobileNav({ navigation, user, isAdmin }: MobileNavProps) {
 							/>
 						</>
 					:	<>
-							<Link
-								href="/auth/sign-in"
-								onClick={() => setOpen(false)}
-								className="text-lg font-medium py-2 text-muted-foreground hover:text-foreground transition-colors"
-							>
-								Sign In
-							</Link>
-							<Link
-								href="/auth/sign-up"
-								onClick={() => setOpen(false)}
-								className="text-lg font-medium py-2 text-muted-foreground hover:text-foreground transition-colors"
-							>
-								Create Account
-							</Link>
+							{[
+								{ href: "/auth/sign-in", label: "Sign In" },
+								{ href: "/auth/sign-up", label: "Create Account" },
+							].map((i) => (
+								<UserLink
+									href={i.href}
+									action={() => setOpen(false)}
+									label={i.label}
+								/>
+							))}
 						</>
 					}
 				</nav>
@@ -105,3 +101,21 @@ export function MobileNav({ navigation, user, isAdmin }: MobileNavProps) {
 		</Sheet>
 	);
 }
+
+const UserLink = ({
+	href,
+	label,
+	action,
+}: {
+	href: string;
+	label: string;
+	action: () => void;
+}) => (
+	<Link
+		href={href}
+		className="text-lg font-medium py-2 text-muted-foreground hover:text-foreground transition-colors"
+		onClick={action}
+	>
+		{label}
+	</Link>
+);
