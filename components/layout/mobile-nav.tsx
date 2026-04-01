@@ -111,11 +111,7 @@ const UserLink = ({
 	label: string;
 	action: () => void;
 }) => (
-	<Link
-		href={href}
-		className="text-lg font-medium py-2 text-muted-foreground hover:text-foreground transition-colors"
-		onClick={action}
-	>
+	<Link href={href} className="text-lg font-medium link py-2" onClick={action}>
 		{label}
 	</Link>
 );

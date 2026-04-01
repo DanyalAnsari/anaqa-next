@@ -62,7 +62,7 @@ export async function StoreHeader() {
 						{/* User Menu */}
 						{user ?
 							<UserMenu user={user} isAdmin={isAdmin} />
-						:	<Button variant="ghost" size="icon" aria-label="Sign in" asChild >
+						:	<Button variant="ghost" size="icon" aria-label="Sign in" asChild>
 								<Link href="/auth/sign-in" className="hidden sm:block">
 									<User className="h-5 w-5" />
 								</Link>
@@ -88,7 +88,7 @@ function DesktopNav({
 				<Link
 					key={item.name}
 					href={item.href}
-					className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors relative py-2"
+					className="link font-medium relative py-2"
 				>
 					{item.name}
 				</Link>
