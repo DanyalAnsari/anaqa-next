@@ -7,6 +7,10 @@
 		"shadcn": {
 			"command": "cmd",
 			"args": ["/c", "npx", "shadcn@latest", "mcp"]
+		},
+		"better-auth": {
+			"url": "https://mcp.better-auth.com/mcp",
+			"serverUrl": "https://mcp.better-auth.com/mcp"
 		}
 	}
 }
