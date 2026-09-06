@@ -39,10 +39,7 @@ export async function FeaturedProducts() {
               <span className="hairline-gold" />
               <span className="overline">Bestsellers</span>
             </div>
-            <h2
-              className="text-[clamp(1.8rem,4vw,3.2rem)] leading-[1.1] tracking-tight font-medium"
-              style={{ fontFamily: "var(--font-serif)" }}
-            >
+            <h2 className="text-[clamp(1.8rem,4vw,3.2rem)] leading-[1.1] tracking-tight font-medium font-serif">
               Most Loved Pieces
             </h2>
           </div>
@@ -61,7 +58,6 @@ export async function FeaturedProducts() {
               <div
                 key={item.id}
                 className="animate-fade-up"
-                style={{ animationDelay: `${Math.min(index * 60, 360)}ms` }}
               >
                 <ProductCard
                   product={{
