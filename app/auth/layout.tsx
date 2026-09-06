@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { BRAND } from "@/constants";
 
 export default function AuthLayout({
 	children,
@@ -19,7 +20,7 @@ export default function AuthLayout({
 				/>
 				<div className="relative z-10 flex flex-col justify-between p-12 w-full">
 					<Link href="/" className="text-2xl font-medium tracking-tight">
-						Anāqa
+						{BRAND}
 					</Link>
 					<div className="max-w-md">
 						<blockquote className="text-lg italic text-muted-foreground">
@@ -43,7 +44,7 @@ export default function AuthLayout({
 						href="/"
 						className="lg:hidden text-xl font-medium tracking-tight"
 					>
-						Anāqa
+						{BRAND}
 					</Link>
 					<div className="ml-auto">
 						<ThemeToggle />
@@ -57,7 +58,9 @@ export default function AuthLayout({
 
 				{/* Footer */}
 				<div className="p-4 lg:p-6 text-center text-sm text-muted-foreground">
-					<p>© {new Date().getFullYear()} Anāqa. All rights reserved.</p>
+					<p>
+						© {new Date().getFullYear()} {BRAND}. All rights reserved.
+					</p>
 				</div>
 			</div>
 		</div>

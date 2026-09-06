@@ -8,15 +8,20 @@ import { toast } from "sonner";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, FieldLabel, FieldError } from "@/components/ui/field";
+import {
+	Field,
+	FieldLabel,
+	FieldError,
+	FieldGroup,
+} from "@/components/ui/field";
 
 import { LoginInput, loginSchema } from "@/lib/validations";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 
 export function SignInForm() {
 	const router = useRouter();
-	const [isLoading, setIsLoading] = useState(false);
 	const [showPassword, setShowPassword] = useState(false);
 
 	const form = useForm<LoginInput>({
@@ -26,7 +31,6 @@ export function SignInForm() {
 	});
 
 	async function onSubmit(data: LoginInput) {
-		setIsLoading(true);
 		try {
 			const { data: authData, error } = await authClient.signIn.email({
 				email: data.email,
@@ -49,84 +53,96 @@ export function SignInForm() {
 			}
 			const userName = authData?.user?.name?.trim();
 			toast.success(userName ? `Welcome back, ${userName}!` : "Welcome back!");
-		} catch (error) {
+		} catch {
 			toast.error("Failed to sign in");
 		} finally {
-			setIsLoading(false);
 			form.resetField("password");
 		}
 	}
 
 	return (
 		<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-			<Controller
-				name="email"
-				control={form.control}
-				render={({ field, fieldState }) => (
-					<Field data-invalid={fieldState.invalid}>
-						<FieldLabel htmlFor={field.name}>Email</FieldLabel>
-						<Input
-							{...field}
-							id={field.name}
-							type="email"
-							aria-invalid={fieldState.invalid}
-							placeholder="you@example.com"
-							autoComplete="email"
-							disabled={isLoading}
-						/>
-						{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-					</Field>
-				)}
-			/>
-
-			<Controller
-				name="password"
-				control={form.control}
-				render={({ field, fieldState }) => (
-					<Field data-invalid={fieldState.invalid}>
-						<div className="flex items-center justify-between">
-							<FieldLabel htmlFor={field.name}>Password</FieldLabel>
-							<Link
-								href="/auth/forgot-password"
-								className="text-sm text-muted-foreground hover:text-foreground"
-							>
-								Forgot password?
-							</Link>
-						</div>
-						<div className="relative">
+			<FieldGroup>
+				<Controller
+					name="email"
+					control={form.control}
+					render={({ field, fieldState }) => (
+						<Field data-invalid={fieldState.invalid}>
+							<FieldLabel htmlFor={field.name}>Email</FieldLabel>
 							<Input
 								{...field}
 								id={field.name}
-								type={showPassword ? "text" : "password"}
+								type="email"
+								placeholder="you@example.com"
+								autoComplete="email"
+								disabled={form.formState.isSubmitting}
 								aria-invalid={fieldState.invalid}
-								placeholder="••••••••"
-								autoComplete="current-password"
-								disabled={isLoading}
 							/>
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon"
-								className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-								onClick={() => setShowPassword(!showPassword)}
-								aria-label={showPassword ? "Hide password" : "Show password"}
-							>
-								{showPassword ?
-									<EyeOff className="h-4 w-4 text-muted-foreground" />
-								:	<Eye className="h-4 w-4 text-muted-foreground" />}
-								<span className="sr-only">
-									{showPassword ? "Hide password" : "Show password"}
-								</span>
-							</Button>
-						</div>
-						{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-					</Field>
-				)}
-			/>
+							{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+						</Field>
+					)}
+				/>
 
-			<Button type="submit" className="w-full" size="lg" disabled={isLoading}>
-				{isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-				Sign In
+				<Controller
+					name="password"
+					control={form.control}
+					render={({ field, fieldState }) => (
+						<Field data-invalid={fieldState.invalid}>
+							<div className="flex items-center justify-between">
+								<FieldLabel htmlFor={field.name}>Password</FieldLabel>
+								<Link
+									href="/auth/forgot-password"
+									className="text-sm text-muted-foreground hover:text-foreground hover:underline"
+								>
+									Forgot password?
+								</Link>
+							</div>
+							<InputGroup>
+								<InputGroupInput
+									{...field}
+									id={field.name}
+									type={showPassword ? "text" : "password"}
+									placeholder="••••••••"
+									autoComplete="current-password"
+									aria-invalid={fieldState.invalid}
+									disabled={form.formState.isSubmitting}
+								/>
+								<InputGroupAddon align="inline-end">
+									<InputGroupButton
+										variant="ghost"
+										onClick={() => setShowPassword((v) => !v)}
+										className="text-muted-foreground hover:bg-transparent hover:text-foreground"
+										aria-label={
+											showPassword ? "Hide password" : "Show password"
+										}
+									>
+										{showPassword ?
+											<EyeOff className="h-4 w-4" />
+										:	<Eye className="h-4 w-4" />}
+										<span className="sr-only">
+											{showPassword ? "Hide password" : "Show password"}
+										</span>
+									</InputGroupButton>
+								</InputGroupAddon>
+							</InputGroup>
+							{fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+						</Field>
+					)}
+				/>
+			</FieldGroup>
+
+			<Button
+				type="submit"
+				className="w-full"
+				size="lg"
+				disabled={form.formState.isSubmitting}
+			>
+				{form.formState.isSubmitting ?
+					<>
+						<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+						Signing in…
+					</>
+				:	"Sign In"}
 			</Button>
 		</form>
 	);
