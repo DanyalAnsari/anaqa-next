@@ -8,26 +8,19 @@ import {
 	SheetHeader,
 	SheetTitle,
 	SheetTrigger,
-	SheetFooter,
 } from "@/components/ui/sheet";
 import { SlidersHorizontal } from "lucide-react";
-import { ProductFilters } from "./product-filters";
+import { Category, ProductFilters } from "./product-filters";
 
 interface MobileFiltersProps {
-	categories: { id: string; name: string; slug: string }[];
+	categories: Category[];
 	sizes: string[];
-	currentParams: Record<string, string | undefined>;
-	onParamChange: (updates: Record<string, string | undefined>) => void;
-	onClearAll: () => void;
 	activeFilterCount: number;
 }
 
 export function MobileFilters({
 	categories,
 	sizes,
-	currentParams,
-	onParamChange,
-	onClearAll,
 	activeFilterCount,
 }: MobileFiltersProps) {
 	const [open, setOpen] = useState(false);
@@ -50,21 +43,8 @@ export function MobileFilters({
 					<SheetTitle>Filters</SheetTitle>
 				</SheetHeader>
 				<div className="py-6">
-					<ProductFilters
-						categories={categories}
-						sizes={sizes}
-						currentParams={currentParams}
-						onParamChange={(updates) => {
-							onParamChange(updates);
-						}}
-						onClearAll={onClearAll}
-					/>
+					<ProductFilters categories={categories} sizes={sizes} />
 				</div>
-				<SheetFooter className="absolute bottom-0 left-0 right-0 p-4 bg-background border-t">
-					<Button onClick={() => setOpen(false)} className="w-full">
-						View Results
-					</Button>
-				</SheetFooter>
 			</SheetContent>
 		</Sheet>
 	);

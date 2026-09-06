@@ -2,10 +2,11 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { db } from "@/database";
-import { collection, product, productImage } from "@/database/schemas";
+import { collection, product } from "@/database/schemas";
+import { getProductsPrimaryImages } from "@/database/data/products";
 import { eq, and, desc } from "drizzle-orm";
 import { ProductCard } from "@/components/shared/product-card";
-import { ProductImage as ProductImg } from "@/components/ui/image";
+import Image from "next/image";
 
 interface CollectionDetailPageProps {
 	params: Promise<{ slug: string }>;
@@ -49,41 +50,24 @@ export default async function CollectionDetailPage({
 		.where(and(eq(product.collectionId, coll.id), eq(product.isActive, true)))
 		.orderBy(desc(product.createdAt));
 
-	// Fetch primary images
 	const productIds = products.map((p) => p.id);
-	const primaryImages =
-		productIds.length > 0 ?
-			await db
-				.select({
-					productId: productImage.productId,
-					filePath: productImage.filePath,
-					altText: productImage.altText,
-				})
-				.from(productImage)
-				.where(eq(productImage.position, 0))
-		:	[];
+	const primaryImages = await getProductsPrimaryImages(productIds);
+	const imageMap = new Map(primaryImages.map((img) => [img.productId, img.filePath]));
 
-	const imageMap = new Map(
-		primaryImages
-			.filter((img) => productIds.includes(img.productId))
-			.map((img) => [img.productId, img]),
-	);
-
-	const serialized = products.map((p) => {
-		const img = imageMap.get(p.id);
-		return {
-			id: p.id,
-			name: p.name,
-			slug: p.slug,
-			price: Number(p.price),
-			comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
-			averageRating: Number(p.averageRating),
-			reviewCount: p.reviewCount,
-			totalStock: p.totalStock,
-			imageFilePath: img?.filePath ?? null,
-			imageAlt: img?.altText ?? p.name,
-		};
-	});
+	const serialized = products.map((p) => ({
+		id: p.id,
+		name: p.name,
+		slug: p.slug,
+		price: Number(p.price),
+		comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
+		averageRating: Number(p.averageRating),
+		reviewCount: p.reviewCount,
+		totalStock: p.totalStock,
+		image: {
+			filePath: imageMap.get(p.id) ?? "",
+			altText: p.name,
+		},
+	}));
 
 	return (
 		<div className="animate-in fade-in duration-500">
@@ -91,14 +75,13 @@ export default async function CollectionDetailPage({
 			<section className="relative">
 				{coll.imageFilePath && (
 					<div className="absolute inset-0">
-						<ProductImg
-							filePath={coll.imageFilePath}
+						<Image
+							src={coll.imageFilePath}
 							alt={coll.name}
 							width={1920}
 							height={600}
 							priority
 							className="w-full h-full object-cover"
-							transforms="w-1920,h-600,c-at_max,q-80"
 						/>
 					</div>
 				)}
@@ -143,7 +126,7 @@ export default async function CollectionDetailPage({
 						</p>
 					</div>
 
-					{serialized.length === 0 ?
+					{serialized.length === 0 ? (
 						<div className="text-center py-16">
 							<h3 className="text-lg font-medium mb-2">
 								No products in this collection yet
@@ -152,12 +135,13 @@ export default async function CollectionDetailPage({
 								Check back soon for new additions.
 							</p>
 						</div>
-					:	<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+					) : (
+						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
 							{serialized.map((p, idx) => (
 								<ProductCard key={p.id} product={p} priority={idx < 4} />
 							))}
 						</div>
-					}
+					)}
 				</div>
 			</section>
 		</div>

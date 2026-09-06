@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
 import { CartClient } from "./_components/cart-client";
 import { ProductCard } from "@/components/shared/product-card";
-import { getCartData, getRecommendedProducts } from "./lib/data/cart";
+import { getCartData, getRecommendedProducts } from "@/database/data/cart";
+import { getServerSession } from "@/lib/actions";
 
 export default async function CartPage() {
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
-
-	const user = session?.user;
-	const { items, subtotal, itemCount, couponCode } = await getCartData(
-		user?.id,
-	);
-	const recommended = await getRecommendedProducts();
+	const [session, recommended] = await Promise.all([
+		getServerSession(),
+		getRecommendedProducts(),
+	]);
+	const { items } = await getCartData(session?.user?.id);
+	const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
 	return (
 		<div className="animate-in fade-in duration-500">
@@ -31,7 +27,7 @@ export default async function CartPage() {
 					</nav>
 					<h1 className="text-2xl md:text-3xl font-medium">
 						Shopping Cart
-						{itemCount > 0 && (
+						{itemCount && itemCount > 0 && (
 							<span className="text-lg font-normal text-muted-foreground ml-2">
 								({itemCount} {itemCount === 1 ? "item" : "items"})
 							</span>
@@ -43,12 +39,7 @@ export default async function CartPage() {
 			{/* Cart Content */}
 			<section className="py-8 md:py-12">
 				<div className="container-wide">
-					<CartClient
-						items={items}
-						subtotal={subtotal}
-						isAuthenticated={!!user}
-						couponCode={couponCode}
-					/>
+			<CartClient isAuthenticated={!!session?.user} />
 				</div>
 			</section>
 

@@ -1,5 +1,6 @@
 import { db } from "@/database";
-import { product, productImage, category } from "@/database/schemas";
+import { product, category } from "@/database/schemas";
+import { getProductsPrimaryImages } from "@/database/data/products";
 import { eq, and, sql, asc } from "drizzle-orm";
 import { SearchClient } from "./_components/search-client";
 
@@ -50,41 +51,24 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 			)
 			.limit(20);
 
-		// Fetch images
-		const ids = searchResults.map((p) => p.id);
-		const images =
-			ids.length > 0 ?
-				await db
-					.select({
-						productId: productImage.productId,
-						filePath: productImage.filePath,
-						altText: productImage.altText,
-					})
-					.from(productImage)
-					.where(eq(productImage.position, 0))
-			:	[];
+		const productIds = searchResults.map((p) => p.id);
+		const primaryImages = await getProductsPrimaryImages(productIds);
+		const imageMap = new Map(primaryImages.map((img) => [img.productId, img.filePath]));
 
-		const imageMap = new Map(
-			images
-				.filter((i) => ids.includes(i.productId))
-				.map((i) => [i.productId, i]),
-		);
-
-		results = searchResults.map((p) => {
-			const img = imageMap.get(p.id);
-			return {
-				id: p.id,
-				name: p.name,
-				slug: p.slug,
-				price: Number(p.price),
-				comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
-				averageRating: Number(p.averageRating),
-				reviewCount: p.reviewCount,
-				totalStock: p.totalStock,
-				imageFilePath: img?.filePath ?? null,
-				imageAlt: img?.altText ?? p.name,
-			};
-		});
+		results = searchResults.map((p) => ({
+			id: p.id,
+			name: p.name,
+			slug: p.slug,
+			price: Number(p.price),
+			comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
+			averageRating: Number(p.averageRating),
+			reviewCount: p.reviewCount,
+			totalStock: p.totalStock,
+			image: {
+				filePath: imageMap.get(p.id) ?? "",
+				altText: p.name,
+			},
+		}));
 	}
 
 	return (

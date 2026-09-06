@@ -18,28 +18,24 @@ import {
 import { ShoppingBag, Loader2, ChevronRight, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
-import { clearCart } from "../actions";
+import { calculateOrderTotals, SHIPPING_THRESHOLD } from "@/lib/checkout";
 import { CartItemRow } from "./cart-item-row";
-import type { CartItemData } from "../lib/data/cart";
+import {
+	useCartStore,
+	useCartSubtotal,
+} from "@/components/providers/cart-store-provider";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 interface CartClientProps {
-	items: CartItemData[];
-	subtotal: number;
 	isAuthenticated: boolean;
-	couponCode: string | null;
 }
 
-const SHIPPING_THRESHOLD = 200;
-const SHIPPING_COST = 25;
-const VAT_RATE = 0.15;
-
-export function CartClient({
-	items,
-	subtotal,
-	isAuthenticated,
-	couponCode,
-}: CartClientProps) {
+export function CartClient({ isAuthenticated }: CartClientProps) {
 	const [isClearing, startClearTransition] = useTransition();
+	const items = useCartStore((s) => s.items);
+	const subtotal = useCartSubtotal();
+	const couponCode = useCartStore((s) => s.couponCode);
+	const clearItems = useCartStore((s) => s.clearItems);
 
 	// Empty / unauthenticated state
 	if (!isAuthenticated || items.length === 0) {
@@ -64,13 +60,11 @@ export function CartClient({
 		);
 	}
 
-	const shipping = subtotal >= SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
-	const tax = (subtotal + shipping) * VAT_RATE;
-	const total = subtotal + shipping + tax;
+	const { shipping, tax, total } = calculateOrderTotals(subtotal);
 
 	const handleClearCart = () => {
 		startClearTransition(async () => {
-			const result = await clearCart();
+			const result = await clearItems();
 			if (result.success) {
 				toast.success("Cart cleared");
 			} else {
@@ -121,11 +115,22 @@ export function CartClient({
 						</AlertDialog>
 					</div>
 
-					<div className="divide-y">
-						{items.map((item) => (
-							<CartItemRow key={item.id} item={item} />
-						))}
-					</div>
+					<Table>
+						<TableHeader>
+							<TableRow>
+								<TableHead className="w-[45%]">Product</TableHead>
+								<TableHead className="w-[15%]">Price</TableHead>
+								<TableHead className="w-[20%]">Quantity</TableHead>
+								<TableHead className="w-[15%]">Total</TableHead>
+								<TableHead className="w-[5%]" />
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{items.map((item) => (
+								<CartItemRow key={item.id} item={item} variant="page" />
+							))}
+						</TableBody>
+					</Table>
 				</div>
 
 				<div className="mt-6">

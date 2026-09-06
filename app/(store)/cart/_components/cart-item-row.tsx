@@ -8,9 +8,8 @@ import { Minus, Plus, Trash2, Loader2, Package } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/utils";
-import { buildImageKitUrl } from "@/components/ui/image";
 import { updateCartItemQuantity, removeCartItem } from "../actions";
-import type { CartItemData } from "../lib/data/cart";
+import type { CartItemData } from "../_lib/types";
 
 interface CartItemRowProps {
 	item: CartItemData;
@@ -21,15 +20,7 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
 	const [isUpdating, startUpdateTransition] = useTransition();
 	const [isRemoving, startRemoveTransition] = useTransition();
 
-	const imageUrl =
-		item.imageFilePath ?
-			buildImageKitUrl(
-				item.imageFilePath,
-				variant === "drawer" ?
-					"w-128,h-160,c-at_max,q-70"
-				:	"w-256,h-320,c-at_max,q-80",
-			)
-		:	null;
+	const imageUrl = item.imageFilePath ?? null;
 
 	const handleUpdateQuantity = (newQuantity: number) => {
 		if (newQuantity < 1 || newQuantity > item.currentStock) return;

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useMemo, useEffect, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -21,7 +20,6 @@ import {
 	Ruler,
 	CheckCircle,
 	Share2,
-	Link as LinkIcon,
 	Copy,
 } from "lucide-react";
 import {
@@ -32,30 +30,39 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import {
-	addToCart,
-	addToWishlist,
-	joinWaitlist,
-} from "./product-action-server";
-import { openCartDrawer } from "@/app/(store)/cart/_components/cart-drawer";
+import { addToWishlist, joinWaitlist } from "../_actions/product-actions";
+import { useCartStore } from "@/components/providers/cart-store-provider";
 
 interface Variant {
 	id: string;
 	size: string;
 	stock: number;
 	sku: string;
+	isPrimary?: boolean;
+	variantImages?: Array<{
+		image_path: string;
+		primary: boolean;
+	}>;
 }
 
 interface ProductActionsProps {
 	product: {
 		id: string;
 		name: string;
+		price: string;
+		slug: string;
+		isActive: boolean;
 		variants: Variant[];
+		images?: {
+			id: string;
+			filePath: string;
+			altText: string | null;
+			position: number;
+		}[];
 	};
 }
 
 export function ProductActions({ product }: ProductActionsProps) {
-	const router = useRouter();
 	const [selectedSize, setSelectedSize] = useState<string | null>(null);
 	const [quantity, setQuantity] = useState(1);
 	const [justAdded, setJustAdded] = useState(false);
@@ -64,6 +71,8 @@ export function ProductActions({ product }: ProductActionsProps) {
 	const [isAddingToCart, startCartTransition] = useTransition();
 	const [isAddingToWishlist, startWishlistTransition] = useTransition();
 	const [isJoiningWaitlist, startWaitlistTransition] = useTransition();
+	const openCartDrawer = useCartStore((s) => s.openDrawer);
+	const addToCart = useCartStore((s) => s.addItem);
 
 	const selectedVariant = useMemo(() => {
 		if (!selectedSize) return null;
@@ -75,15 +84,15 @@ export function ProductActions({ product }: ProductActionsProps) {
 		if (product.variants.length === 1 && !selectedSize) {
 			setSelectedSize(product.variants[0].size);
 		}
-	}, [product.variants, selectedSize]);
+	}, [product.variants]);
 
 	// Reset quantity on size change
 	useEffect(() => {
 		setQuantity(1);
 	}, [selectedSize]);
 
-	const maxQuantity = selectedVariant?.stock ?? 10;
-	const isOutOfStock = selectedVariant ? selectedVariant.stock === 0 : false;
+	const maxQuantity = selectedVariant?.stock ?? 0;
+	const isOutOfStock = selectedVariant?.stock === 0;
 
 	const handleAddToCart = () => {
 		if (!selectedSize) {
@@ -92,7 +101,23 @@ export function ProductActions({ product }: ProductActionsProps) {
 		}
 
 		startCartTransition(async () => {
-			const result = await addToCart(product.id, selectedSize!, quantity);
+			const result = await addToCart({
+				id: `${product.id}-${selectedSize}`,
+				productId: product.id,
+				size: selectedSize,
+				quantity,
+				price: Number(product.price),
+				productName: product.name,
+				productSlug: product.slug,
+				productIsActive: product.isActive,
+				currentStock: selectedVariant?.stock ?? 0,
+				imageFilePath:
+					selectedVariant?.variantImages?.find((img) => img.primary)?.image_path ??
+					selectedVariant?.variantImages?.[0]?.image_path ??
+					product.images?.[0]?.filePath ??
+					null,
+				imageAlt: product.images?.[0]?.altText ?? product.name,
+			});
 			if (result.success) {
 				setJustAdded(true);
 				toast.success("Added to cart!", {
@@ -103,9 +128,8 @@ export function ProductActions({ product }: ProductActionsProps) {
 					},
 				});
 				setTimeout(() => setJustAdded(false), 2000);
-				router.refresh();
 			} else {
-				toast.error(result.error);
+				toast.error(result.error || "Failed to add to cart");
 			}
 		});
 	};
@@ -125,7 +149,7 @@ export function ProductActions({ product }: ProductActionsProps) {
 		if (!selectedSize) return;
 
 		startWaitlistTransition(async () => {
-			const result = await joinWaitlist(product.id, selectedSize!);
+			const result = await joinWaitlist(product.id, selectedSize);
 			if (result.success) {
 				setWaitlistSubscribed(true);
 				toast.success("You're on the list!", {
@@ -287,9 +311,6 @@ export function ProductActions({ product }: ProductActionsProps) {
 				:	<Button
 						size="lg"
 						onClick={handleAddToCart}
-						disabled={
-							!selectedVariant || selectedVariant.stock === 0 || isAddingToCart
-						}
 						className={cn(
 							"w-full h-14 text-base transition-all",
 							justAdded && "bg-green-600 hover:bg-green-600",

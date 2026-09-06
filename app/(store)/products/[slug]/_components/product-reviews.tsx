@@ -9,7 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { Star, Send, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { submitReview } from "./product-action-server";
+import { submitReview } from "../_actions/product-actions";
 
 interface ReviewData {
 	id: string;
@@ -17,13 +17,12 @@ interface ReviewData {
 	title: string;
 	comment: string;
 	isVerifiedPurchase: boolean;
-	createdAt: Date;
+	createdAt: string;
 	userName: string;
 }
 
 interface ProductReviewsProps {
 	productId: string;
-	productName: string;
 	reviews: ReviewData[];
 	totalReviews: number;
 	averageRating: number;
@@ -31,7 +30,6 @@ interface ProductReviewsProps {
 
 export function ProductReviews({
 	productId,
-	productName,
 	reviews,
 	totalReviews,
 	averageRating,
@@ -76,7 +74,7 @@ export function ProductReviews({
 			)}
 
 			{/* Review Form */}
-			<ReviewForm productId={productId} productName={productName} />
+			<ReviewForm productId={productId} />
 
 			{/* Reviews List */}
 			{reviews.length === 0 ?
@@ -139,10 +137,8 @@ function ReviewCard({ review }: { review: ReviewData }) {
 
 function ReviewForm({
 	productId,
-	productName,
 }: {
 	productId: string;
-	productName: string;
 }) {
 	const [rating, setRating] = useState(0);
 	const [hovered, setHovered] = useState(0);

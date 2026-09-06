@@ -17,8 +17,10 @@ interface Product {
 	averageRating: number;
 	reviewCount: number;
 	totalStock: number;
-	imageFilePath: string | null;
-	imageAlt: string;
+	image: {
+		filePath: string;
+		altText: string;
+	};
 }
 
 interface Category {

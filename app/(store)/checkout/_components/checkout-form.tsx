@@ -1,0 +1,70 @@
+"use client";
+
+import { useActionState } from "react";
+import Link from "next/link";
+import { Loader2, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet, FieldTitle } from "@/components/ui/field";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { formatPrice } from "@/lib/utils";
+import { placeOrder, type CheckoutState } from "../actions";
+
+type Address = { id: string; label: string; fullName: string; phone: string; street: string; city: string; state: string; postalCode: string; country: string; isDefault: boolean };
+type Item = { id: string; productName: string; size: string; quantity: number; price: number };
+
+const initialState: CheckoutState = { error: null };
+
+export function CheckoutForm({ addresses, items, subtotal, shipping, tax, total }: { addresses: Address[]; items: Item[]; subtotal: number; shipping: number; tax: number; total: number }) {
+	const [state, action, pending] = useActionState(placeOrder, initialState);
+	const defaultAddress = addresses.find((address) => address.isDefault) ?? addresses[0];
+
+	return (
+		<form action={action} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+			<div className="flex flex-col gap-6">
+				<Card>
+					<CardHeader><CardTitle>Delivery address</CardTitle><CardDescription>Select a saved address for this order.</CardDescription></CardHeader>
+					<CardContent>
+						<FieldSet>
+							<FieldLegend className="sr-only">Delivery address</FieldLegend>
+							<FieldGroup>
+								{addresses.map((address) => (
+									<Field key={address.id} orientation="horizontal" className="rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+										<input id={address.id} name="addressId" type="radio" value={address.id} defaultChecked={address.id === defaultAddress.id} className="size-4 accent-primary" />
+										<FieldContent><FieldLabel htmlFor={address.id}>{address.label}</FieldLabel><FieldDescription>{address.fullName} · {address.street}, {address.city}, {address.state} {address.postalCode}<br />{address.phone}</FieldDescription></FieldContent>
+									</Field>
+								))}
+							</FieldGroup>
+						</FieldSet>
+					</CardContent>
+				</Card>
+
+				<Card>
+					<CardHeader><CardTitle>Payment</CardTitle><CardDescription>Cash on delivery is currently available.</CardDescription></CardHeader>
+					<CardContent><FieldSet><FieldLegend className="sr-only">Payment method</FieldLegend><Field orientation="horizontal" className="rounded-lg border border-primary bg-primary/5 p-4"><input id="cod" name="paymentMethod" type="radio" value="cod" defaultChecked className="size-4 accent-primary" /><FieldContent><FieldLabel htmlFor="cod">Cash on delivery</FieldLabel><FieldDescription>Pay when your order arrives.</FieldDescription></FieldContent></Field></FieldSet></CardContent>
+				</Card>
+
+				<Card>
+					<CardHeader><CardTitle>Order note</CardTitle><CardDescription>Optional instructions for delivery.</CardDescription></CardHeader>
+					<CardContent><Textarea name="note" maxLength={500} placeholder="e.g. Call when you arrive" /></CardContent>
+				</Card>
+			</div>
+
+			<Card className="h-fit lg:sticky lg:top-24">
+				<CardHeader><CardTitle>Order summary</CardTitle></CardHeader>
+				<CardContent className="flex flex-col gap-4">
+					<div className="flex flex-col gap-3 text-sm">{items.map((item) => <div key={item.id} className="flex justify-between gap-4"><span className="min-w-0">{item.productName} <span className="text-muted-foreground">· {item.size} × {item.quantity}</span></span><span>{formatPrice(item.price * item.quantity)}</span></div>)}</div>
+					<Separator />
+					<div className="flex flex-col gap-2 text-sm"><div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatPrice(subtotal)}</span></div><div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span>{shipping ? formatPrice(shipping) : "Free"}</span></div><div className="flex justify-between"><span className="text-muted-foreground">VAT</span><span>{formatPrice(tax)}</span></div><div className="flex justify-between pt-2 text-base font-semibold"><span>Total</span><span>{formatPrice(total)}</span></div></div>
+					<Field orientation="horizontal"><Checkbox id="terms" name="terms" value="on" required /><FieldContent><FieldLabel htmlFor="terms">I agree to the terms and conditions</FieldLabel></FieldContent></Field>
+					{state.error && <FieldError>{state.error}</FieldError>}
+					<Button type="submit" size="lg" disabled={pending} className="w-full">{pending && <Loader2 data-icon="inline-start" className="animate-spin" />}Place order</Button>
+					<FieldTitle className="justify-center text-muted-foreground"><ShieldCheck className="size-4" />Secure checkout</FieldTitle>
+					<Button variant="outline" asChild className="w-full"><Link href="/cart">Return to cart</Link></Button>
+				</CardContent>
+			</Card>
+		</form>
+	);
+}

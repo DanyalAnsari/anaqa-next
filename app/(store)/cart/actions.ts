@@ -1,19 +1,28 @@
 "use server";
 
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-import { db } from "@/database";
-import { cart, cartItem, product } from "@/database/schemas";
-import { eq, and } from "drizzle-orm";
+import { z } from "zod";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { nanoid } from "nanoid";
+import { db } from "@/database";
+import { cart, cartItem, product, productVariant } from "@/database/schemas";
+import { getServerSession } from "@/lib/auth/server";
 
-type ActionResult = { success: true } | { success: false; error: string };
+type ActionResult =
+	| { success: true; itemId?: string }
+	| { success: false; error: string };
 
-async function getAuthUserId(): Promise<string> {
-	const session = await auth.api.getSession({ headers: await headers() });
-	if (!session?.user?.id) throw new Error("Unauthorized");
-	return session.user.id;
+const addToCartSchema = z.object({
+	productId: z.string().uuid(),
+	size: z.enum(["XS", "S", "M", "L", "XL", "XXL"]),
+	quantity: z.number().int().min(1),
+});
+
+const cartItemIdSchema = z.string().uuid();
+const quantitySchema = z.number().int().min(1);
+
+async function getAuthUserId() {
+	const session = await getServerSession();
+	return session?.user?.id;
 }
 
 async function getUserCart(userId: string) {
@@ -25,67 +34,88 @@ async function getUserCart(userId: string) {
 	return userCart;
 }
 
+function revalidateCart() {
+	revalidatePath("/", "layout");
+	revalidatePath("/cart");
+}
+
 export async function addToCart(
 	productId: string,
 	size: string,
 	quantity: number,
 ): Promise<ActionResult> {
+	const parsed = addToCartSchema.safeParse({ productId, size, quantity });
+	if (!parsed.success) return { success: false, error: "Invalid cart item" };
+
 	try {
 		const userId = await getAuthUserId();
+		if (!userId) return { success: false, error: "Please sign in to add items" };
 
-		// Get or create cart
-		let userCart = await getUserCart(userId);
-		if (!userCart) {
-			const cartId = nanoid();
-			await db.insert(cart).values({ id: cartId, userId });
-			userCart = { id: cartId };
-		}
+		const [variant] = await db
+			.select({ id: productVariant.id, price: product.price, stock: productVariant.stock })
+			.from(productVariant)
+			.innerJoin(product, eq(productVariant.productId, product.id))
+			.where(
+				and(
+					eq(productVariant.productId, parsed.data.productId),
+					eq(productVariant.size, parsed.data.size),
+					eq(product.isActive, true),
+				),
+			)
+			.limit(1);
 
-		// Check if item already exists
+		if (!variant) return { success: false, error: "Product is unavailable" };
+
+		await db
+			.insert(cart)
+			.values({ userId })
+			.onConflictDoNothing({ target: cart.userId });
+
+		const userCart = await getUserCart(userId);
+		if (!userCart) return { success: false, error: "Failed to create cart" };
+
 		const [existing] = await db
 			.select({ id: cartItem.id, quantity: cartItem.quantity })
 			.from(cartItem)
 			.where(
 				and(
 					eq(cartItem.cartId, userCart.id),
-					eq(cartItem.productId, productId),
-					eq(cartItem.size, size as any),
+					eq(cartItem.productVariantId, variant.id),
+					eq(cartItem.size, parsed.data.size),
 				),
 			)
 			.limit(1);
 
+		const nextQuantity = (existing?.quantity ?? 0) + parsed.data.quantity;
+		if (nextQuantity > variant.stock) {
+			return { success: false, error: "Requested quantity is unavailable" };
+		}
+
 		if (existing) {
 			await db
 				.update(cartItem)
-				.set({ quantity: existing.quantity + quantity })
+				.set({ quantity: nextQuantity })
 				.where(eq(cartItem.id, existing.id));
-		} else {
-			const [prod] = await db
-				.select({ price: product.price })
-				.from(product)
-				.where(eq(product.id, productId))
-				.limit(1);
-
-			if (!prod) return { success: false, error: "Product not found" };
-
-			await db.insert(cartItem).values({
-				id: nanoid(),
-				cartId: userCart.id,
-				productId,
-				size: size as any,
-				quantity,
-				price: prod.price,
-			});
+			revalidateCart();
+			return { success: true, itemId: existing.id };
 		}
 
-		revalidatePath("/", "layout");
-		return { success: true };
+		const [newItem] = await db
+			.insert(cartItem)
+			.values({
+				cartId: userCart.id,
+				productVariantId: variant.id,
+				size: parsed.data.size,
+				quantity: parsed.data.quantity,
+				price: variant.price,
+			})
+			.returning({ id: cartItem.id });
+
+		revalidateCart();
+		return { success: true, itemId: newItem.id };
 	} catch (error) {
 		console.error("Add to cart error:", error);
-		return {
-			success: false,
-			error: error instanceof Error ? error.message : "Failed to add to cart",
-		};
+		return { success: false, error: "Failed to add item" };
 	}
 }
 
@@ -93,93 +123,90 @@ export async function updateCartItemQuantity(
 	cartItemId: string,
 	quantity: number,
 ): Promise<ActionResult> {
+	if (!cartItemIdSchema.safeParse(cartItemId).success || !quantitySchema.safeParse(quantity).success) {
+		return { success: false, error: "Invalid cart item" };
+	}
+
 	try {
 		const userId = await getAuthUserId();
+		if (!userId) return { success: false, error: "Please sign in to update items" };
 
 		const [item] = await db
-			.select({ cartId: cartItem.cartId })
+			.select({ id: cartItem.id, stock: productVariant.stock })
 			.from(cartItem)
-			.where(eq(cartItem.id, cartItemId))
+			.innerJoin(
+				cart,
+				and(eq(cart.id, cartItem.cartId), eq(cart.userId, userId)),
+			)
+			.innerJoin(
+				productVariant,
+				eq(productVariant.id, cartItem.productVariantId),
+			)
+			.innerJoin(product, eq(product.id, productVariant.productId))
+			.where(and(eq(cartItem.id, cartItemId), eq(product.isActive, true)))
 			.limit(1);
 
-		if (!item) return { success: false, error: "Item not found" };
-
-		const [userCart] = await db
-			.select({ id: cart.id })
-			.from(cart)
-			.where(and(eq(cart.id, item.cartId), eq(cart.userId, userId)))
-			.limit(1);
-
-		if (!userCart) return { success: false, error: "Cart not found" };
-
-		if (quantity < 1) {
-			await db.delete(cartItem).where(eq(cartItem.id, cartItemId));
-		} else {
-			await db
-				.update(cartItem)
-				.set({ quantity })
-				.where(eq(cartItem.id, cartItemId));
+		if (!item) return { success: false, error: "Item is unavailable" };
+		if (quantity > item.stock) {
+			return { success: false, error: "Requested quantity is unavailable" };
 		}
 
-		revalidatePath("/", "layout");
+		await db
+			.update(cartItem)
+			.set({ quantity })
+			.where(eq(cartItem.id, item.id));
+		revalidateCart();
 		return { success: true };
 	} catch (error) {
-		return {
-			success: false,
-			error: error instanceof Error ? error.message : "Failed to update",
-		};
+		console.error("Update cart item error:", error);
+		return { success: false, error: "Failed to update item" };
 	}
 }
 
-export async function removeCartItem(
-	cartItemId: string,
-): Promise<ActionResult> {
+export async function removeCartItem(cartItemId: string): Promise<ActionResult> {
+	if (!cartItemIdSchema.safeParse(cartItemId).success) {
+		return { success: false, error: "Invalid cart item" };
+	}
+
 	try {
 		const userId = await getAuthUserId();
+		if (!userId) return { success: false, error: "Please sign in to remove items" };
 
 		const [item] = await db
-			.select({ cartId: cartItem.cartId })
+			.select({ id: cartItem.id })
 			.from(cartItem)
+			.innerJoin(
+				cart,
+				and(eq(cart.id, cartItem.cartId), eq(cart.userId, userId)),
+			)
 			.where(eq(cartItem.id, cartItemId))
 			.limit(1);
 
 		if (!item) return { success: false, error: "Item not found" };
 
-		const [userCart] = await db
-			.select({ id: cart.id })
-			.from(cart)
-			.where(and(eq(cart.id, item.cartId), eq(cart.userId, userId)))
-			.limit(1);
-
-		if (!userCart) return { success: false, error: "Not authorized" };
-
-		await db.delete(cartItem).where(eq(cartItem.id, cartItemId));
-
-		revalidatePath("/", "layout");
+		await db.delete(cartItem).where(eq(cartItem.id, item.id));
+		revalidateCart();
 		return { success: true };
 	} catch (error) {
-		return {
-			success: false,
-			error: error instanceof Error ? error.message : "Failed to remove",
-		};
+		console.error("Remove cart item error:", error);
+		return { success: false, error: "Failed to remove item" };
 	}
 }
 
 export async function clearCart(): Promise<ActionResult> {
 	try {
 		const userId = await getAuthUserId();
+		if (!userId) return { success: false, error: "Please sign in to clear items" };
 
 		const userCart = await getUserCart(userId);
 		if (userCart) {
 			await db.delete(cartItem).where(eq(cartItem.cartId, userCart.id));
 		}
 
-		revalidatePath("/", "layout");
+		revalidateCart();
 		return { success: true };
 	} catch (error) {
-		return {
-			success: false,
-			error: error instanceof Error ? error.message : "Failed to clear cart",
-		};
+		console.error("Clear cart error:", error);
+		return { success: false, error: "Failed to clear cart" };
 	}
 }

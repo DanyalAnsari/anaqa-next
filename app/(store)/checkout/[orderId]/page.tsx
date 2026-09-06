@@ -1,15 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
 import { db } from "@/database";
 import { shopOrder, orderItem } from "@/database/schemas";
 import { eq, and } from "drizzle-orm";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CheckCircle, Package, Truck, Mail, ArrowRight } from "lucide-react";
-import { formatPrice } from "@/lib/utils";
+import { formatDate, formatPrice } from "@/lib/utils";
+import { getServerSession } from "@/lib/auth/server";
 import { CopyOrderNumber } from "./_components/copy-order-number";
 
 interface OrderConfirmationProps {
@@ -21,7 +20,7 @@ export default async function OrderConfirmationPage({
 }: OrderConfirmationProps) {
 	const { orderId } = await params;
 
-	const session = await auth.api.getSession({ headers: await headers() });
+	const session = await getServerSession();
 	if (!session?.user) return notFound();
 
 	const [order] = await db
@@ -60,12 +59,7 @@ export default async function OrderConfirmationPage({
 					<CopyOrderNumber orderNumber={order.orderNumber} />
 					<p className="text-sm text-muted-foreground mt-2">
 						Placed on{" "}
-						{new Date(order.createdAt).toLocaleDateString("en-US", {
-							weekday: "long",
-							year: "numeric",
-							month: "long",
-							day: "numeric",
-						})}
+						{formatDate(order.createdAt, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
 					</p>
 				</div>
 
