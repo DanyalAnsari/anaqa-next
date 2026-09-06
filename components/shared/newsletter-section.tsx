@@ -1,72 +1,96 @@
-"use client";
+import { NewsletterForm, type NewsletterFormState } from "./newsletter-form";
+import { db } from "@/database";
+import { newsletter } from "@/database/schemas";
+import { eq } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
+import { revalidatePath } from "next/cache";
 
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Loader2, CheckCircle, Mail } from "lucide-react";
-import { toast } from "sonner";
-import { subscribeNewsletter } from "@/app/(store)/actions";
+const newsletterInsertSchema = createInsertSchema(newsletter, {
+	email: (schema) => schema.email("Enter a valid email address."),
+}).pick({ email: true });
 
 export function NewsletterSection() {
-	const [email, setEmail] = useState("");
-	const [isSubscribed, setIsSubscribed] = useState(false);
-	const [isPending, startTransition] = useTransition();
+	async function subscribeNewsletter(
+		_previousState: NewsletterFormState,
+		formData: FormData,
+	): Promise<NewsletterFormState> {
+		"use server";
 
-	const handleSubmit = (e: React.FormEvent) => {
-		e.preventDefault();
-		if (!email.trim()) return;
-
-		startTransition(async () => {
-			const result = await subscribeNewsletter(email.trim());
-			if (result.success) {
-				toast.success("Subscribed!", {
-					description: "Thank you for joining our newsletter.",
-				});
-				setIsSubscribed(true);
-				setEmail("");
-			} else {
-				toast.error(result.error);
-			}
+		const parsed = newsletterInsertSchema.safeParse({
+			email: formData.get("email"),
 		});
-	};
+		if (!parsed.success) {
+			return { status: "error", message: parsed.error.issues[0]?.message ?? "Invalid email address." };
+		}
+
+		try {
+			const email = parsed.data.email.toLowerCase();
+			const [existing] = await db
+				.select({ id: newsletter.id })
+				.from(newsletter)
+				.where(eq(newsletter.email, email))
+				.limit(1);
+
+			if (existing) {
+				await db
+					.update(newsletter)
+					.set({ isActive: true, unsubscribedAt: null })
+					.where(eq(newsletter.id, existing.id));
+			} else {
+				await db.insert(newsletter).values({ email });
+			}
+
+			revalidatePath("/");
+			return { status: "success", message: "You're on the list." };
+		} catch (error) {
+			console.error("Newsletter subscribe error:", error);
+			return { status: "error", message: "Unable to subscribe. Please try again." };
+		}
+	}
 
 	return (
-		<section className="editorial-spacing bg-secondary/30">
-			<div className="container-narrow text-center">
-				<Mail className="h-8 w-8 mx-auto mb-4 text-muted-foreground" />
-				<h2 className="text-2xl md:text-3xl font-medium mb-4">
-					Stay in the Loop
-				</h2>
-				<p className="text-muted-foreground mb-8 max-w-md mx-auto">
-					Subscribe to receive updates on new arrivals, special offers, and
-					styling tips.
-				</p>
+		<section className="relative overflow-hidden">
+			<div className="absolute inset-0 surface-2" />
+			<div
+				className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
+				aria-hidden
+			>
+				<span
+					className="text-[18vw] font-medium text-foreground/2 tracking-[-0.04em] whitespace-nowrap"
+					style={{ fontFamily: "var(--font-serif)" }}
+				>
+					Anāqa
+				</span>
+			</div>
 
-				{isSubscribed ?
-					<div className="flex items-center justify-center gap-2 text-green-600">
-						<CheckCircle className="h-5 w-5" />
-						<p className="font-medium">You&apos;re subscribed!</p>
+			<div className="relative py-20 md:py-28 lg:py-36">
+				<div className="max-w-xl mx-auto px-6 text-center">
+					<div className="flex items-center justify-center gap-3 mb-6">
+						<span className="h-px w-8 bg-gold" />
+						<span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground font-medium">
+							Newsletter
+						</span>
+						<span className="h-px w-8 bg-gold" />
 					</div>
-				:	<form
-						onSubmit={handleSubmit}
-						className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
+
+					<h2
+						className="text-2xl md:text-3xl lg:text-4xl font-medium leading-[1.15] tracking-tight mb-4"
+						style={{ fontFamily: "var(--font-serif)" }}
 					>
-						<Input
-							type="email"
-							placeholder="Your email address"
-							value={email}
-							onChange={(e) => setEmail(e.target.value)}
-							required
-							disabled={isPending}
-							className="flex-1"
-						/>
-						<Button type="submit" disabled={isPending} className="shrink-0">
-							{isPending ?
-								<Loader2 className="h-4 w-4 animate-spin" />
-							:	"Subscribe"}
-						</Button>
-					</form>
-				}
+						Stay in the Loop
+					</h2>
+
+					<p className="text-sm md:text-base text-muted-foreground leading-[1.75] mb-10 max-w-sm mx-auto">
+						Curated updates on new arrivals, exclusive offers, and styling
+						inspiration — never more than twice a month.
+					</p>
+
+					<NewsletterForm action={subscribeNewsletter} />
+
+					<p className="text-[11px] text-muted-foreground/60 mt-5 tracking-wide">
+						We respect your privacy. Unsubscribe anytime.
+					</p>
+				</div>
 			</div>
 		</section>
 	);

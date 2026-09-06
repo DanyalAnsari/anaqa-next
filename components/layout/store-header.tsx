@@ -5,7 +5,6 @@ import { User, Search } from "lucide-react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
-import { getCartItemsCount } from "@/database/data/cart";
 import { BRAND } from "@/constants";
 import { getServerSession } from "@/lib/actions";
 import { CartButton } from "./cart-button";
@@ -22,14 +21,8 @@ export async function StoreHeader() {
 	const user = session?.user;
 	const isAdmin = user?.role === "admin";
 
-	let cartItemCount = 0;
-	if (user) {
-		const itemCount = await getCartItemsCount(user.id);
-		cartItemCount = itemCount;
-	}
-
 	return (
-		<header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+		<header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
 			<div className="container-wide">
 				{/* Announcement Bar */}
 				<div className="hidden md:flex items-center justify-center py-2 text-xs text-muted-foreground border-b border-border/40">
@@ -63,13 +56,13 @@ export async function StoreHeader() {
 						{user ?
 							<UserMenu user={user} isAdmin={isAdmin} />
 						:	<Button variant="ghost" size="icon" aria-label="Sign in" asChild>
-								<Link href="/auth/sign-in" className="hidden sm:block">
+								<Link href="/auth/sign-in" className="hidden sm:block-inline">
 									<User className="h-5 w-5" />
 								</Link>
 							</Button>
 						}
 
-						<CartButton itemCount={cartItemCount} />
+						<CartButton />
 					</div>
 				</div>
 			</div>

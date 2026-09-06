@@ -1,6 +1,7 @@
+// components/shared/collection-card.tsx
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { ProductImage } from "@/components/ui/image";
 import { cn } from "@/lib/utils";
 
 interface CollectionData {
@@ -22,106 +23,166 @@ export function CollectionCard({
 	variant = "default",
 	className,
 }: CollectionCardProps) {
+	/* ── Overlay variant ── */
 	if (variant === "overlay") {
 		return (
 			<Link
 				href={`/collections/${collection.slug}`}
 				className={cn(
-					"group relative block aspect-[4/5] overflow-hidden rounded-lg",
+					"group relative block overflow-hidden",
+					"aspect-[4/5]",
 					className,
 				)}
 			>
-				<ProductImage
-					filePath={collection.imageFilePath}
+				{/* Image with luxury zoom */}
+				<Image
+					src={collection.imageFilePath}
 					alt={collection.name}
 					width={600}
 					height={750}
-					className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-					transforms="w-1200,h-1500,c-at_max,q-80"
+					className="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] ease-luxury will-change-transform group-hover:scale-[1.06]"
 				/>
-				<div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-				<div className="absolute inset-0 flex flex-col justify-end p-6 text-white">
-					<h3 className="text-xl font-medium mb-2 group-hover:translate-x-1 transition-transform">
+
+				{/* Multi-layer gradient — depth and readability */}
+				<div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+				<div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+				{/* Content — bottom aligned, editorial */}
+				<div className="absolute inset-0 flex flex-col justify-end p-6 md:p-8">
+					{/* Gold accent line — reveals on hover */}
+					<div className="w-0 group-hover:w-10 h-px bg-gold transition-all duration-500 ease-reveal mb-4" />
+
+					{/* Collection name — serif, editorial */}
+					<h3
+						className="text-white text-xl md:text-2xl font-medium leading-[1.15] tracking-[-0.02em] mb-2 translate-y-1 group-hover:translate-y-0 transition-transform duration-500 ease-reveal"
+						style={{ fontFamily: "var(--font-serif)" }}
+					>
 						{collection.name}
 					</h3>
+
+					{/* Description — fades in on hover */}
 					{collection.description && (
-						<p className="text-sm text-white/80 line-clamp-2 mb-4">
+						<p className="text-sm text-white/60 leading-relaxed line-clamp-2 max-w-[280px] opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-500 delay-75 ease-reveal mb-4">
 							{collection.description}
 						</p>
 					)}
-					<span className="inline-flex items-center text-sm font-medium">
-						Shop Now
-						<ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+
+					{/* CTA — minimal, text link with underline reveal */}
+					<span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-white/70 group-hover:text-white transition-colors duration-300">
+						<span className="relative">
+							Explore
+							<span className="absolute left-0 -bottom-px w-0 group-hover:w-full h-px bg-white/50 transition-all duration-400 ease-reveal" />
+						</span>
+						<ArrowRight className="h-3 w-3 -translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 delay-100" />
+					</span>
+				</div>
+
+				{/* Top-right index label — editorial convention */}
+				<div className="absolute top-5 right-5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+					<span className="text-[10px] uppercase tracking-[0.2em] text-white/40">
+						Collection
 					</span>
 				</div>
 			</Link>
 		);
 	}
 
+	/* ── Large / banner variant ── */
 	if (variant === "large") {
 		return (
 			<Link
 				href={`/collections/${collection.slug}`}
 				className={cn(
-					"group relative block aspect-video md:aspect-[21/9] overflow-hidden rounded-lg",
+					"group relative block aspect-video md:aspect-[21/9] overflow-hidden",
 					className,
 				)}
 			>
-				<ProductImage
-					filePath={collection.imageFilePath}
+				<Image
+					src={collection.imageFilePath}
 					alt={collection.name}
 					width={1200}
 					height={514}
 					priority
-					className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-					transforms="w-2400,h-1028,c-at_max,q-80"
+					className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] ease-luxury group-hover:scale-[1.04]"
 				/>
-				<div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent" />
-				<div className="absolute inset-0 flex flex-col justify-center p-8 md:p-12 text-white max-w-2xl">
-					<span className="text-sm uppercase tracking-widest text-white/70 mb-2">
-						Collection
-					</span>
-					<h2 className="text-3xl md:text-4xl font-medium mb-4">
-						{collection.name}
-					</h2>
-					{collection.description && (
-						<p className="text-white/80 mb-6 line-clamp-2">
-							{collection.description}
-						</p>
-					)}
-					<span className="inline-flex items-center text-sm font-medium group-hover:translate-x-1 transition-transform">
-						Explore Collection
-						<ArrowRight className="ml-2 h-4 w-4" />
-					</span>
+
+				{/* Gradient — directional, editorial */}
+				<div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent" />
+
+				<div className="absolute inset-0 flex flex-col justify-center p-8 md:p-14 lg:p-20">
+					<div className="max-w-lg space-y-5">
+						{/* Overline with gold bar */}
+						<div className="flex items-center gap-3">
+							<span className="h-px w-8 bg-gold" />
+							<span className="text-[11px] uppercase tracking-[0.18em] text-white/50 font-medium">
+								Collection
+							</span>
+						</div>
+
+						<h2
+							className="text-3xl md:text-4xl lg:text-5xl font-medium text-white leading-[1.08] tracking-[-0.025em]"
+							style={{ fontFamily: "var(--font-serif)" }}
+						>
+							{collection.name}
+						</h2>
+
+						{collection.description && (
+							<p className="text-white/65 leading-[1.75] line-clamp-2 max-w-sm">
+								{collection.description}
+							</p>
+						)}
+
+						<span className="inline-flex items-center gap-2 text-sm tracking-[0.08em] uppercase text-white group">
+							<span className="border-b border-white/30 pb-0.5 group-hover:border-white/70 transition-colors duration-300">
+								Explore Collection
+							</span>
+							<ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform duration-300" />
+						</span>
+					</div>
 				</div>
 			</Link>
 		);
 	}
 
-	// Default
+	/* ── Default variant ── */
 	return (
 		<Link
 			href={`/collections/${collection.slug}`}
 			className={cn("group block", className)}
 		>
-			<div className="relative aspect-[4/3] overflow-hidden rounded-lg mb-4 bg-secondary">
-				<ProductImage
-					filePath={collection.imageFilePath}
+			{/* Image container */}
+			<div className="relative aspect-[4/3] overflow-hidden bg-secondary mb-5">
+				<Image
+					src={collection.imageFilePath}
 					alt={collection.name}
 					width={600}
 					height={450}
-					className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-					transforms="w-1200,h-900,c-at_max,q-80"
+					className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-luxury group-hover:scale-[1.05]"
 				/>
+				{/* Subtle bottom gradient for definition */}
+				<div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 			</div>
-			<h3 className="font-medium mb-1 group-hover:text-foreground/80 transition-colors">
-				{collection.name}
-			</h3>
-			{collection.description && (
-				<p className="text-sm text-muted-foreground line-clamp-2">
-					{collection.description}
-				</p>
-			)}
+
+			{/* Text — minimal, editorial */}
+			<div className="space-y-1.5">
+				<h3
+					className="text-base font-medium leading-snug tracking-[-0.01em] group-hover:text-foreground/70 transition-colors duration-300"
+					style={{ fontFamily: "var(--font-serif)" }}
+				>
+					{collection.name}
+				</h3>
+				{collection.description && (
+					<p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
+						{collection.description}
+					</p>
+				)}
+
+				{/* Underline CTA — appears on hover */}
+				<span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-muted-foreground group-hover:text-foreground transition-colors duration-300 pt-1">
+					View
+					<ArrowRight className="h-3 w-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+				</span>
+			</div>
 		</Link>
 	);
 }

@@ -48,7 +48,7 @@ export function AdminHeader({ user }: { user: User }) {
 				<ThemeToggle />
 				<Avatar className="h-8 w-8">
 					<AvatarImage
-						src={user.avatarFilePath ?? user.image ?? undefined}
+						src={user.image ?? undefined}
 						alt={user.name}
 					/>
 					<AvatarFallback className="text-xs">

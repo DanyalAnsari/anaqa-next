@@ -1,8 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Star, Package } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { ProductImage } from "@/components/ui/image";
-import { formatPrice } from "@/lib/utils";
+import { calculateDiscountPercent, formatPrice } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
 interface ProductCardProduct {
@@ -14,87 +13,134 @@ interface ProductCardProduct {
 	averageRating: number;
 	reviewCount: number;
 	totalStock: number;
-	imageFilePath: string | null;
-	imageAlt: string;
+	image: {
+		filePath: string;
+		altText: string;
+	};
 }
 
 interface ProductCardProps {
 	product: ProductCardProduct;
 	priority?: boolean;
+	className?: string;
 }
 
-export function ProductCard({ product, priority = false }: ProductCardProps) {
-	const hasDiscount =
-		product.comparePrice !== null && product.comparePrice > product.price;
-	const discountPercent =
-		hasDiscount ?
-			Math.round(
-				((product.comparePrice! - product.price) / product.comparePrice!) * 100,
-			)
-		:	0;
+export function ProductCard({
+	product,
+	priority = false,
+	className,
+}: ProductCardProps) {
+	const discountPercent = calculateDiscountPercent(
+		product.price,
+		product.comparePrice,
+	);
+	const hasDiscount = discountPercent > 0;
 	const isOutOfStock = product.totalStock === 0;
 
 	return (
 		<Link
 			href={`/products/${product.slug}`}
-			className={cn("group block", isOutOfStock && "opacity-75")}
+			className={cn(
+				"group block",
+				isOutOfStock && "opacity-60 pointer-events-auto",
+				className,
+			)}
 		>
-			{/* Image */}
-			<div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-secondary mb-3">
-				{product.imageFilePath ?
-					<ProductImage
-						filePath={product.imageFilePath}
-						alt={product.imageAlt}
+			{/* ── Image ── */}
+			<div className="relative aspect-3/4 overflow-hidden bg-secondary mb-4">
+				{product.image.filePath ? (
+					<Image
+						src={product.image.filePath}
+						alt={product.image.altText}
 						width={400}
 						height={533}
 						priority={priority}
-						className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-						transforms="w-800,h-1066,c-at_max,q-80"
+						className="w-full h-full object-cover transition-transform duration-700 ease-luxury will-change-transform group-hover:scale-[1.06]"
 					/>
-				:	<div className="w-full h-full flex items-center justify-center">
-						<Package className="h-12 w-12 text-muted-foreground/20" />
+				) : (
+					<div className="w-full h-full flex items-center justify-center bg-surface-2">
+						<Package className="h-10 w-10 text-muted-foreground/15" />
 					</div>
-				}
+				)}
 
-				{/* Badges */}
-				<div className="absolute top-2 left-2 flex flex-col gap-1">
+				{/* Hover vignette — adds depth */}
+				<div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500 pointer-events-none" />
+
+				{/* ── Badges — top left, minimal ── */}
+				<div className="absolute top-0 left-0 flex flex-col items-start gap-1.5 p-3">
 					{hasDiscount && (
-						<Badge className="bg-red-500 text-white border-0 text-xs">
-							-{discountPercent}%
-						</Badge>
+						<span className="badge-sale text-[10px] px-2 py-0.5">
+							−{discountPercent}%
+						</span>
 					)}
 					{isOutOfStock && (
-						<Badge variant="secondary" className="text-xs">
-							Out of Stock
-						</Badge>
+						<span className="inline-flex items-center px-2 py-0.5 text-[10px] uppercase tracking-widest font-medium bg-background/90 text-muted-foreground backdrop-blur-sm">
+							Sold Out
+						</span>
 					)}
+				</div>
+
+				{/* ── Quick view hint — bottom, reveals on hover ── */}
+				<div className="absolute inset-x-0 bottom-0 p-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-reveal pointer-events-none">
+					<div className="flex items-center justify-center py-2.5 bg-background/92 backdrop-blur-sm text-foreground">
+						<span className="text-[11px] uppercase tracking-[0.14em] font-medium">
+							View Details
+						</span>
+					</div>
 				</div>
 			</div>
 
-			{/* Info */}
-			<div className="space-y-1.5">
-				<h3 className="font-medium text-sm leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+			{/* ── Product info ── */}
+			<div className="space-y-2">
+				{/* Product name — serif, clean */}
+				<h3
+					className="text-sm font-medium leading-[1.35] line-clamp-2 tracking-[-0.01em] group-hover:text-muted-foreground transition-colors duration-300"
+					style={{ fontFamily: "var(--font-serif)" }}
+				>
 					{product.name}
 				</h3>
 
+				{/* Rating — inline, subtle */}
 				{product.reviewCount > 0 && (
-					<div className="flex items-center gap-1">
-						<Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
-						<span className="text-xs font-medium">
-							{product.averageRating.toFixed(1)}
-						</span>
-						<span className="text-xs text-muted-foreground">
+					<div className="flex items-center gap-1.5">
+						<div className="flex items-center gap-0.5">
+							{Array.from({ length: 5 }).map((_, i) => (
+								<Star
+									key={i}
+									className={cn(
+										"h-3 w-3",
+										i < Math.round(product.averageRating) ?
+											"fill-gold text-gold"
+										:	"fill-transparent text-border",
+									)}
+								/>
+							))}
+						</div>
+						<span className="text-[11px] text-muted-foreground">
 							({product.reviewCount})
 						</span>
 					</div>
 				)}
 
-				<div className="flex items-center gap-2">
-					<span className="font-bold text-sm">
+				{/* Price — serif numerals, editorial weight */}
+				<div className="flex items-baseline gap-2.5">
+					<span
+						className="text-sm font-medium tracking-[-0.02em]"
+						style={{
+							fontFamily: "var(--font-serif)",
+							fontFeatureSettings: '"tnum" 1, "lnum" 1',
+						}}
+					>
 						{formatPrice(product.price)}
 					</span>
 					{hasDiscount && (
-						<span className="text-xs text-muted-foreground line-through">
+						<span
+							className="text-xs text-muted-foreground/60 line-through decoration-1"
+							style={{
+								fontFamily: "var(--font-serif)",
+								fontFeatureSettings: '"tnum" 1, "lnum" 1',
+							}}
+						>
 							{formatPrice(product.comparePrice!)}
 						</span>
 					)}
@@ -106,11 +152,12 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
 export function ProductCardSkeleton() {
 	return (
-		<div className="space-y-3">
-			<div className="aspect-[3/4] rounded-lg bg-secondary animate-pulse" />
-			<div className="space-y-2">
-				<div className="h-4 bg-secondary rounded animate-pulse w-3/4" />
-				<div className="h-4 bg-secondary rounded animate-pulse w-1/2" />
+		<div className="space-y-4">
+			<div className="aspect-3/4 bg-secondary animate-shimmer" />
+			<div className="space-y-2.5">
+				<div className="h-4 bg-secondary animate-shimmer w-4/5" />
+				<div className="h-3 bg-secondary animate-shimmer w-1/3" />
+				<div className="h-4 bg-secondary animate-shimmer w-2/5" />
 			</div>
 		</div>
 	);
