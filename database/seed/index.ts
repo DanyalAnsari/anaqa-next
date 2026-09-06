@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { sql, eq, inArray } from "drizzle-orm";
+import { sql, eq, inArray, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { betterAuth } from "better-auth";
@@ -13,7 +13,6 @@ import {
 	seedCategories,
 	seedCollections,
 	seedProducts,
-	seedProductImages,
 	seedProductVariants,
 	seedCoupons,
 	seedNewsletters,
@@ -29,9 +28,9 @@ import {
 	buildWishlist,
 	buildCarts,
 	TEST_CREDENTIALS,
-	type UserKey,
 	type UserIdMap,
 } from "./data";
+import { ensureSeedAssets, SEED_ASSETS } from "./assets";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Standalone DB Connection (not the Next.js singleton)
@@ -55,16 +54,15 @@ const db = drizzle(pool, { schema });
 
 const seedAuth = betterAuth({
 	database: drizzleAdapter(db, { provider: "pg", schema }),
-	plugins: [admin()],
+	plugins: [admin({ defaultRole: "customer", adminRoles: ["admin"] })],
 	emailAndPassword: {
 		enabled: true,
 		// No email verification, no password reset — seeding only
 	},
+	advanced: { database: { generateId: "uuid" } },
 	user: {
 		additionalFields: {
 			phone: { type: "string", required: false },
-			avatarFileId: { type: "string", required: false },
-			avatarFilePath: { type: "string", required: false },
 			orderUpdates: { type: "boolean", required: false, defaultValue: true },
 		},
 	},
@@ -86,7 +84,7 @@ async function seed() {
     TRUNCATE TABLE
       "user", session, account, verification,
       address, category, collection,
-      product, product_image, product_variant,
+      product, product_variant,
       cart, cart_item,
       shop_order, order_item, order_status_history,
       coupon, coupon_usage,
@@ -121,9 +119,9 @@ async function seed() {
 	const users = userIdMap as UserIdMap;
 	console.log(`✅  ${seedUserDefs.length} users created\n`);
 
-	// ── 3. Update user fields (role, emailVerified, phone, etc.) ─────────────
+	// ── 3. Update user fields (role, emailVerified, phone, image) ────────────
 
-	console.log("🔧  Updating user fields (role, emailVerified, phone)…");
+	console.log("🔧  Updating user fields (role, emailVerified, phone, image)…");
 	for (const def of seedUserDefs) {
 		await db
 			.update(schema.user)
@@ -132,6 +130,7 @@ async function seed() {
 				emailVerified: def.emailVerified,
 				phone: def.phone,
 				orderUpdates: def.orderUpdates,
+				image: def.image ?? null,
 			})
 			.where(eq(schema.user.id, users[def.key]));
 	}
@@ -171,44 +170,45 @@ async function seed() {
 	await db.insert(schema.product).values(seedProducts);
 	console.log(`✅  ${seedProducts.length} products inserted`);
 
-	// ── 9. Product Images ────────────────────────────────────────────────────
-
-	console.log("🖼   Inserting product images…");
-	await db.insert(schema.productImage).values(seedProductImages);
-	console.log(`✅  ${seedProductImages.length} product images inserted`);
-
-	// ── 10. Product Variants ──────────────────────────────────────────────────
+	// ── 9. Product Variants ──────────────────────────────────────────────────
 
 	console.log("📐  Inserting product variants…");
 	await db.insert(schema.productVariant).values(seedProductVariants);
 	console.log(`✅  ${seedProductVariants.length} product variants inserted`);
 
-	// ── 11. Coupons ──────────────────────────────────────────────────────────
+	// ── 10. Coupons ──────────────────────────────────────────────────────────
 
 	console.log("🏷   Inserting coupons…");
 	await db.insert(schema.coupon).values(seedCoupons);
 	console.log(`✅  ${seedCoupons.length} coupons inserted`);
 
-	// ── 12. Newsletter ──────────────────────────────────────────────────────
+	// ── 11. Newsletter ──────────────────────────────────────────────────────
 
 	console.log("📰  Inserting newsletter subscribers…");
 	await db.insert(schema.newsletter).values(seedNewsletters);
 	console.log(`✅  ${seedNewsletters.length} newsletter entries inserted`);
 
-	// ── 13. Orders ──────────────────────────────────────────────────────────
+	// ── 12. Orders ──────────────────────────────────────────────────────────
 
 	console.log("📦  Inserting orders…");
 	const orders = buildOrders(users);
 	await db.insert(schema.shopOrder).values(orders);
 	console.log(`✅  ${orders.length} orders inserted`);
 
-	// ── 14. Order Items ─────────────────────────────────────────────────────
+	// ── 13. Order Items ─────────────────────────────────────────────────────
 
 	console.log("📋  Inserting order items…");
-	await db.insert(schema.orderItem).values(seedOrderItems);
+	const allVariants = await db.select({ id: schema.productVariant.id, sku: schema.productVariant.sku }).from(schema.productVariant);
+	const variantSkuMap = new Map(allVariants.map((v) => [v.sku, v.id]));
+
+	const orderItemsWithVariants = seedOrderItems.map((item) => ({
+		...item,
+		productVariantId: variantSkuMap.get(item.variantSku) ?? null,
+	}));
+	await db.insert(schema.orderItem).values(orderItemsWithVariants);
 	console.log(`✅  ${seedOrderItems.length} order items inserted`);
 
-	// ── 15. Order Status History ────────────────────────────────────────────
+	// ── 14. Order Status History ────────────────────────────────────────────
 
 	console.log("📊  Inserting order status history…");
 	await db.insert(schema.orderStatusHistory).values(seedOrderStatusHistory);
@@ -216,7 +216,7 @@ async function seed() {
 		`✅  ${seedOrderStatusHistory.length} status history entries inserted`,
 	);
 
-	// ── 16. Coupon Usage ────────────────────────────────────────────────────
+	// ── 15. Coupon Usage ────────────────────────────────────────────────────
 
 	console.log("🎟   Inserting coupon usage…");
 	const couponUsages = buildCouponUsages(users);
@@ -227,7 +227,7 @@ async function seed() {
 		.where(eq(schema.coupon.code, "SAVE20"));
 	console.log(`✅  ${couponUsages.length} coupon usages inserted`);
 
-	// ── 17. Reviews ─────────────────────────────────────────────────────────
+	// ── 16. Reviews ─────────────────────────────────────────────────────────
 
 	console.log("⭐  Inserting reviews…");
 	const reviews = buildReviews(users);
@@ -247,28 +247,56 @@ async function seed() {
 	}
 	console.log("✅  Product ratings updated");
 
-	// ── 18. Wishlist ────────────────────────────────────────────────────────
+	// ── 17. Wishlist ────────────────────────────────────────────────────────
 
 	console.log("❤️   Inserting wishlist entries…");
 	const wishlistEntries = buildWishlist(users);
 	await db.insert(schema.wishlist).values(wishlistEntries);
 	console.log(`✅  ${wishlistEntries.length} wishlist entries inserted`);
 
-	// ── 19. Cart ────────────────────────────────────────────────────────────
+	// ── 18. Cart ────────────────────────────────────────────────────────────
 
 	console.log("🛒  Inserting cart…");
 	const carts = buildCarts(users);
 	await db.insert(schema.cart).values(carts);
-	await db.insert(schema.cartItem).values(seedCartItems);
+
+	const cartItemsWithVariants = await Promise.all(
+		seedCartItems.map(async (item) => {
+			// Find variant by productId and size
+			const [v] = await db
+				.select({ id: schema.productVariant.id })
+				.from(schema.productVariant)
+				.where(
+					and(
+						eq(schema.productVariant.productId, item.productVariantId),
+						eq(schema.productVariant.size, item.size),
+					),
+				)
+				.limit(1);
+			return {
+				...item,
+				productVariantId: v?.id ?? item.productVariantId,
+			};
+		}),
+	);
+	await db.insert(schema.cartItem).values(cartItemsWithVariants);
 	console.log(
 		`✅  ${carts.length} cart + ${seedCartItems.length} cart items inserted`,
 	);
 
-	// ── 20. Waitlist ────────────────────────────────────────────────────────
+	// ── 19. Waitlist ────────────────────────────────────────────────────────
 
 	console.log("⏰  Inserting waitlist entries…");
 	await db.insert(schema.waitlist).values(seedWaitlist);
 	console.log(`✅  ${seedWaitlist.length} waitlist entries inserted`);
+
+	// ── 20. Public Assets ───────────────────────────────────────────────────
+
+	console.log("🎨  Ensuring local image assets in public/ exist…");
+	const newAssetsCount = await ensureSeedAssets();
+	console.log(
+		`✅  ${SEED_ASSETS.length} image assets verified (${newAssetsCount} newly written)\n`,
+	);
 
 	// ── Summary ──────────────────────────────────────────────────────────────
 
@@ -279,7 +307,6 @@ async function seed() {
 	console.log(`   Categories:         ${seedCategories.length}`);
 	console.log(`   Collections:        ${seedCollections.length}`);
 	console.log(`   Products:           ${seedProducts.length}`);
-	console.log(`   Product Images:     ${seedProductImages.length}`);
 	console.log(`   Product Variants:   ${seedProductVariants.length}`);
 	console.log(`   Coupons:            ${seedCoupons.length}`);
 	console.log(`   Newsletter:         ${seedNewsletters.length}`);
@@ -292,6 +319,7 @@ async function seed() {
 	console.log(`   Carts:              ${carts.length}`);
 	console.log(`   Cart Items:         ${seedCartItems.length}`);
 	console.log(`   Waitlist:           ${seedWaitlist.length}`);
+	console.log(`   Public Assets:      ${SEED_ASSETS.length}`);
 	console.log("─────────────────────────────────────────────────────────\n");
 
 	console.log("🔑  Test credentials:");

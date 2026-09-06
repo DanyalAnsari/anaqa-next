@@ -16,3 +16,11 @@ export const getCategories = async (limit: number = 5) => {
 
 	return categories;
 };
+
+export const getCategoryBySlug = async (slug: string) =>
+	await db
+		.select({ id: category.id, name: category.name })
+		.from(category)
+		.where(and(eq(category.slug, slug), eq(category.isActive, true)))
+		.limit(1);
+

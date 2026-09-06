@@ -1,0 +1,25 @@
+ALTER TABLE "account" ALTER COLUMN "user_id" SET DATA TYPE uuid USING "user_id"::uuid;--> statement-breakpoint
+ALTER TABLE "session" ALTER COLUMN "user_id" SET DATA TYPE uuid USING "user_id"::uuid;--> statement-breakpoint
+ALTER TABLE "session" ALTER COLUMN "impersonated_by" SET DATA TYPE uuid USING "impersonated_by"::uuid;--> statement-breakpoint
+ALTER TABLE "address" ALTER COLUMN "user_id" SET DATA TYPE uuid USING "user_id"::uuid;--> statement-breakpoint
+ALTER TABLE "category" ALTER COLUMN "parent_category_id" SET DATA TYPE uuid USING "parent_category_id"::uuid;--> statement-breakpoint
+ALTER TABLE "product" ALTER COLUMN "category_id" SET DATA TYPE uuid USING "category_id"::uuid;--> statement-breakpoint
+ALTER TABLE "product" ALTER COLUMN "collection_id" SET DATA TYPE uuid USING "collection_id"::uuid;--> statement-breakpoint
+ALTER TABLE "product_image" ALTER COLUMN "product_id" SET DATA TYPE uuid USING "product_id"::uuid;--> statement-breakpoint
+ALTER TABLE "product_variant" ALTER COLUMN "product_id" SET DATA TYPE uuid USING "product_id"::uuid;--> statement-breakpoint
+ALTER TABLE "cart" ALTER COLUMN "user_id" SET DATA TYPE uuid USING "user_id"::uuid;--> statement-breakpoint
+ALTER TABLE "cart_item" ALTER COLUMN "cart_id" SET DATA TYPE uuid USING "cart_id"::uuid;--> statement-breakpoint
+ALTER TABLE "cart_item" ALTER COLUMN "product_id" SET DATA TYPE uuid USING "product_id"::uuid;--> statement-breakpoint
+ALTER TABLE "order_item" ALTER COLUMN "order_id" SET DATA TYPE uuid USING "order_id"::uuid;--> statement-breakpoint
+ALTER TABLE "order_item" ALTER COLUMN "product_id" SET DATA TYPE uuid USING "product_id"::uuid;--> statement-breakpoint
+ALTER TABLE "order_status_history" ALTER COLUMN "order_id" SET DATA TYPE uuid USING "order_id"::uuid;--> statement-breakpoint
+ALTER TABLE "shop_order" ALTER COLUMN "user_id" SET DATA TYPE uuid USING "user_id"::uuid;--> statement-breakpoint
+ALTER TABLE "coupon_usage" ALTER COLUMN "coupon_id" SET DATA TYPE uuid USING "coupon_id"::uuid;--> statement-breakpoint
+ALTER TABLE "coupon_usage" ALTER COLUMN "user_id" SET DATA TYPE uuid USING "user_id"::uuid;--> statement-breakpoint
+ALTER TABLE "review" ALTER COLUMN "user_id" SET DATA TYPE uuid USING "user_id"::uuid;--> statement-breakpoint
+ALTER TABLE "review" ALTER COLUMN "product_id" SET DATA TYPE uuid USING "product_id"::uuid;--> statement-breakpoint
+ALTER TABLE "review" ALTER COLUMN "order_id" SET DATA TYPE uuid USING "order_id"::uuid;--> statement-breakpoint
+ALTER TABLE "wishlist" ALTER COLUMN "user_id" SET DATA TYPE uuid USING "user_id"::uuid;--> statement-breakpoint
+ALTER TABLE "wishlist" ALTER COLUMN "product_id" SET DATA TYPE uuid USING "product_id"::uuid;--> statement-breakpoint
+ALTER TABLE "waitlist" ALTER COLUMN "user_id" SET DATA TYPE uuid USING "user_id"::uuid;--> statement-breakpoint
+ALTER TABLE "waitlist" ALTER COLUMN "product_id" SET DATA TYPE uuid USING "product_id"::uuid;

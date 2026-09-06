@@ -5,46 +5,46 @@ CREATE TYPE "public"."payment_method" AS ENUM('card', 'cod');--> statement-break
 CREATE TYPE "public"."payment_status" AS ENUM('pending', 'paid', 'failed', 'refunded');--> statement-breakpoint
 CREATE TYPE "public"."size" AS ENUM('XS', 'S', 'M', 'L', 'XL', 'XXL');--> statement-breakpoint
 CREATE TABLE "account" (
-	"id" text PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"account_id" text NOT NULL,
 	"provider_id" text NOT NULL,
-	"user_id" text NOT NULL,
+	"user_id" uuid NOT NULL,
 	"access_token" text,
 	"refresh_token" text,
 	"id_token" text,
-	"access_token_expires_at" timestamp,
-	"refresh_token_expires_at" timestamp,
+	"access_token_expires_at" timestamp (3) with time zone,
+	"refresh_token_expires_at" timestamp (3) with time zone,
 	"scope" text,
 	"password" text,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp NOT NULL
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "session" (
-	"id" text PRIMARY KEY NOT NULL,
-	"expires_at" timestamp NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"expires_at" timestamp (3) with time zone NOT NULL,
 	"token" text NOT NULL,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp NOT NULL,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone NOT NULL,
 	"ip_address" text,
 	"user_agent" text,
-	"user_id" text NOT NULL,
-	"impersonated_by" text,
+	"user_id" uuid NOT NULL,
+	"impersonated_by" uuid,
 	CONSTRAINT "session_token_unique" UNIQUE("token")
 );
 --> statement-breakpoint
 CREATE TABLE "user" (
-	"id" text PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" text NOT NULL,
 	"email" text NOT NULL,
 	"email_verified" boolean DEFAULT false NOT NULL,
 	"image" text,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	"role" text DEFAULT 'customer',
 	"banned" boolean DEFAULT false,
 	"ban_reason" text,
-	"ban_expires" timestamp,
+	"ban_expires" timestamp (3) with time zone,
 	"phone" text,
 	"avatar_file_id" text,
 	"avatar_file_path" text,
@@ -53,17 +53,17 @@ CREATE TABLE "user" (
 );
 --> statement-breakpoint
 CREATE TABLE "verification" (
-	"id" text PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"identifier" text NOT NULL,
 	"value" text NOT NULL,
-	"expires_at" timestamp NOT NULL,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL
+	"expires_at" timestamp (3) with time zone NOT NULL,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "address" (
-	"id" text PRIMARY KEY NOT NULL,
-	"user_id" text NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
 	"label" text NOT NULL,
 	"full_name" text NOT NULL,
 	"phone" text NOT NULL,
@@ -73,26 +73,26 @@ CREATE TABLE "address" (
 	"postal_code" text NOT NULL,
 	"country" text DEFAULT 'SA' NOT NULL,
 	"is_default" boolean DEFAULT false NOT NULL,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "category" (
-	"id" text PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" text NOT NULL,
 	"slug" text NOT NULL,
 	"description" text,
-	"parent_category_id" text,
+	"parent_category_id" uuid,
 	"level" integer DEFAULT 0 NOT NULL,
 	"sort_order" integer DEFAULT 0 NOT NULL,
 	"is_active" boolean DEFAULT true NOT NULL,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "category_slug_unique" UNIQUE("slug")
 );
 --> statement-breakpoint
 CREATE TABLE "collection" (
-	"id" text PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" text NOT NULL,
 	"slug" text NOT NULL,
 	"description" text,
@@ -100,21 +100,21 @@ CREATE TABLE "collection" (
 	"image_file_path" text NOT NULL,
 	"is_active" boolean DEFAULT true NOT NULL,
 	"is_featured" boolean DEFAULT false NOT NULL,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "collection_slug_unique" UNIQUE("slug")
 );
 --> statement-breakpoint
 CREATE TABLE "product" (
-	"id" text PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" text NOT NULL,
 	"slug" text NOT NULL,
 	"description" text,
 	"short_description" text,
 	"price" numeric(12, 2) NOT NULL,
 	"compare_price" numeric(12, 2),
-	"category_id" text NOT NULL,
-	"collection_id" text,
+	"category_id" uuid NOT NULL,
+	"collection_id" uuid,
 	"tags" text[] DEFAULT '{}' NOT NULL,
 	"gender" "gender" NOT NULL,
 	"total_stock" integer DEFAULT 0 NOT NULL,
@@ -123,14 +123,14 @@ CREATE TABLE "product" (
 	"average_rating" numeric(3, 2) DEFAULT '0' NOT NULL,
 	"review_count" integer DEFAULT 0 NOT NULL,
 	"sold_count" integer DEFAULT 0 NOT NULL,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "product_slug_unique" UNIQUE("slug")
 );
 --> statement-breakpoint
 CREATE TABLE "product_image" (
-	"id" text PRIMARY KEY NOT NULL,
-	"product_id" text NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"product_id" uuid NOT NULL,
 	"file_id" text NOT NULL,
 	"file_path" text NOT NULL,
 	"alt_text" text,
@@ -138,8 +138,8 @@ CREATE TABLE "product_image" (
 );
 --> statement-breakpoint
 CREATE TABLE "product_variant" (
-	"id" text PRIMARY KEY NOT NULL,
-	"product_id" text NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"product_id" uuid NOT NULL,
 	"size" "size" NOT NULL,
 	"stock" integer DEFAULT 0 NOT NULL,
 	"sku" text NOT NULL,
@@ -147,27 +147,27 @@ CREATE TABLE "product_variant" (
 );
 --> statement-breakpoint
 CREATE TABLE "cart" (
-	"id" text PRIMARY KEY NOT NULL,
-	"user_id" text NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
 	"coupon_code" text,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "cart_user_id_unique" UNIQUE("user_id")
 );
 --> statement-breakpoint
 CREATE TABLE "cart_item" (
-	"id" text PRIMARY KEY NOT NULL,
-	"cart_id" text NOT NULL,
-	"product_id" text NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"cart_id" uuid NOT NULL,
+	"product_id" uuid NOT NULL,
 	"size" "size" NOT NULL,
 	"quantity" integer NOT NULL,
 	"price" numeric(12, 2) NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "order_item" (
-	"id" text PRIMARY KEY NOT NULL,
-	"order_id" text NOT NULL,
-	"product_id" text,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"order_id" uuid NOT NULL,
+	"product_id" uuid,
 	"variant_sku" text NOT NULL,
 	"title" text NOT NULL,
 	"size_label" text NOT NULL,
@@ -178,17 +178,17 @@ CREATE TABLE "order_item" (
 );
 --> statement-breakpoint
 CREATE TABLE "order_status_history" (
-	"id" text PRIMARY KEY NOT NULL,
-	"order_id" text NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"order_id" uuid NOT NULL,
 	"status" "order_status" NOT NULL,
 	"note" text,
-	"occurred_at" timestamp DEFAULT now() NOT NULL
+	"occurred_at" timestamp (3) with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "shop_order" (
-	"id" text PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"order_number" text NOT NULL,
-	"user_id" text NOT NULL,
+	"user_id" uuid NOT NULL,
 	"subtotal" numeric(12, 2) NOT NULL,
 	"shipping" numeric(12, 2) NOT NULL,
 	"discount" numeric(12, 2) DEFAULT '0' NOT NULL,
@@ -205,20 +205,20 @@ CREATE TABLE "shop_order" (
 	"payment_method" "payment_method" NOT NULL,
 	"payment_status" "payment_status" DEFAULT 'pending' NOT NULL,
 	"stripe_payment_intent_id" text,
-	"paid_at" timestamp,
+	"paid_at" timestamp (3) with time zone,
 	"status" "order_status" DEFAULT 'pending' NOT NULL,
 	"coupon_code" text,
-	"coupon_discount_type" text,
+	"coupon_discount_type" "discount_type",
 	"coupon_discount_value" numeric(10, 2),
 	"customer_note" text,
 	"admin_note" text,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "shop_order_order_number_unique" UNIQUE("order_number")
 );
 --> statement-breakpoint
 CREATE TABLE "coupon" (
-	"id" text PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"code" text NOT NULL,
 	"description" text,
 	"discount_type" "discount_type" NOT NULL,
@@ -228,59 +228,59 @@ CREATE TABLE "coupon" (
 	"usage_limit" integer NOT NULL,
 	"used_count" integer DEFAULT 0 NOT NULL,
 	"per_user_limit" integer DEFAULT 1 NOT NULL,
-	"valid_from" timestamp NOT NULL,
-	"valid_until" timestamp NOT NULL,
+	"valid_from" timestamp (3) with time zone NOT NULL,
+	"valid_until" timestamp (3) with time zone NOT NULL,
 	"is_active" boolean DEFAULT true NOT NULL,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "coupon_code_unique" UNIQUE("code")
 );
 --> statement-breakpoint
 CREATE TABLE "coupon_usage" (
-	"id" text PRIMARY KEY NOT NULL,
-	"coupon_id" text NOT NULL,
-	"user_id" text NOT NULL,
-	"used_at" timestamp DEFAULT now() NOT NULL
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"coupon_id" uuid NOT NULL,
+	"user_id" uuid NOT NULL,
+	"used_at" timestamp (3) with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "review" (
-	"id" text PRIMARY KEY NOT NULL,
-	"user_id" text NOT NULL,
-	"product_id" text NOT NULL,
-	"order_id" text,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" uuid NOT NULL,
+	"product_id" uuid NOT NULL,
+	"order_id" uuid,
 	"rating" integer NOT NULL,
 	"title" text NOT NULL,
 	"comment" text NOT NULL,
 	"is_verified_purchase" boolean DEFAULT false NOT NULL,
 	"is_approved" boolean DEFAULT false NOT NULL,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp (3) with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "wishlist" (
-	"user_id" text NOT NULL,
-	"product_id" text NOT NULL,
-	"created_at" timestamp DEFAULT now() NOT NULL,
+	"user_id" uuid NOT NULL,
+	"product_id" uuid NOT NULL,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "wishlist_user_id_product_id_pk" PRIMARY KEY("user_id","product_id")
 );
 --> statement-breakpoint
 CREATE TABLE "waitlist" (
-	"id" text PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"email" text NOT NULL,
-	"user_id" text,
-	"product_id" text NOT NULL,
+	"user_id" uuid,
+	"product_id" uuid NOT NULL,
 	"variant_size" "size" NOT NULL,
 	"notified" boolean DEFAULT false NOT NULL,
-	"notified_at" timestamp,
-	"created_at" timestamp DEFAULT now() NOT NULL
+	"notified_at" timestamp (3) with time zone,
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "newsletter" (
-	"id" text PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"email" text NOT NULL,
 	"is_active" boolean DEFAULT true NOT NULL,
-	"subscribed_at" timestamp DEFAULT now() NOT NULL,
-	"unsubscribed_at" timestamp,
+	"subscribed_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	"unsubscribed_at" timestamp (3) with time zone,
 	CONSTRAINT "newsletter_email_unique" UNIQUE("email")
 );
 --> statement-breakpoint
@@ -308,7 +308,7 @@ ALTER TABLE "wishlist" ADD CONSTRAINT "wishlist_user_id_user_id_fk" FOREIGN KEY 
 ALTER TABLE "wishlist" ADD CONSTRAINT "wishlist_product_id_product_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."product"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "waitlist" ADD CONSTRAINT "waitlist_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "waitlist" ADD CONSTRAINT "waitlist_product_id_product_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."product"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-CREATE INDEX "account_user_id_idx" ON "account" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "account_userId_idx" ON "account" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "session_userId_idx" ON "session" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "verification_identifier_idx" ON "verification" USING btree ("identifier");--> statement-breakpoint
 CREATE INDEX "address_user_idx" ON "address" USING btree ("user_id");--> statement-breakpoint

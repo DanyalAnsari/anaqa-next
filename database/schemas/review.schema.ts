@@ -4,31 +4,27 @@ import {
 	integer,
 	pgTable,
 	text,
-	timestamp,
 	uniqueIndex,
+	uuid
 } from "drizzle-orm/pg-core";
 import { user } from "./auth.schema";
 import { product } from "./product.schema";
 import { shopOrder } from "./order.schema";
+import { primaryId, timestamps } from "./_helpers";
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Review
-//
-// One review per user per product (unique constraint).
-// CHECK constraint: rating BETWEEN 1 AND 5 — in migration SQL.
-// ─────────────────────────────────────────────────────────────────────────────
 
 export const review = pgTable(
 	"review",
 	{
-		id: text("id").primaryKey(),
-		userId: text("user_id")
+		...primaryId,
+		userId: uuid("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
-		productId: text("product_id")
+		productId: uuid("product_id")
 			.notNull()
 			.references(() => product.id, { onDelete: "cascade" }),
-		orderId: text("order_id").references(() => shopOrder.id, {
+		orderId: uuid("order_id").references(() => shopOrder.id, {
 			onDelete: "set null",
 		}),
 		rating: integer("rating").notNull(),
@@ -38,14 +34,13 @@ export const review = pgTable(
 			.notNull()
 			.default(false),
 		isApproved: boolean("is_approved").notNull().default(false),
-		createdAt: timestamp("created_at").notNull().defaultNow(),
-		updatedAt: timestamp("updated_at")
-			.notNull()
-			.defaultNow()
-			.$onUpdate(() => new Date()),
+		...timestamps,
 	},
 	(t) => [
 		uniqueIndex("review_user_product_uq").on(t.userId, t.productId),
 		index("review_product_created_idx").on(t.productId, t.createdAt),
 	],
 );
+
+export type Review = typeof review.$inferSelect;
+export type NewReview = typeof review.$inferInsert;

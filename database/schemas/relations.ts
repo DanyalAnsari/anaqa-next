@@ -1,35 +1,19 @@
-/**
- * ALL Drizzle relations in one file.
- *
- * Why: Relations cause circular imports when co-located with tables.
- * This file imports every table (one-directional) and defines
- * every relation — zero circular dependencies.
- */
-
 import { relations } from "drizzle-orm";
-
-// Tables
-import { user, session, account } from "./auth.schema";
 import { address } from "./address.schema";
-import {
-	category,
-	collection,
-	product,
-	productImage,
-	productVariant,
-} from "./product.schema";
+import { account, session, user } from "./auth.schema";
 import { cart, cartItem } from "./cart.schema";
-import { shopOrder, orderItem, orderStatusHistory } from "./order.schema";
 import { coupon, couponUsage } from "./coupon.schema";
+import { shopOrder, orderItem, orderStatusHistory } from "./order.schema";
+import { category, collection, product, productVariant } from "./product.schema";
 import { review } from "./review.schema";
-import { wishlist } from "./wishlist.schema";
 import { waitlist } from "./waitlist.schema";
+import { wishlist } from "./wishlist.schema";
 
-// ─── Auth ───────────────────────────────────────────────────────────────────
+// ─── User ────────────────────────────────────────────────────────────────────
 
 export const userRelations = relations(user, ({ one, many }) => ({
 	addresses: many(address),
-	cart: one(cart, { fields: [user.id], references: [cart.userId] }),
+	cart: one(cart),
 	orders: many(shopOrder),
 	reviews: many(review),
 	wishlistItems: many(wishlist),
@@ -39,21 +23,25 @@ export const userRelations = relations(user, ({ one, many }) => ({
 	waitlistEntries: many(waitlist),
 }));
 
+// ─── Session ──────────────────────────────────────────────────────────────────
+
 export const sessionRelations = relations(session, ({ one }) => ({
 	user: one(user, { fields: [session.userId], references: [user.id] }),
 }));
+
+// ─── Account ──────────────────────────────────────────────────────────────────
 
 export const accountRelations = relations(account, ({ one }) => ({
 	user: one(user, { fields: [account.userId], references: [user.id] }),
 }));
 
-// ─── Address ────────────────────────────────────────────────────────────────
+// ─── Address ──────────────────────────────────────────────────────────────────
 
 export const addressRelations = relations(address, ({ one }) => ({
 	user: one(user, { fields: [address.userId], references: [user.id] }),
 }));
 
-// ─── Product ────────────────────────────────────────────────────────────────
+// ─── Category ─────────────────────────────────────────────────────────────────
 
 export const categoryRelations = relations(category, ({ one, many }) => ({
 	parent: one(category, {
@@ -65,9 +53,13 @@ export const categoryRelations = relations(category, ({ one, many }) => ({
 	products: many(product),
 }));
 
+// ─── Collection ───────────────────────────────────────────────────────────────
+
 export const collectionRelations = relations(collection, ({ many }) => ({
 	products: many(product),
 }));
+
+// ─── Product ──────────────────────────────────────────────────────────────────
 
 export const productRelations = relations(product, ({ one, many }) => ({
 	category: one(category, {
@@ -78,7 +70,6 @@ export const productRelations = relations(product, ({ one, many }) => ({
 		fields: [product.collectionId],
 		references: [collection.id],
 	}),
-	images: many(productImage),
 	variants: many(productVariant),
 	reviews: many(review),
 	wishlistEntries: many(wishlist),
@@ -87,12 +78,7 @@ export const productRelations = relations(product, ({ one, many }) => ({
 	waitlistEntries: many(waitlist),
 }));
 
-export const productImageRelations = relations(productImage, ({ one }) => ({
-	product: one(product, {
-		fields: [productImage.productId],
-		references: [product.id],
-	}),
-}));
+// ─── Product Variant ──────────────────────────────────────────────────────────
 
 export const productVariantRelations = relations(productVariant, ({ one }) => ({
 	product: one(product, {
@@ -101,22 +87,24 @@ export const productVariantRelations = relations(productVariant, ({ one }) => ({
 	}),
 }));
 
-// ─── Cart ───────────────────────────────────────────────────────────────────
+// ─── Cart ─────────────────────────────────────────────────────────────────────
 
 export const cartRelations = relations(cart, ({ one, many }) => ({
 	user: one(user, { fields: [cart.userId], references: [user.id] }),
 	items: many(cartItem),
 }));
 
+// ─── Cart Item ────────────────────────────────────────────────────────────────
+
 export const cartItemRelations = relations(cartItem, ({ one }) => ({
 	cart: one(cart, { fields: [cartItem.cartId], references: [cart.id] }),
-	product: one(product, {
-		fields: [cartItem.productId],
-		references: [product.id],
+	productVariant: one(productVariant, {
+		fields: [cartItem.productVariantId],
+		references: [productVariant.id],
 	}),
 }));
 
-// ─── Order ──────────────────────────────────────────────────────────────────
+// ─── Order ────────────────────────────────────────────────────────────────────
 
 export const shopOrderRelations = relations(shopOrder, ({ one, many }) => ({
 	user: one(user, { fields: [shopOrder.userId], references: [user.id] }),
@@ -125,16 +113,20 @@ export const shopOrderRelations = relations(shopOrder, ({ one, many }) => ({
 	reviews: many(review),
 }));
 
+// ─── Order Item ───────────────────────────────────────────────────────────────
+
 export const orderItemRelations = relations(orderItem, ({ one }) => ({
 	order: one(shopOrder, {
 		fields: [orderItem.orderId],
 		references: [shopOrder.id],
 	}),
-	product: one(product, {
-		fields: [orderItem.productId],
-		references: [product.id],
+	productVariant: one(productVariant, {
+		fields: [orderItem.productVariantId],
+		references: [productVariant.id],
 	}),
 }));
+
+// ─── Order Status History ─────────────────────────────────────────────────────
 
 export const orderStatusHistoryRelations = relations(
 	orderStatusHistory,
@@ -146,11 +138,13 @@ export const orderStatusHistoryRelations = relations(
 	}),
 );
 
-// ─── Coupon ─────────────────────────────────────────────────────────────────
+// ─── Coupon ───────────────────────────────────────────────────────────────────
 
 export const couponRelations = relations(coupon, ({ many }) => ({
 	usages: many(couponUsage),
 }));
+
+// ─── Coupon Usage ─────────────────────────────────────────────────────────────
 
 export const couponUsageRelations = relations(couponUsage, ({ one }) => ({
 	coupon: one(coupon, {
@@ -160,7 +154,7 @@ export const couponUsageRelations = relations(couponUsage, ({ one }) => ({
 	user: one(user, { fields: [couponUsage.userId], references: [user.id] }),
 }));
 
-// ─── Review ─────────────────────────────────────────────────────────────────
+// ─── Review ───────────────────────────────────────────────────────────────────
 
 export const reviewRelations = relations(review, ({ one }) => ({
 	user: one(user, { fields: [review.userId], references: [user.id] }),
@@ -174,7 +168,7 @@ export const reviewRelations = relations(review, ({ one }) => ({
 	}),
 }));
 
-// ─── Wishlist ───────────────────────────────────────────────────────────────
+// ─── Wishlist ─────────────────────────────────────────────────────────────────
 
 export const wishlistRelations = relations(wishlist, ({ one }) => ({
 	user: one(user, { fields: [wishlist.userId], references: [user.id] }),
@@ -184,7 +178,7 @@ export const wishlistRelations = relations(wishlist, ({ one }) => ({
 	}),
 }));
 
-// ─── Waitlist ───────────────────────────────────────────────────────────────
+// ─── Waitlist ─────────────────────────────────────────────────────────────────
 
 export const waitlistRelations = relations(waitlist, ({ one }) => ({
 	user: one(user, { fields: [waitlist.userId], references: [user.id] }),

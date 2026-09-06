@@ -1,0 +1,2 @@
+ALTER TABLE "product_variant" ADD COLUMN "is_primary" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "product_variant" ADD COLUMN "variant_images" jsonb DEFAULT '[]'::jsonb NOT NULL;

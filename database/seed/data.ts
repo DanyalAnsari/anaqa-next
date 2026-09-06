@@ -1,4 +1,13 @@
-import { createId } from "@paralleldrive/cuid2";
+import { randomUUID } from "node:crypto";
+import type { NewShopOrder } from "../schemas/order.schema";
+import type { NewProductVariant } from "../schemas/product.schema";
+import type { NewAddress } from "../schemas/address.schema";
+import type { NewReview } from "../schemas/review.schema";
+import type { NewCartItem } from "../schemas/cart.schema";
+import type { NewCouponUsage } from "../schemas/coupon.schema";
+import type { NewOrderItem, NewOrderStatusHistory } from "../schemas/order.schema";
+import type { NewNewsletter } from "../schemas/newsletter.schema";
+import type { NewWaitlist } from "../schemas/waitlist.schema";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -10,58 +19,55 @@ export type UserIdMap = Record<UserKey, string>;
 type Size = "XS" | "S" | "M" | "L" | "XL" | "XXL";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Pre-generated IDs (non-user entities only)
+// Pre-generated IDs (for relational parent entities only)
 //
-// User IDs come from auth.api.signUpEmail at runtime.
-// Everything else gets stable IDs here so cross-references work.
+// Leaf rows (variants, addresses, order items, reviews, etc.) omit `id`
+// so PostgreSQL automatically generates them with default gen_random_uuid().
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const ID = {
 	category: {
-		abayas: createId(),
-		hijabs: createId(),
-		dresses: createId(),
-		outerwear: createId(),
-		bottoms: createId(),
-		accessories: createId(),
+		abayas: randomUUID(),
+		hijabs: randomUUID(),
+		dresses: randomUUID(),
+		outerwear: randomUUID(),
+		bottoms: randomUUID(),
+		accessories: randomUUID(),
 	},
 	collection: {
-		eid: createId(),
-		summer: createId(),
-		newArrivals: createId(),
+		eid: randomUUID(),
+		summer: randomUUID(),
+		newArrivals: randomUUID(),
 	},
 	product: {
-		silkAbaya: createId(),
-		crepeAbaya: createId(),
-		cottonHijab: createId(),
-		jerseyHijab: createId(),
-		maxiDress: createId(),
-		chiffonDress: createId(),
-		blazer: createId(),
-		midiSkirt: createId(),
-		linenTrousers: createId(),
-		underscarfSet: createId(),
+		silkAbaya: randomUUID(),
+		crepeAbaya: randomUUID(),
+		cottonHijab: randomUUID(),
+		jerseyHijab: randomUUID(),
+		maxiDress: randomUUID(),
+		chiffonDress: randomUUID(),
+		blazer: randomUUID(),
+		midiSkirt: randomUUID(),
+		linenTrousers: randomUUID(),
+		underscarfSet: randomUUID(),
 	},
 	coupon: {
-		welcome10: createId(),
-		save20: createId(),
-		eid25: createId(),
+		welcome10: randomUUID(),
+		save20: randomUUID(),
+		eid25: randomUUID(),
 	},
 	cart: {
-		fatima: createId(),
+		fatima: randomUUID(),
 	},
 	order: {
-		order1: createId(),
-		order2: createId(),
-		order3: createId(),
+		order1: randomUUID(),
+		order2: randomUUID(),
+		order3: randomUUID(),
 	},
 } as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Users (for auth.api.signUpEmail)
-//
-// key: used to look up the returned ID after creation
-// The rest maps to signUpEmail body + subsequent DB update fields
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const seedUserDefs = [
@@ -70,41 +76,44 @@ export const seedUserDefs = [
 		name: "Sarah Admin",
 		email: "admin@anaqa.com",
 		password: "Admin@12345",
-		// Fields applied via direct DB update after signup:
 		role: "admin",
 		emailVerified: true,
 		phone: "+966-50-000-0001",
 		orderUpdates: true,
+		image: "/avatars/admin.jpg",
 	},
 	{
 		key: "fatima" as UserKey,
 		name: "Fatima Ahmed",
 		email: "fatima@example.com",
 		password: "Password@123",
-		role: "user",
+		role: "customer",
 		emailVerified: true,
 		phone: "+966-50-000-0002",
 		orderUpdates: true,
+		image: "/avatars/fatima.jpg",
 	},
 	{
 		key: "amira" as UserKey,
 		name: "Amira Hassan",
 		email: "amira@example.com",
 		password: "Password@123",
-		role: "user",
+		role: "customer",
 		emailVerified: true,
 		phone: "+966-50-000-0003",
 		orderUpdates: true,
+		image: "/avatars/amira.jpg",
 	},
 	{
 		key: "layla" as UserKey,
 		name: "Layla Mahmoud",
 		email: "layla@example.com",
 		password: "Password@123",
-		role: "user",
+		role: "customer",
 		emailVerified: false,
 		phone: null,
 		orderUpdates: false,
+		image: null,
 	},
 ];
 
@@ -118,37 +127,45 @@ export const TEST_CREDENTIALS = seedUserDefs.map((u) => ({
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
+export interface VariantSpec {
+	size: Size;
+	stock?: number;
+	isPrimary?: boolean;
+	images?: Array<{ folder: string; name: string }>;
+}
+
 function makeVariants(
 	productId: string,
 	skuPrefix: string,
-	sizes: Size[],
-	stock = 20,
-) {
-	return sizes.map((size) => ({
-		id: createId(),
-		productId,
-		size,
-		stock,
-		sku: `${skuPrefix}-${size}`,
-	}));
-}
+	variants: Array<Size | VariantSpec>,
+	defaultStock = 20,
+	defaultImages: Array<{ folder: string; name: string }> = [],
+): NewProductVariant[] {
+	return variants.map((item, index) => {
+		const isSpec = typeof item === "object";
+		const size = isSpec ? item.size : item;
+		const stock = isSpec && item.stock !== undefined ? item.stock : defaultStock;
+		const isPrimary =
+			isSpec && item.isPrimary !== undefined ? item.isPrimary : index === 0;
+		const images =
+			isSpec && item.images !== undefined ? item.images : defaultImages;
 
-function makeImages(
-	productId: string,
-	images: Array<{ folder: string; name: string; alt: string }>,
-) {
-	return images.map((img, i) => ({
-		id: createId(),
-		productId,
-		fileId: `seed_${img.name}`,
-		filePath: `/${img.folder}/${img.name}.jpg`,
-		altText: img.alt,
-		position: i,
-	}));
+		return {
+			productId,
+			size,
+			stock,
+			sku: `${skuPrefix}-${size}`,
+			isPrimary,
+			variantImages: images.map((img, imgIdx) => ({
+				image_path: `/${img.folder}/${img.name}.jpg`,
+				primary: imgIdx === 0,
+			})),
+		};
+	});
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Static Data (no user ID dependencies)
+// Static Data
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── Categories ──────────────────────────────────────────────────────────────
@@ -462,114 +479,135 @@ export const seedProducts = [
 	},
 ];
 
-// ── Product Images ──────────────────────────────────────────────────────────
-
-export const seedProductImages = [
-	...makeImages(ID.product.silkAbaya, [
-		{
-			folder: "products",
-			name: "silk-abaya-1",
-			alt: "Silk Blend Abaya - front",
-		},
-		{
-			folder: "products",
-			name: "silk-abaya-2",
-			alt: "Silk Blend Abaya - detail",
-		},
-	]),
-	...makeImages(ID.product.crepeAbaya, [
-		{
-			folder: "products",
-			name: "crepe-abaya-1",
-			alt: "Open-Front Crepe Abaya",
-		},
-	]),
-	...makeImages(ID.product.cottonHijab, [
-		{
-			folder: "products",
-			name: "cotton-hijab-1",
-			alt: "Everyday Cotton Hijab - worn",
-		},
-		{
-			folder: "products",
-			name: "cotton-hijab-2",
-			alt: "Everyday Cotton Hijab - folded",
-		},
-	]),
-	...makeImages(ID.product.jerseyHijab, [
-		{ folder: "products", name: "jersey-hijab-1", alt: "Premium Jersey Hijab" },
-	]),
-	...makeImages(ID.product.maxiDress, [
-		{ folder: "products", name: "maxi-dress-1", alt: "Flowy Maxi Dress" },
-	]),
-	...makeImages(ID.product.chiffonDress, [
-		{
-			folder: "products",
-			name: "chiffon-dress-1",
-			alt: "Chiffon Evening Dress",
-		},
-	]),
-	...makeImages(ID.product.blazer, [
-		{ folder: "products", name: "blazer-1", alt: "Tailored Modest Blazer" },
-	]),
-	...makeImages(ID.product.midiSkirt, [
-		{ folder: "products", name: "midi-skirt-1", alt: "Pleated Midi Skirt" },
-	]),
-	...makeImages(ID.product.linenTrousers, [
-		{
-			folder: "products",
-			name: "linen-trousers-1",
-			alt: "Wide-Leg Linen Trousers",
-		},
-	]),
-	...makeImages(ID.product.underscarfSet, [
-		{ folder: "products", name: "underscarf-1", alt: "Modal Underscarf Set" },
-	]),
-];
-
 // ── Product Variants ────────────────────────────────────────────────────────
 
-export const seedProductVariants = [
+export const seedProductVariants: NewProductVariant[] = [
+	// Silk Blend Abaya: demonstrates base variant (XS), variant-specific image (M), and fallback to base (XL)
 	...makeVariants(
 		ID.product.silkAbaya,
 		"SILKABY",
-		["XS", "S", "M", "L", "XL"],
-		20,
+		[
+			{
+				size: "XS",
+				isPrimary: true,
+				stock: 20,
+				images: [
+					{ folder: "products", name: "silk-abaya-1" },
+					{ folder: "products", name: "silk-abaya-2" },
+				],
+			},
+			{
+				size: "S",
+				stock: 25,
+				images: [{ folder: "products", name: "silk-abaya-1" }],
+			},
+			{
+				size: "M",
+				stock: 18,
+				images: [{ folder: "products", name: "silk-abaya-m" }],
+			},
+			{
+				size: "L",
+				stock: 15,
+				images: [{ folder: "products", name: "silk-abaya-2" }],
+			},
+			{
+				size: "XL",
+				stock: 10,
+				images: [], // Empty: showcases fallback to base variant!
+			},
+		],
 	),
 	...makeVariants(
 		ID.product.crepeAbaya,
 		"CRPABY",
 		["XS", "S", "M", "L", "XL", "XXL"],
 		15,
+		[
+			{ folder: "products", name: "crepe-abaya-1" },
+			{ folder: "products", name: "crepe-abaya-2" },
+		],
 	),
-	...makeVariants(ID.product.cottonHijab, "CTNHIJ", ["S", "M", "L"], 40),
-	...makeVariants(ID.product.jerseyHijab, "JRSHIJ", ["S", "M", "L"], 35),
+	...makeVariants(
+		ID.product.cottonHijab,
+		"CTNHIJ",
+		["S", "M", "L"],
+		40,
+		[
+			{ folder: "products", name: "cotton-hijab-1" },
+			{ folder: "products", name: "cotton-hijab-2" },
+		],
+	),
+	...makeVariants(
+		ID.product.jerseyHijab,
+		"JRSHIJ",
+		["S", "M", "L"],
+		35,
+		[
+			{ folder: "products", name: "jersey-hijab-1" },
+			{ folder: "products", name: "jersey-hijab-2" },
+		],
+	),
 	...makeVariants(
 		ID.product.maxiDress,
 		"FLWDRS",
 		["XS", "S", "M", "L", "XL"],
 		12,
+		[
+			{ folder: "products", name: "maxi-dress-1" },
+			{ folder: "products", name: "maxi-dress-2" },
+		],
 	),
 	...makeVariants(
 		ID.product.chiffonDress,
 		"CHFDRS",
 		["XS", "S", "M", "L", "XL"],
 		8,
+		[
+			{ folder: "products", name: "chiffon-dress-1" },
+			{ folder: "products", name: "chiffon-dress-2" },
+		],
 	),
-	...makeVariants(ID.product.blazer, "TLDBLZ", ["XS", "S", "M", "L", "XL"], 10),
+	...makeVariants(
+		ID.product.blazer,
+		"TLDBLZ",
+		["XS", "S", "M", "L", "XL"],
+		10,
+		[
+			{ folder: "products", name: "blazer-1" },
+			{ folder: "products", name: "blazer-2" },
+		],
+	),
 	...makeVariants(
 		ID.product.midiSkirt,
 		"PLTSKR",
 		["XS", "S", "M", "L", "XL"],
 		18,
+		[
+			{ folder: "products", name: "midi-skirt-1" },
+			{ folder: "products", name: "midi-skirt-2" },
+		],
 	),
 	...makeVariants(
 		ID.product.linenTrousers,
 		"WDLTRN",
 		["XS", "S", "M", "L", "XL"],
 		20,
+		[
+			{ folder: "products", name: "linen-trousers-1" },
+			{ folder: "products", name: "linen-trousers-2" },
+		],
 	),
-	...makeVariants(ID.product.underscarfSet, "MDLUND", ["S", "M", "L"], 30),
+	...makeVariants(
+		ID.product.underscarfSet,
+		"MDLUND",
+		["S", "M", "L"],
+		30,
+		[
+			{ folder: "products", name: "underscarf-1" },
+			{ folder: "products", name: "underscarf-2" },
+		],
+	),
 ];
 
 // ── Coupons ─────────────────────────────────────────────────────────────────
@@ -624,27 +662,23 @@ export const seedCoupons = [
 
 // ── Newsletter ──────────────────────────────────────────────────────────────
 
-export const seedNewsletters = [
+export const seedNewsletters: NewNewsletter[] = [
 	{
-		id: createId(),
 		email: "newsletter1@example.com",
 		isActive: true,
 		subscribedAt: new Date("2024-01-10"),
 	},
 	{
-		id: createId(),
 		email: "newsletter2@example.com",
 		isActive: true,
 		subscribedAt: new Date("2024-02-15"),
 	},
 	{
-		id: createId(),
 		email: "newsletter3@example.com",
 		isActive: true,
 		subscribedAt: new Date("2024-03-01"),
 	},
 	{
-		id: createId(),
 		email: "unsub@example.com",
 		isActive: false,
 		subscribedAt: new Date("2024-01-20"),
@@ -656,10 +690,9 @@ export const seedNewsletters = [
 // User-Dependent Data (builder functions — receive runtime user IDs)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function buildAddresses(u: UserIdMap) {
+export function buildAddresses(u: UserIdMap): NewAddress[] {
 	return [
 		{
-			id: createId(),
 			userId: u.fatima,
 			label: "Home",
 			fullName: "Fatima Ahmed",
@@ -672,7 +705,6 @@ export function buildAddresses(u: UserIdMap) {
 			isDefault: true,
 		},
 		{
-			id: createId(),
 			userId: u.fatima,
 			label: "Office",
 			fullName: "Fatima Ahmed",
@@ -685,7 +717,6 @@ export function buildAddresses(u: UserIdMap) {
 			isDefault: false,
 		},
 		{
-			id: createId(),
 			userId: u.amira,
 			label: "Home",
 			fullName: "Amira Hassan",
@@ -700,7 +731,7 @@ export function buildAddresses(u: UserIdMap) {
 	];
 }
 
-export function buildOrders(u: UserIdMap) {
+export function buildOrders(u: UserIdMap): NewShopOrder[] {
 	return [
 		{
 			id: ID.order.order1,
@@ -783,7 +814,7 @@ export function buildOrders(u: UserIdMap) {
 			paidAt: new Date("2024-03-18T11:22:00Z"),
 			status: "processing" as const,
 			couponCode: "SAVE20",
-			couponDiscountType: "fixed",
+			couponDiscountType: "fixed" as const,
 			couponDiscountValue: "20.00",
 			customerNote: "Please gift wrap if possible",
 			adminNote: null,
@@ -792,11 +823,9 @@ export function buildOrders(u: UserIdMap) {
 	];
 }
 
-export const seedOrderItems = [
+export const seedOrderItems: NewOrderItem[] = [
 	{
-		id: createId(),
 		orderId: ID.order.order1,
-		productId: ID.product.silkAbaya,
 		variantSku: "SILKABY-M",
 		title: "Silk Blend Abaya",
 		sizeLabel: "M",
@@ -806,9 +835,7 @@ export const seedOrderItems = [
 		totalPrice: "289.00",
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order1,
-		productId: ID.product.cottonHijab,
 		variantSku: "CTNHIJ-M",
 		title: "Everyday Cotton Hijab",
 		sizeLabel: "M",
@@ -818,9 +845,7 @@ export const seedOrderItems = [
 		totalPrice: "70.00",
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order2,
-		productId: ID.product.chiffonDress,
 		variantSku: "CHFDRS-L",
 		title: "Chiffon Evening Dress",
 		sizeLabel: "L",
@@ -830,9 +855,7 @@ export const seedOrderItems = [
 		totalPrice: "325.00",
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order3,
-		productId: ID.product.chiffonDress,
 		variantSku: "CHFDRS-S",
 		title: "Chiffon Evening Dress",
 		sizeLabel: "S",
@@ -842,9 +865,7 @@ export const seedOrderItems = [
 		totalPrice: "325.00",
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order3,
-		productId: ID.product.jerseyHijab,
 		variantSku: "JRSHIJ-M",
 		title: "Premium Jersey Hijab",
 		sizeLabel: "M",
@@ -855,38 +876,33 @@ export const seedOrderItems = [
 	},
 ];
 
-export const seedOrderStatusHistory = [
+export const seedOrderStatusHistory: NewOrderStatusHistory[] = [
 	// Order 1 — delivered
 	{
-		id: createId(),
 		orderId: ID.order.order1,
 		status: "pending" as const,
 		note: null,
 		occurredAt: new Date("2024-02-15T10:30:00Z"),
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order1,
 		status: "confirmed" as const,
 		note: null,
 		occurredAt: new Date("2024-02-15T11:00:00Z"),
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order1,
 		status: "processing" as const,
 		note: null,
 		occurredAt: new Date("2024-02-16T08:00:00Z"),
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order1,
 		status: "shipped" as const,
 		note: null,
 		occurredAt: new Date("2024-02-17T09:00:00Z"),
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order1,
 		status: "delivered" as const,
 		note: null,
@@ -894,21 +910,18 @@ export const seedOrderStatusHistory = [
 	},
 	// Order 2 — shipped
 	{
-		id: createId(),
 		orderId: ID.order.order2,
 		status: "pending" as const,
 		note: null,
 		occurredAt: new Date("2024-03-10T15:45:00Z"),
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order2,
 		status: "confirmed" as const,
 		note: null,
 		occurredAt: new Date("2024-03-10T16:00:00Z"),
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order2,
 		status: "shipped" as const,
 		note: null,
@@ -916,21 +929,18 @@ export const seedOrderStatusHistory = [
 	},
 	// Order 3 — processing
 	{
-		id: createId(),
 		orderId: ID.order.order3,
 		status: "pending" as const,
 		note: null,
 		occurredAt: new Date("2024-03-18T11:20:00Z"),
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order3,
 		status: "confirmed" as const,
 		note: null,
 		occurredAt: new Date("2024-03-18T11:30:00Z"),
 	},
 	{
-		id: createId(),
 		orderId: ID.order.order3,
 		status: "processing" as const,
 		note: "Customer requested gift wrap",
@@ -938,10 +948,9 @@ export const seedOrderStatusHistory = [
 	},
 ];
 
-export function buildCouponUsages(u: UserIdMap) {
+export function buildCouponUsages(u: UserIdMap): NewCouponUsage[] {
 	return [
 		{
-			id: createId(),
 			couponId: ID.coupon.save20,
 			userId: u.amira,
 			usedAt: new Date("2024-03-18T11:20:00Z"),
@@ -949,10 +958,9 @@ export function buildCouponUsages(u: UserIdMap) {
 	];
 }
 
-export function buildReviews(u: UserIdMap) {
+export function buildReviews(u: UserIdMap): NewReview[] {
 	return [
 		{
-			id: createId(),
 			userId: u.fatima,
 			productId: ID.product.silkAbaya,
 			orderId: ID.order.order1,
@@ -964,7 +972,6 @@ export function buildReviews(u: UserIdMap) {
 			isApproved: true,
 		},
 		{
-			id: createId(),
 			userId: u.fatima,
 			productId: ID.product.cottonHijab,
 			orderId: ID.order.order1,
@@ -976,7 +983,6 @@ export function buildReviews(u: UserIdMap) {
 			isApproved: true,
 		},
 		{
-			id: createId(),
 			userId: u.amira,
 			productId: ID.product.chiffonDress,
 			orderId: ID.order.order3,
@@ -1011,28 +1017,25 @@ export function buildCarts(u: UserIdMap) {
 	return [{ id: ID.cart.fatima, userId: u.fatima, couponCode: null }];
 }
 
-export const seedCartItems = [
+export const seedCartItems: NewCartItem[] = [
 	{
-		id: createId(),
 		cartId: ID.cart.fatima,
-		productId: ID.product.cottonHijab,
+		productVariantId: ID.product.cottonHijab,
 		size: "M" as const,
 		quantity: 2,
 		price: "35.00",
 	},
 	{
-		id: createId(),
 		cartId: ID.cart.fatima,
-		productId: ID.product.blazer,
+		productVariantId: ID.product.blazer,
 		size: "L" as const,
 		quantity: 1,
 		price: "195.00",
 	},
 ];
 
-export const seedWaitlist = [
+export const seedWaitlist: NewWaitlist[] = [
 	{
-		id: createId(),
 		email: "waiting1@example.com",
 		userId: null,
 		productId: ID.product.silkAbaya,
@@ -1041,7 +1044,6 @@ export const seedWaitlist = [
 		notifiedAt: null,
 	},
 	{
-		id: createId(),
 		email: "waiting2@example.com",
 		userId: null,
 		productId: ID.product.chiffonDress,
@@ -1050,7 +1052,6 @@ export const seedWaitlist = [
 		notifiedAt: null,
 	},
 	{
-		id: createId(),
 		email: "waiting3@example.com",
 		userId: null,
 		productId: ID.product.silkAbaya,

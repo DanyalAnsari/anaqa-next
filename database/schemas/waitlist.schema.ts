@@ -5,26 +5,28 @@ import {
 	text,
 	timestamp,
 	uniqueIndex,
+	uuid,
 } from "drizzle-orm/pg-core";
 import { user } from "./auth.schema";
 import { product } from "./product.schema";
 import { sizeEnum } from "./enums";
+import { primaryId, tsOpts } from "./_helpers";
 
 export const waitlist = pgTable(
 	"waitlist",
 	{
-		id: text("id").primaryKey(),
+		...primaryId,
 		email: text("email").notNull(),
-		userId: text("user_id").references(() => user.id, {
+		userId: uuid("user_id").references(() => user.id, {
 			onDelete: "set null",
 		}),
-		productId: text("product_id")
+		productId: uuid("product_id")
 			.notNull()
 			.references(() => product.id, { onDelete: "cascade" }),
 		variantSize: sizeEnum("variant_size").notNull(),
 		notified: boolean("notified").notNull().default(false),
-		notifiedAt: timestamp("notified_at"),
-		createdAt: timestamp("created_at").notNull().defaultNow(),
+		notifiedAt: timestamp("notified_at", tsOpts), // ← withTimezone added
+		createdAt: timestamp("created_at", tsOpts).notNull().defaultNow(),
 	},
 	(t) => [
 		uniqueIndex("waitlist_email_product_size_uq").on(
@@ -39,3 +41,6 @@ export const waitlist = pgTable(
 		),
 	],
 );
+
+export type Waitlist = typeof waitlist.$inferSelect;
+export type NewWaitlist = typeof waitlist.$inferInsert;

@@ -1,137 +1,78 @@
-"use server";
-
+import { cache } from "react";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/database";
 import {
 	cart,
 	cartItem,
 	product,
-	productImage,
 	productVariant,
 } from "@/database/schemas";
-import { eq, and, desc, sql, inArray } from "drizzle-orm";
-
-export interface CartItemData {
-	id: string;
-	productId: string;
-	size: string;
-	quantity: number;
-	price: number;
-	productName: string;
-	productSlug: string;
-	productIsActive: boolean;
-	currentStock: number;
-	imageFilePath: string | null;
-	imageAlt: string;
-}
+import { getProductsPrimaryImages } from "./products";
+import type { CartItemData } from "@/app/(store)/cart/_lib/types";
 
 export interface CartData {
 	items: CartItemData[];
 	couponCode: string | null;
 }
 
-export const getCartItemsCount = async (userId: string) => {
-	const result = await db
-		.select({
-			count: sql<number>`COALESCE(SUM(${cartItem.quantity}), 0)::int`,
-		})
-		.from(cart)
-		.leftJoin(cartItem, eq(cart.id, cartItem.cartId))
-		.where(eq(cart.userId, userId));
+const emptyCart: CartData = { items: [], couponCode: null };
 
-	return result[0]?.count ?? 0;
-};
-
-export async function getCartData(userId?: string) {
-	let cartData: CartData = {
-		items: [] as CartItemData[],
-		couponCode: null,
-	};
-
-	if (!userId) return cartData;
+export const getCartData = cache(async (userId?: string): Promise<CartData> => {
+	if (!userId) return emptyCart;
 
 	const [userCart] = await db
-		.select()
+		.select({ id: cart.id, couponCode: cart.couponCode })
 		.from(cart)
 		.where(eq(cart.userId, userId))
 		.limit(1);
 
-	if (!userCart) return cartData;
+	if (!userCart) return emptyCart;
 
 	const items = await db
 		.select({
 			id: cartItem.id,
-			cartId: cartItem.cartId,
-			productId: cartItem.productId,
+			productId: product.id,
 			size: cartItem.size,
 			quantity: cartItem.quantity,
 			price: cartItem.price,
 			productName: product.name,
 			productSlug: product.slug,
 			productIsActive: product.isActive,
+			currentStock: productVariant.stock,
+			variantImages: productVariant.variantImages,
 		})
 		.from(cartItem)
-		.innerJoin(product, eq(cartItem.productId, product.id))
+		.innerJoin(
+			productVariant,
+			eq(cartItem.productVariantId, productVariant.id),
+		)
+		.innerJoin(product, eq(productVariant.productId, product.id))
 		.where(eq(cartItem.cartId, userCart.id));
 
-	const productIds = items.map((i) => i.productId);
+	return {
+		items: items.map((item) => {
+			const variantImg =
+				item.variantImages?.find((img) => img.primary)?.image_path ??
+				item.variantImages?.[0]?.image_path ??
+				null;
 
-	// Fetch images
-	const images =
-		productIds.length > 0 ?
-			await db
-				.select({
-					productId: productImage.productId,
-					filePath: productImage.filePath,
-					altText: productImage.altText,
-				})
-				.from(productImage)
-				.where(
-					and(
-						inArray(productImage.productId, productIds),
-						eq(productImage.position, 0),
-					),
-				)
-		:	[];
-
-	// Fetch variant stock
-	const variants =
-		productIds.length > 0 ?
-			await db
-				.select({
-					productId: productVariant.productId,
-					size: productVariant.size,
-					stock: productVariant.stock,
-				})
-				.from(productVariant)
-				.where(inArray(productVariant.productId, productIds))
-		:	[];
-
-	cartData.items = items.map((item) => {
-		const img = images.find((i) => i.productId === item.productId);
-		const currentStock =
-			variants.find(
-				(v) => v.productId === item.productId && v.size === item.size,
-			)?.stock ?? 0;
-
-		return {
-			id: item.id,
-			productId: item.productId,
-			size: item.size,
-			quantity: item.quantity,
-			price: Number(item.price),
-			productName: item.productName,
-			productSlug: item.productSlug,
-			productIsActive: item.productIsActive,
-			currentStock,
-			imageFilePath: img?.filePath ?? null,
-			imageAlt: img?.altText ?? item.productName,
-		};
-	});
-
-	cartData.couponCode = userCart.couponCode;
-
-	return cartData;
-}
+			return {
+				id: item.id,
+				productId: item.productId,
+				size: item.size,
+				quantity: item.quantity,
+				price: Number(item.price),
+				productName: item.productName,
+				productSlug: item.productSlug,
+				productIsActive: item.productIsActive,
+				currentStock: item.currentStock ?? 0,
+				imageFilePath: variantImg,
+				imageAlt: item.productName,
+			};
+		}),
+		couponCode: userCart.couponCode,
+	};
+});
 
 export async function getRecommendedProducts() {
 	const recommended = await db
@@ -150,30 +91,22 @@ export async function getRecommendedProducts() {
 		.orderBy(desc(product.soldCount))
 		.limit(4);
 
-	const images = await db
-		.select({
-			productId: productImage.productId,
-			filePath: productImage.filePath,
-			altText: productImage.altText,
-		})
-		.from(productImage)
-		.where(eq(productImage.position, 0));
+	const productIds = recommended.map((p) => p.id);
+	const primaryImages = await getProductsPrimaryImages(productIds);
+	const imageMap = new Map(primaryImages.map((img) => [img.productId, img.filePath]));
 
-	const imageMap = new Map(images.map((i) => [i.productId, i]));
-
-	return recommended.map((p) => {
-		const img = imageMap.get(p.id);
-		return {
-			id: p.id,
-			name: p.name,
-			slug: p.slug,
-			price: Number(p.price),
-			comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
-			averageRating: Number(p.averageRating),
-			reviewCount: p.reviewCount,
-			totalStock: p.totalStock,
-			imageFilePath: img?.filePath ?? null,
-			imageAlt: img?.altText ?? p.name,
-		};
-	});
+	return recommended.map((item) => ({
+		id: item.id,
+		name: item.name,
+		slug: item.slug,
+		price: Number(item.price),
+		comparePrice: item.comparePrice ? Number(item.comparePrice) : null,
+		averageRating: Number(item.averageRating),
+		reviewCount: item.reviewCount,
+		totalStock: item.totalStock,
+		image: {
+			filePath: imageMap.get(item.id) ?? "",
+			altText: item.name,
+		},
+	}));
 }
