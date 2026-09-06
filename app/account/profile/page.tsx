@@ -1,6 +1,5 @@
+import { getServerSession } from "@/lib/actions";
 // app/account/profile/page.tsx
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
 import {
 	Card,
 	CardContent,
@@ -8,19 +7,15 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileForm } from "./_components/profile-form";
 import { AvatarUpload } from "./_components/avatar-upload";
 import { SecuritySettings } from "./_components/security-setting";
 import { DangerZone } from "./_components/danger-zone";
-import { AvatarImage } from "@/components/ui/image";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default async function ProfilePage() {
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
+	const session = await getServerSession();
 
 	const user = session?.user;
 
@@ -71,14 +66,15 @@ export default async function ProfilePage() {
 									<div className="absolute -inset-1 bg-gradient-to-tr from-primary to-primary/30 rounded-full blur opacity-20 group-hover/container:opacity-35 transition duration-500" />
 									<div className="relative bg-background rounded-full p-1 ring-1 ring-border/50 shadow-xl">
 										<div className="relative h-32 w-32">
-											<Avatar>
+											<Avatar className="h-32 w-32">
 												<AvatarImage
-													src={user.image}
-													size={128}
-													initials={initials}
+													src={user.image ?? undefined}
 													alt={user.name || "User"}
 													className="rounded-full h-full w-full object-cover shadow-inner bg-muted"
 												/>
+												<AvatarFallback className="flex items-center justify-center text-2xl">
+													{initials}
+												</AvatarFallback>
 												<AvatarUpload
 													hasAvatar={!!user.image}
 													initials={initials}

@@ -33,28 +33,16 @@ import {
 	FieldError,
 } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
+import { addressSchema } from "@/lib/validations";
 
 import { createAddress, updateAddress } from "../actions";
 import type { InferSelectModel } from "drizzle-orm";
-import type { address } from "@/lib/db/schema";
+import { address } from "@/database/schemas";
 
 type Address = InferSelectModel<typeof address>;
 
-// Validation schema matching the DB schema
-const addressFormSchema = z.object({
-	label: z.string().min(1, "Label is required"),
-	fullName: z.string().min(2, "Full name must be at least 2 characters"),
-	phone: z.string().min(8, "Valid phone number is required"),
-	street: z.string().min(3, "Street address is required"),
-	city: z.string().min(2, "City is required"),
-	state: z.string().min(2, "State is required"),
-	postalCode: z.string().min(3, "Postal code is required"),
-	country: z.string().min(1, "Country is required"),
-	isDefault: z.boolean().default(false),
-});
-
-type AddressFormValues = z.infer<typeof addressFormSchema>;
+type AddressFormValues = z.input<typeof addressSchema>;
+type AddressFormOutput = z.output<typeof addressSchema>;
 
 const ADDRESS_LABELS = [
 	{ value: "home", label: "Home" },
@@ -91,7 +79,7 @@ export function AddressFormDialog({
 	const [isPending, startTransition] = useTransition();
 
 	const form = useForm<AddressFormValues>({
-		resolver: zodResolver(addressFormSchema),
+		resolver: zodResolver(addressSchema),
 		mode: "onBlur",
 		defaultValues: {
 			label: "home",
@@ -137,7 +125,7 @@ export function AddressFormDialog({
 		}
 	}, [open, editingAddress, form]);
 
-	const handleFormSubmit = (data: AddressFormValues) => {
+	const handleFormSubmit = (data: AddressFormOutput) => {
 		startTransition(async () => {
 			const result =
 				isEditing ?
@@ -414,7 +402,7 @@ export function AddressFormDialog({
 								</div>
 								<Switch
 									id="isDefault"
-									checked={field.value}
+									checked={field.value ?? false}
 									onCheckedChange={field.onChange}
 									disabled={
 										isPending || (isEditing && editingAddress?.isDefault)

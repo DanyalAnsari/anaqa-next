@@ -1,15 +1,12 @@
 // app/account/orders/page.tsx
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, inArray } from "drizzle-orm";
 import { OrdersClient } from "./_components/orders-client";
 import { db } from "@/database";
 import { orderItem, shopOrder } from "@/database/schemas";
+import { getServerSession } from "@/lib/actions";
 
 export default async function OrdersPage() {
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
+	const session = await getServerSession();
 
 	if (!session?.user) return null;
 
@@ -46,6 +43,7 @@ export default async function OrdersPage() {
 					totalPrice: orderItem.totalPrice,
 				})
 				.from(orderItem)
+				.where(inArray(orderItem.orderId, orderIds))
 		:	[];
 
 	// Group items by order

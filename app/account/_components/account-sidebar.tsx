@@ -1,9 +1,7 @@
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import { AccountNav } from "./_components/account-nav";
-import { SignOutButton } from "./_components/sign-out-button";
+import { AccountNav } from "./account-nav";
+import { SignOutButton } from "./sign-out-button";
 import {
 	FloatingSidebar,
 	FloatingSidebarHeader,
@@ -13,11 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle } from "lucide-react";
 
-export default async function AccountSidebar() {
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
-	const user = session?.user;
+export default function AccountSidebar({ user }: { user: { name: string; email: string; image?: string | null; emailVerified: boolean } }) {
 
 	return (
 		<FloatingSidebar>

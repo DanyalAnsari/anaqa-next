@@ -21,12 +21,6 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
 	MoreVertical,
 	Pencil,
 	Trash2,
@@ -34,7 +28,6 @@ import {
 	Loader2,
 	MapPin,
 	Phone,
-	User,
 	Home,
 	Building2,
 	Briefcase,
@@ -44,7 +37,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { deleteAddress, setDefaultAddress } from "../actions";
 import type { InferSelectModel } from "drizzle-orm";
-import type { address } from "@/lib/db/schema";
+import type { address } from "@/database/schemas";
 
 type Address = InferSelectModel<typeof address>;
 
@@ -216,7 +209,7 @@ export function AddressCard({ address: addr, onEdit }: AddressCardProps) {
 						<AlertDialogDescription>
 							Are you sure you want to delete the{" "}
 							<span className="font-medium text-foreground capitalize">
-								"{addr.label}"
+								&ldquo;{addr.label}&rdquo;
 							</span>{" "}
 							address for{" "}
 							<span className="font-medium text-foreground">

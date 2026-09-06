@@ -1,11 +1,10 @@
-// app/account/reviews/_components/reviews-client.tsx
 "use client";
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import Image from "next/image";
+
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import { Card, CardContent } from "@/components/ui/card";
 import {
 	Select,
@@ -18,11 +17,10 @@ import {
 	Star,
 	MessageSquare,
 	ShoppingBag,
-	ArrowRight,
 	Filter,
 	X,
 } from "lucide-react";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { ReviewCard } from "./review-card";
 
 interface ReviewData {

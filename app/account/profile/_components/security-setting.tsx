@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { Mail, Key, Shield, CheckCircle, AlertCircle } from "lucide-react";
+import {  Key, Shield, CheckCircle, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";

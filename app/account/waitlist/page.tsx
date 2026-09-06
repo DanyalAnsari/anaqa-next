@@ -1,7 +1,5 @@
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-
-import { eq, asc } from "drizzle-orm";
+import { getServerSession } from "@/lib/actions";
+import { eq, asc, inArray } from "drizzle-orm";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -10,12 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Bell, ShoppingBag, Clock, CheckCircle, Package } from "lucide-react";
 import { WaitlistRemoveButton } from "./_components/waitlist-remove-button";
 import { db } from "@/database";
-import { product, productImage, productVariant, waitlist } from "@/database/schemas";
+import { product, productVariant, waitlist } from "@/database/schemas";
 
 export default async function WaitlistPage() {
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
+	const session = await getServerSession();
 
 	if (!session?.user) return null;
 
@@ -38,49 +34,34 @@ export default async function WaitlistPage() {
 		.where(eq(waitlist.userId, session.user.id))
 		.orderBy(asc(waitlist.createdAt));
 
-	// Fetch primary images
-	const productPrimaryImages = await db
-		.select({
-			productId: productImage.productId,
-			filePath: productImage.filePath,
-			altText: productImage.altText,
-		})
-		.from(productImage)
-		.where(eq(productImage.position, 0));
-
-	const imageMap = new Map(
-		productPrimaryImages.map((img) => [img.productId, img]),
-	);
+	const productIds = items.map((item) => item.productId);
 
 	// Fetch current stock for variants the user is waiting on
-	const variantStocks = await db
-		.select({
-			productId: productVariant.productId,
-			size: productVariant.size,
-			stock: productVariant.stock,
-		})
-		.from(productVariant);
+	const variantStocks =
+		productIds.length > 0 ?
+			await db
+				.select({
+					productId: productVariant.productId,
+					size: productVariant.size,
+					stock: productVariant.stock,
+				})
+				.from(productVariant)
+				.where(inArray(productVariant.productId, productIds))
+		:	[];
 
 	const stockMap = new Map(
 		variantStocks.map((v) => [`${v.productId}-${v.size}`, v.stock]),
 	);
 
 	const waitlistItems = items.map((item) => {
-		const image = imageMap.get(item.productId);
 		const currentStock =
 			stockMap.get(`${item.productId}-${item.variantSize}`) ?? 0;
-		const imageUrl =
-			image?.filePath ?
-				image.filePath.startsWith("http") ?
-					image.filePath
-				:	`${process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT}/${image.filePath}`
-			:	null;
 
 		return {
 			...item,
 			productPrice: Number(item.productPrice),
-			imageUrl,
-			imageAlt: image?.altText ?? item.productName,
+			imageUrl: null,
+			imageAlt: item.productName,
 			currentStock,
 			isBackInStock: currentStock > 0,
 		};
@@ -99,7 +80,7 @@ export default async function WaitlistPage() {
 				</p>
 			</div>
 
-			{waitlistItems.length === 0 ?
+			{waitlistItems.length === 0 ? (
 				<div className="flex flex-col items-center justify-center py-16 text-center border border-dashed rounded-xl bg-secondary/20">
 					<div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 mb-4">
 						<Bell className="h-8 w-8 text-primary" />
@@ -116,7 +97,8 @@ export default async function WaitlistPage() {
 						</Link>
 					</Button>
 				</div>
-			:	<div className="space-y-8">
+			) : (
+				<div className="space-y-8">
 					{/* Active Waitlists */}
 					{activeWaitlists.length > 0 && (
 						<div className="space-y-4">
@@ -160,7 +142,7 @@ export default async function WaitlistPage() {
 						</div>
 					)}
 				</div>
-			}
+			)}
 		</div>
 	);
 }
@@ -197,7 +179,7 @@ function WaitlistItemCard({ item }: { item: WaitlistItemData }) {
 					{/* Image */}
 					<Link href={`/products/${item.productSlug}`} className="shrink-0">
 						<div className="w-16 h-20 bg-secondary/30 rounded-lg overflow-hidden">
-							{item.imageUrl ?
+							{item.imageUrl ? (
 								<Image
 									src={item.imageUrl}
 									alt={item.imageAlt}
@@ -205,10 +187,11 @@ function WaitlistItemCard({ item }: { item: WaitlistItemData }) {
 									height={80}
 									className="w-full h-full object-cover"
 								/>
-							:	<div className="w-full h-full flex items-center justify-center">
+							) : (
+								<div className="w-full h-full flex items-center justify-center">
 									<Package className="h-6 w-6 text-muted-foreground/20" />
 								</div>
-							}
+							)}
 						</div>
 					</Link>
 
@@ -226,16 +209,17 @@ function WaitlistItemCard({ item }: { item: WaitlistItemData }) {
 									<Badge variant="outline" className="text-xs">
 										Size: {item.variantSize}
 									</Badge>
-									{item.isBackInStock ?
+									{item.isBackInStock ? (
 										<Badge className="text-xs gap-1 bg-green-500/10 text-green-600 border-green-500/20">
 											<CheckCircle className="h-3 w-3" />
 											Back in Stock
 										</Badge>
-									:	<Badge variant="secondary" className="text-xs gap-1">
+									) : (
+										<Badge variant="secondary" className="text-xs gap-1">
 											<Clock className="h-3 w-3" />
 											Waiting
 										</Badge>
-									}
+									)}
 								</div>
 							</div>
 
@@ -244,10 +228,9 @@ function WaitlistItemCard({ item }: { item: WaitlistItemData }) {
 
 						<div className="flex items-center justify-between mt-3">
 							<p className="text-xs text-muted-foreground">
-								{item.notified ?
-									`Notified ${item.notifiedAt ? new Date(item.notifiedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : ""}`
-								:	`Joined ${new Date(item.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
-								}
+								{item.notified
+									? `Notified ${item.notifiedAt ? new Date(item.notifiedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : ""}`
+									: `Joined ${new Date(item.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`}
 							</p>
 
 							{item.isBackInStock && (

@@ -1,7 +1,9 @@
 "use server";
 
+import path from "node:path";
 import { auth } from "@/lib/auth";
-
+import { getServerSession } from "@/lib/actions";
+import { savePublicFile, deletePublicFile } from "@/lib/storage";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
@@ -17,7 +19,7 @@ const ACCEPTED_IMAGE_TYPES = [
 type UploadAvatarResult =
 	| {
 			success: true;
-			data: { url: string; filePath: string; fileId: string };
+			data: { url: string };
 	  }
 	| { success: false; error: string };
 
@@ -25,9 +27,7 @@ export async function uploadAvatar(
 	formData: FormData,
 ): Promise<UploadAvatarResult> {
 	try {
-		const session = await auth.api.getSession({
-			headers: await headers(),
-		});
+		const session = await getServerSession();
 
 		if (!session?.user) {
 			return { success: false, error: "Unauthorized" };
@@ -57,28 +57,23 @@ export async function uploadAvatar(
 		const bytes = await file.arrayBuffer();
 		const buffer = Buffer.from(bytes);
 
-		const { imageKitService } = await import("@/services/imagekit.service");
+		const ext = path.extname(file.name).toLowerCase() || ".jpg";
+		const fileName = `${session.user.id}-${Date.now()}${ext}`;
 
-		const uploadResult = await imageKitService.uploadAvatar(
-			buffer,
-			file.name,
-			session.user.id,
-		);
+		// Clean up previous avatar if it was stored locally
+		if (session.user.image && session.user.image.startsWith("/avatars/")) {
+			await deletePublicFile(session.user.image);
+		}
 
-		// Persist avatar metadata to the user row
-		await updateUserAvatar({
-			fileId: uploadResult.fileId,
-			url: uploadResult.url,
-			filePath: uploadResult.filePath,
+		const { url } = await savePublicFile(buffer, "avatars", fileName);
+
+		// Update user avatar in Better-Auth
+		await auth.api.updateUser({
+			headers: await headers(),
+			body: {
+				image: url,
+			},
 		});
-
-		// Clean up previous avatars in ImageKit (keep only latest)
-		await imageKitService
-			.cleanupOldAvatars(session.user.id, 1)
-			.catch((err: unknown) => {
-				// Non-critical — log but don't fail the request
-				console.warn("Avatar cleanup warning:", err);
-			});
 
 		revalidatePath("/account/profile");
 		revalidatePath("/account");
@@ -86,9 +81,7 @@ export async function uploadAvatar(
 		return {
 			success: true,
 			data: {
-				url: uploadResult.url,
-				filePath: uploadResult.filePath,
-				fileId: uploadResult.fileId,
+				url,
 			},
 		};
 	} catch (error) {
@@ -104,19 +97,22 @@ export async function deleteAvatar(): Promise<
 	{ success: true } | { success: false; error: string }
 > {
 	try {
-		const session = await auth.api.getSession({
-			headers: await headers(),
-		});
+		const session = await getServerSession();
 
 		if (!session?.user) return { success: false, error: "Unauthorized" };
 
-		const { imageKitService } = await import("@/services/imagekit.service");
-		
-		// Remove all user avatars from ImageKit by folder listing
-		await imageKitService.cleanupOldAvatars(session.user.id, 0);
+		// Clean up local avatar file if exists
+		if (session.user.image && session.user.image.startsWith("/avatars/")) {
+			await deletePublicFile(session.user.image);
+		}
 
-		// Clear avatar fields in the database
-		await updateUserAvatar(null);
+		// Clear avatar field in Better-Auth
+		await auth.api.updateUser({
+			headers: await headers(),
+			body: {
+				image: null,
+			},
+		});
 
 		revalidatePath("/account/profile");
 		revalidatePath("/account");
@@ -129,15 +125,4 @@ export async function deleteAvatar(): Promise<
 			error: error instanceof Error ? error.message : "Failed to delete avatar",
 		};
 	}
-}
-
-async function updateUserAvatar(
-	avatar: { fileId: string; url: string; filePath: string } | null,
-) {
-	await auth.api.updateUser({
-		headers: await headers(),
-		body: {
-			image: avatar?.url ?? null,
-		},
-	});
 }

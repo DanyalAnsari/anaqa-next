@@ -1,15 +1,11 @@
-// app/account/reviews/page.tsx
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getServerSession } from "@/lib/actions";
 import { db } from "@/database";
-import { review, product, productImage } from "@/database/schemas";
+import { review, product } from "@/database/schemas";
 import { eq, desc } from "drizzle-orm";
-import { ReviewsClient } from "./_components/reviews-client";
+import { ReviewsClient } from "./_components/client-review";
 
 export default async function ReviewsPage() {
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
+	const session = await getServerSession();
 
 	if (!session?.user) return null;
 
@@ -35,48 +31,24 @@ export default async function ReviewsPage() {
 		.where(eq(review.userId, session.user.id))
 		.orderBy(desc(review.createdAt));
 
-	// Fetch primary images for reviewed products
-	const productPrimaryImages = await db
-		.select({
-			productId: productImage.productId,
-			filePath: productImage.filePath,
-			altText: productImage.altText,
-		})
-		.from(productImage)
-		.where(eq(productImage.position, 0));
-
-	const imageMap = new Map(
-		productPrimaryImages.map((img) => [img.productId, img]),
-	);
-
-	const serializedReviews = reviews.map((r) => {
-		const image = imageMap.get(r.productId);
-		const imageUrl =
-			image?.filePath ?
-				image.filePath.startsWith("http") ?
-					image.filePath
-				:	`${process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT}/${image.filePath}`
-			:	null;
-
-		return {
-			id: r.id,
-			productId: r.productId,
-			orderId: r.orderId,
-			rating: r.rating,
-			title: r.title,
-			comment: r.comment,
-			isVerifiedPurchase: r.isVerifiedPurchase,
-			isApproved: r.isApproved,
-			createdAt: r.createdAt,
-			updatedAt: r.updatedAt,
-			productName: r.productName,
-			productSlug: r.productSlug,
-			productPrice: Number(r.productPrice),
-			productIsActive: r.productIsActive,
-			imageUrl,
-			imageAlt: image?.altText ?? r.productName,
-		};
-	});
+	const serializedReviews = reviews.map((r) => ({
+		id: r.id,
+		productId: r.productId,
+		orderId: r.orderId,
+		rating: r.rating,
+		title: r.title,
+		comment: r.comment,
+		isVerifiedPurchase: r.isVerifiedPurchase,
+		isApproved: r.isApproved,
+		createdAt: r.createdAt,
+		updatedAt: r.updatedAt,
+		productName: r.productName,
+		productSlug: r.productSlug,
+		productPrice: Number(r.productPrice),
+		productIsActive: r.productIsActive,
+		imageUrl: null,
+		imageAlt: r.productName,
+	}));
 
 	return (
 		<div className="space-y-8 animate-in fade-in duration-500">

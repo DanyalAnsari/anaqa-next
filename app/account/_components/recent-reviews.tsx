@@ -1,58 +1,36 @@
-
+import { db } from "@/database";
+import { review, product } from "@/database/schemas";
 import { eq, desc } from "drizzle-orm";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Package, ArrowRight } from "lucide-react";
-import { cn, formatPrice } from "@/lib/utils";
-import { db } from "@/database";
-import { orderItem, shopOrder } from "@/database/schemas";
+import { MessageSquare, Star, CheckCircle, Clock } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const statusColors: Record<string, string> = {
-	pending: "bg-yellow-500/10 text-yellow-600 border-yellow-500/20",
-	confirmed: "bg-blue-500/10 text-blue-600 border-blue-500/20",
-	processing: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
-	shipped: "bg-purple-500/10 text-purple-600 border-purple-500/20",
-	delivered: "bg-green-500/10 text-green-600 border-green-500/20",
-	cancelled: "bg-red-500/10 text-red-600 border-red-500/20",
-};
-
-export async function RecentOrders({ userId }: { userId: string }) {
-	const orders = await db
+export async function RecentReviews({ userId }: { userId: string }) {
+	const reviews = await db
 		.select({
-			id: shopOrder.id,
-			orderNumber: shopOrder.orderNumber,
-			status: shopOrder.status,
-			total: shopOrder.total,
-			createdAt: shopOrder.createdAt,
+			id: review.id,
+			rating: review.rating,
+			title: review.title,
+			comment: review.comment,
+			isApproved: review.isApproved,
+			isVerifiedPurchase: review.isVerifiedPurchase,
+			createdAt: review.createdAt,
+			productName: product.name,
+			productSlug: product.slug,
 		})
-		.from(shopOrder)
-		.where(eq(shopOrder.userId, userId))
-		.orderBy(desc(shopOrder.createdAt))
+		.from(review)
+		.innerJoin(product, eq(review.productId, product.id))
+		.where(eq(review.userId, userId))
+		.orderBy(desc(review.createdAt))
 		.limit(3);
 
-	// Get item counts per order
-	const orderIds = orders.map((o) => o.id);
-	const allItems =
-		orderIds.length > 0 ?
-			await db
-				.select({
-					orderId: orderItem.orderId,
-					id: orderItem.id,
-				})
-				.from(orderItem)
-		:	[];
-
-	const itemCountMap = new Map<string, number>();
-	for (const item of allItems) {
-		itemCountMap.set(item.orderId, (itemCountMap.get(item.orderId) ?? 0) + 1);
-	}
-
-	if (orders.length === 0) {
+	if (reviews.length === 0) {
 		return (
 			<div className="flex flex-col items-center justify-center py-12 text-center border border-dashed rounded-xl bg-secondary/20">
-				<Package className="h-12 w-12 text-muted-foreground/40 mb-3" />
+				<MessageSquare className="h-12 w-12 text-muted-foreground/40 mb-3" />
 				<p className="text-sm text-muted-foreground">
-					No orders yet. Start shopping to see your orders here.
+					No reviews yet. Share your experience after receiving your orders.
 				</p>
 			</div>
 		);
@@ -60,49 +38,66 @@ export async function RecentOrders({ userId }: { userId: string }) {
 
 	return (
 		<div className="space-y-3">
-			{orders.map((order) => {
-				const itemCount = itemCountMap.get(order.id) ?? 0;
-				return (
-					<Link
-						key={order.id}
-						href={`/account/orders/${order.id}`}
-						className={cn(
-							"group flex items-center justify-between p-4",
-							"border border-border/50 rounded-xl",
-							"hover:border-primary/50 hover:bg-accent/30 transition-all",
-						)}
-					>
-						<div className="space-y-1">
-							<p className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-2">
-								{order.orderNumber}
-								<ArrowRight className="h-3 w-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+			{reviews.map((r) => (
+				<Link
+					key={r.id}
+					href={`/products/${r.productSlug}`}
+					className={cn(
+						"group block p-4 border border-border/50 rounded-xl",
+						"hover:border-primary/50 hover:bg-accent/30 transition-all",
+					)}
+				>
+					<div className="flex items-start justify-between gap-3">
+						<div className="min-w-0 flex-1">
+							<p className="font-semibold text-sm group-hover:text-primary transition-colors line-clamp-1">
+								{r.productName}
 							</p>
-							<p className="text-xs text-muted-foreground">
-								{new Date(order.createdAt).toLocaleDateString("en-US", {
-									month: "short",
-									day: "numeric",
-									year: "numeric",
-								})}{" "}
-								· {itemCount} {itemCount === 1 ? "item" : "items"}
+							<div className="flex items-center gap-2 mt-1.5">
+								<div className="flex items-center gap-0.5">
+									{[1, 2, 3, 4, 5].map((star) => (
+										<Star
+											key={star}
+											className={cn(
+												"h-3.5 w-3.5",
+												star <= r.rating ?
+													"fill-yellow-400 text-yellow-400"
+												:	"fill-muted text-muted",
+											)}
+										/>
+									))}
+								</div>
+								{r.isApproved ?
+									<Badge
+										variant="outline"
+										className="text-xs gap-1 bg-blue-500/10 text-blue-600 border-blue-500/20"
+									>
+										<CheckCircle className="h-2.5 w-2.5" />
+										Published
+									</Badge>
+								:	<Badge
+										variant="outline"
+										className="text-xs gap-1 bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+									>
+										<Clock className="h-2.5 w-2.5" />
+										Pending
+									</Badge>
+								}
+							</div>
+							<p className="text-sm text-muted-foreground mt-2 line-clamp-2">
+								<span className="font-medium text-foreground">{r.title}</span>
+								{" — "}
+								{r.comment}
 							</p>
 						</div>
-						<div className="text-right space-y-1">
-							<p className="font-semibold text-sm">
-								{formatPrice(Number(order.total))}
-							</p>
-							<Badge
-								variant="outline"
-								className={cn(
-									"text-xs capitalize",
-									statusColors[order.status] || "",
-								)}
-							>
-								{order.status}
-							</Badge>
-						</div>
-					</Link>
-				);
-			})}
+						<p className="text-xs text-muted-foreground shrink-0">
+							{new Date(r.createdAt).toLocaleDateString("en-US", {
+								month: "short",
+								day: "numeric",
+							})}
+						</p>
+					</div>
+				</Link>
+			))}
 		</div>
 	);
 }

@@ -1,3 +1,4 @@
+import { getServerSession } from "@/lib/actions";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,17 +20,13 @@ import {
 	Phone,
 	Shield,
 } from "lucide-react";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
 import { QuickLinks } from "./_components/quick-links";
 import { RecentOrders } from "./_components/recent-orders";
 import { RecentReviews } from "./_components/recent-reviews";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default async function AccountOverviewPage() {
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
+	const session = await getServerSession();
 
 	const user = session?.user;
 	const isVerified = user?.emailVerified;

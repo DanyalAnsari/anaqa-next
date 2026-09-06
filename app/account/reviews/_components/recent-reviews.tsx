@@ -1,6 +1,5 @@
-// app/account/_components/recent-reviews.tsx
-import { db } from "@/lib/db";
-import { review, product } from "@/lib/db/schema";
+import { db } from "@/database";
+import { review, product } from "@/database/schemas";
 import { eq, desc } from "drizzle-orm";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";

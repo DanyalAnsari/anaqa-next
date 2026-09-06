@@ -1,14 +1,11 @@
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getServerSession } from "@/lib/actions";
 import { eq, asc } from "drizzle-orm";
 import { AddressesClient } from "./_components/addresses-client";
 import { db } from "@/database";
 import { address } from "@/database/schemas";
 
 export default async function AddressesPage() {
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
+	const session = await getServerSession();
 
 	if (!session?.user) {
 		return null;

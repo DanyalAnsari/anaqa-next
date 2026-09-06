@@ -1,51 +1,45 @@
 // app/account/reviews/actions.ts
 "use server";
 
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
 import { db } from "@/database";
 import { review, product } from "@/database/schemas";
 import { eq, and, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { getServerSession } from "@/lib/actions";
 
 type ActionResult = { success: true } | { success: false; error: string };
 
-const updateReviewSchema = z.object({
-	rating: z.number().int().min(1).max(5),
-	title: z.string().min(2, "Title must be at least 2 characters").max(100),
-	comment: z
-		.string()
-		.min(10, "Review must be at least 10 characters")
-		.max(1000),
-});
-
-export type UpdateReviewInput = z.infer<typeof updateReviewSchema>;
+import { reviewMutationSchema } from "@/lib/validations/account";
+import { uuidSchema } from "@/lib/validations/common";
+const updateReviewMutationSchema = reviewMutationSchema.omit({ productId: true });
+export type UpdateReviewInput = z.input<typeof updateReviewMutationSchema>;
 
 export async function updateReview(
 	reviewId: string,
 	input: UpdateReviewInput,
 ): Promise<ActionResult> {
 	try {
-		const session = await auth.api.getSession({
-			headers: await headers(),
-		});
+		const session = await getServerSession();
 
 		if (!session?.user?.id) {
 			return { success: false, error: "Unauthorized" };
 		}
 
-		const parsed = updateReviewSchema.safeParse(input);
+		const validId = uuidSchema.safeParse(reviewId);
+		if (!validId.success) return { success: false, error: "Invalid review ID" };
+		reviewId = validId.data;
+		const parsed = updateReviewMutationSchema.safeParse(input);
 		if (!parsed.success) {
 			return {
 				success: false,
-				error: parsed.error.errors[0]?.message ?? "Invalid input",
+				error: parsed.error.issues[0]?.message ?? "Invalid input",
 			};
 		}
 
 		// Verify ownership
 		const [existing] = await db
-			.select({ id: review.id, productId: review.productId })
+			.select({ id: review.id, productId: review.productId, productSlug: product.slug })
 			.from(review)
 			.where(and(eq(review.id, reviewId), eq(review.userId, session.user.id)))
 			.limit(1);
@@ -69,7 +63,7 @@ export async function updateReview(
 		await recalculateProductRating(existing.productId);
 
 		revalidatePath("/account/reviews");
-		revalidatePath(`/products`);
+		revalidatePath(`/products/${existing.productSlug}`);
 
 		return { success: true };
 	} catch (error) {
@@ -83,9 +77,7 @@ export async function updateReview(
 
 export async function deleteReview(reviewId: string): Promise<ActionResult> {
 	try {
-		const session = await auth.api.getSession({
-			headers: await headers(),
-		});
+		const session = await getServerSession();
 
 		if (!session?.user?.id) {
 			return { success: false, error: "Unauthorized" };
@@ -93,7 +85,7 @@ export async function deleteReview(reviewId: string): Promise<ActionResult> {
 
 		// Verify ownership
 		const [existing] = await db
-			.select({ id: review.id, productId: review.productId })
+			.select({ id: review.id, productId: review.productId, productSlug: product.slug })
 			.from(review)
 			.where(and(eq(review.id, reviewId), eq(review.userId, session.user.id)))
 			.limit(1);
@@ -110,7 +102,7 @@ export async function deleteReview(reviewId: string): Promise<ActionResult> {
 		await recalculateProductRating(existing.productId);
 
 		revalidatePath("/account/reviews");
-		revalidatePath(`/products`);
+		revalidatePath(`/products/${existing.productSlug}`);
 
 		return { success: true };
 	} catch (error) {

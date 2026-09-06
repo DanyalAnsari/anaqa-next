@@ -171,12 +171,7 @@ function WishlistItemCard({ item }: { item: WishlistItem }) {
 			)
 		:	0;
 
-	const imageUrl =
-		product.image?.filePath ?
-			product.image.filePath.startsWith("http") ?
-				product.image.filePath
-			:	`${process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT}/${product.image.filePath}`
-		:	null;
+	const imageUrl = product.image?.filePath || null;
 
 	const handleRemove = () => {
 		startRemoveTransition(async () => {

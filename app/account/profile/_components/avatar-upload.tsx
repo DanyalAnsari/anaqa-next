@@ -1,8 +1,8 @@
 // app/account/profile/_components/avatar-upload.tsx
 "use client";
 
-import { useRef, useState, useCallback } from "react";
-import { Camera, Upload, Trash2, Loader2, ImageIcon } from "lucide-react";
+import { useRef, useState } from "react";
+import { Camera, Upload, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -57,69 +57,47 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 	const [isDragging, setIsDragging] = useState(false);
 
-	const cleanupPreview = useCallback(() => {
-		if (preview?.url) {
-			URL.revokeObjectURL(preview.url);
-		}
+	const cleanupPreview = () => {
+		if (preview?.url) URL.revokeObjectURL(preview.url);
 		setPreview(null);
-	}, [preview?.url]);
+	};
 
-	const processFile = useCallback(
-		(file: File) => {
-			if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-				toast.error("Invalid file type", {
-					description: "Please upload a JPEG, PNG, WebP, or GIF image.",
-				});
-				return;
-			}
+	const processFile = (file: File) => {
+		if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+			toast.error("Invalid file type", { description: "Please upload a JPEG, PNG, WebP, or GIF image." });
+			return;
+		}
+		if (file.size > MAX_FILE_SIZE) {
+			toast.error("File too large", { description: "Please upload an image smaller than 5MB." });
+			return;
+		}
+		if (preview?.url) URL.revokeObjectURL(preview.url);
+		setPreview({ url: URL.createObjectURL(file), file });
+		setShowPreviewDialog(true);
+	};
 
-			if (file.size > MAX_FILE_SIZE) {
-				toast.error("File too large", {
-					description: "Please upload an image smaller than 5MB.",
-				});
-				return;
-			}
+	const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0];
+		event.target.value = "";
+		if (file) processFile(file);
+	};
 
-			if (preview?.url) {
-				URL.revokeObjectURL(preview.url);
-			}
-
-			const objectUrl = URL.createObjectURL(file);
-			setPreview({ url: objectUrl, file });
-			setShowPreviewDialog(true);
-		},
-		[preview?.url],
-	);
-
-	const handleFileChange = useCallback(
-		(e: React.ChangeEvent<HTMLInputElement>) => {
-			const file = e.target.files?.[0];
-			e.target.value = "";
-			if (file) processFile(file);
-		},
-		[processFile],
-	);
-
-	const handleDrop = useCallback(
-		(e: React.DragEvent) => {
-			e.preventDefault();
-			setIsDragging(false);
-			const file = e.dataTransfer.files[0];
-			if (file) processFile(file);
-		},
-		[processFile],
-	);
-
-	const handleDragOver = useCallback((e: React.DragEvent) => {
-		e.preventDefault();
-		setIsDragging(true);
-	}, []);
-
-	const handleDragLeave = useCallback((e: React.DragEvent) => {
-		e.preventDefault();
+	const handleDrop = (event: React.DragEvent) => {
+		event.preventDefault();
 		setIsDragging(false);
-	}, []);
+		const file = event.dataTransfer.files[0];
+		if (file) processFile(file);
+	};
 
+	const handleDragOver = (event: React.DragEvent) => {
+		event.preventDefault();
+		setIsDragging(true);
+	};
+
+	const handleDragLeave = (event: React.DragEvent) => {
+		event.preventDefault();
+		setIsDragging(false);
+	};
 	const handleUpload = async () => {
 		if (!preview?.file) return;
 

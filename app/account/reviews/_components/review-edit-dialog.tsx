@@ -1,8 +1,7 @@
-// app/account/reviews/_components/review-edit-dialog.tsx
 "use client";
 
 import { useEffect, useTransition } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -27,7 +26,7 @@ import {
 } from "@/components/ui/field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
-import { updateReview, type UpdateReviewInput } from "../actions";
+import { updateReview } from "../actions";
 
 const reviewFormSchema = z.object({
 	rating: z.number().int().min(1, "Please select a rating").max(5),
@@ -74,7 +73,7 @@ export function ReviewEditDialog({
 		},
 	});
 
-	const watchedRating = form.watch("rating");
+	const watchedRating = useWatch({ control: form.control, name: "rating" });
 
 	useEffect(() => {
 		if (open) {

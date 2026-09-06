@@ -1,4 +1,3 @@
-// app/account/reviews/_components/review-card.tsx
 "use client";
 
 import { useState, useTransition } from "react";

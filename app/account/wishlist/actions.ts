@@ -1,8 +1,8 @@
 // app/account/wishlist/actions.ts
 "use server";
 
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { getServerSession } from "@/lib/actions";
+import { z } from "zod";
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/database";
@@ -14,9 +14,10 @@ export async function removeFromWishlist(
 	productId: string,
 ): Promise<ActionResult> {
 	try {
-		const session = await auth.api.getSession({
-			headers: await headers(),
-		});
+		const session = await getServerSession();
+
+		const parsedProductId = z.uuid().safeParse(productId);
+		if (!parsedProductId.success) return { success: false, error: "Invalid product ID" };
 
 		if (!session?.user?.id) {
 			return { success: false, error: "Unauthorized" };
@@ -27,7 +28,7 @@ export async function removeFromWishlist(
 			.where(
 				and(
 					eq(wishlist.userId, session.user.id),
-					eq(wishlist.productId, productId),
+					eq(wishlist.productId, parsedProductId.data),
 				),
 			);
 
@@ -49,9 +50,8 @@ export async function removeFromWishlist(
 
 export async function clearWishlist(): Promise<ActionResult> {
 	try {
-		const session = await auth.api.getSession({
-			headers: await headers(),
-		});
+		const session = await getServerSession();
+
 
 		if (!session?.user?.id) {
 			return { success: false, error: "Unauthorized" };

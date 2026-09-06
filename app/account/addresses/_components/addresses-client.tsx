@@ -7,7 +7,7 @@ import { Plus, MapPin } from "lucide-react";
 import { AddressCard } from "./address-card";
 import { AddressFormDialog } from "./address-form-dialog";
 import type { InferSelectModel } from "drizzle-orm";
-import type { address } from "@/lib/db/schema";
+import type { address } from "@/database/schemas";
 
 type Address = InferSelectModel<typeof address>;
 
