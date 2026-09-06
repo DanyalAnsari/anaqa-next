@@ -39,3 +39,12 @@ export function formatDate(
 		opts ?? { month: "short", day: "numeric", year: "numeric" },
 	);
 }
+
+export const calculateDiscountPercent = (
+	price: number,
+	comparePrice: number | null,
+): number => {
+	if (!comparePrice) return 0;
+	if (comparePrice <= price) return 0;
+	return Math.round(((comparePrice - price) / comparePrice) * 100);
+};

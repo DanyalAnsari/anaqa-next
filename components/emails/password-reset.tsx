@@ -1,4 +1,4 @@
-import { Text, Button, Section, Link } from "@react-email/components";
+import { Text, Button, Section, Link } from "react-email";
 import { EmailLayout } from "@/components/emails/layout";
 import {
 	heading,
@@ -10,15 +10,13 @@ import {
 	alertText,
 } from "@/components/emails/theme";
 
-interface PasswordResetEmailProps {
-	firstName?: string;
-	resetUrl: string;
-}
-
-const PasswordResetEmail = ({
+export const PasswordResetEmail = ({
 	firstName = "there",
 	resetUrl,
-}: PasswordResetEmailProps) => {
+}: {
+	firstName?: string;
+	resetUrl: string;
+}) => {
 	return (
 		<EmailLayout preview="Reset your Anāqa account password">
 			<Text style={heading()}>Reset Your Password</Text>
@@ -61,15 +59,3 @@ const PasswordResetEmail = ({
 		</EmailLayout>
 	);
 };
-
-const PasswordResetEmailComponent =
-	PasswordResetEmail as typeof PasswordResetEmail & {
-		PreviewProps?: PasswordResetEmailProps;
-	};
-
-PasswordResetEmailComponent.PreviewProps = {
-	firstName: "Sarah",
-	resetUrl: "https://anaqa.com/reset-password?token=xyz789abc123",
-};
-
-export default PasswordResetEmailComponent;

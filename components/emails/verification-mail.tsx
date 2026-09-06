@@ -1,4 +1,4 @@
-import { Text, Section } from "@react-email/components";
+import { Text, Section } from "react-email";
 import { EmailLayout } from "@/components/emails/layout";
 import { heading, paragraph, muted, colors } from "@/components/emails/theme";
 import type { CSSProperties } from "react";
@@ -8,7 +8,10 @@ interface VerificationEmailProps {
 	otp: string;
 }
 
-const VerificationEmail = ({ name = "there", otp }: VerificationEmailProps) => {
+export const VerificationEmail = ({
+	name = "there",
+	otp,
+}: VerificationEmailProps) => {
 	return (
 		<EmailLayout preview="Your email verification code for Anāqa">
 			<Text style={heading()}>Verify Your Email</Text>
@@ -55,15 +58,3 @@ const otpCode: CSSProperties = {
 	margin: "0",
 	lineHeight: "1",
 };
-
-const VerificationEmailComponent =
-	VerificationEmail as typeof VerificationEmail & {
-		PreviewProps?: VerificationEmailProps;
-	};
-
-VerificationEmailComponent.PreviewProps = {
-	name: "Sarah",
-	otp: "482916",
-};
-
-export default VerificationEmailComponent;

@@ -3,12 +3,18 @@ import { nextCookies } from "better-auth/next-js";
 import { admin, emailOTP } from "better-auth/plugins";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/database";
+import { roles } from "@/lib/auth/roles";
 import * as schema from "@/database/schemas";
+import {
+	sendPasswordChangedEmail,
+	sendPasswordResetEmail,
+	sendVerificationOtp,
+} from "./mail";
 
 export const auth = betterAuth({
 	database: drizzleAdapter(db, {
 		provider: "pg",
-		schema: schema,
+		schema,
 	}),
 	user: {
 		additionalFields: {
@@ -16,49 +22,50 @@ export const auth = betterAuth({
 				type: "string",
 				required: false,
 			},
-			avatarFileId: { type: "string", required: false },
-			avatarFilePath: { type: "string", required: false },
 			orderUpdates: { type: "boolean", required: false, defaultValue: true },
 		},
 	},
-
 	emailAndPassword: {
 		enabled: true,
 		requireEmailVerification: true,
-		sendResetPassword: async ({ user, url }, _request) => {
-			const { emailService } = await import("@/services/email.service");
-			await emailService.sendPasswordResetEmail({
+		sendResetPassword: async ({ user, url }) => {
+			sendPasswordResetEmail({
 				user,
 				url,
 			});
 		},
-		onPasswordReset: async ({ user }, _request) => {
-			const { emailService } = await import("@/services/email.service");
-			emailService.sendPasswordChangedEmail(
-				user.email,
-				user.name.split(" ")[0],
-			);
+		onPasswordReset: async ({ user }) => {
+			sendPasswordChangedEmail(user.email, user.name.split(" ")[0]);
 		},
 	},
 	emailVerification: {
 		autoSignInAfterVerification: true,
 		sendOnSignIn: true,
 	},
+	session: {
+		cookieCache: {
+			enabled: true,
+			maxAge: 60 * 60 * 3,
+		},
+	},
+	advanced: {
+		database: { generateId: "uuid" },
+	},
 	plugins: [
 		emailOTP({
 			overrideDefaultEmailVerification: true,
 			async sendVerificationOTP({ email, otp, type }) {
 				if (type === "email-verification") {
-					const { emailService } = await import("@/services/email.service");
-					emailService.sendVerificationOtp(email, otp);
+					sendVerificationOtp(email, otp);
 				}
 			},
 		}),
-		admin({
-			defaultRole: "customer",
-		}),
+		admin({ defaultRole: roles.customer, adminRoles: [roles.admin] }),
 		nextCookies(),
 	],
+	basePath: "/api/auth",
+	baseURL: process.env.BETTER_AUTH_URL,
+	trustedOrigins: process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : [],
 });
 
 export type Session = typeof auth.$Infer.Session;

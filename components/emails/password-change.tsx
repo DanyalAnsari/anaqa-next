@@ -1,4 +1,4 @@
-import { Text, Section } from "@react-email/components";
+import { Text, Section } from "react-email";
 import { EmailLayout } from "@/components/emails/layout";
 import {
 	heading,
@@ -7,13 +7,11 @@ import {
 	alertText,
 } from "@/components/emails/theme";
 
-interface PasswordChangedEmailProps {
-	firstName?: string;
-}
-
-const PasswordChangedEmail = ({
+export const PasswordChangedEmail = ({
 	firstName = "there",
-}: PasswordChangedEmailProps) => {
+}: {
+	firstName?: string;
+}) => {
 	return (
 		<EmailLayout preview="Your Anāqa account password has been changed">
 			<Text style={heading()}>Password Updated</Text>
@@ -37,14 +35,3 @@ const PasswordChangedEmail = ({
 		</EmailLayout>
 	);
 };
-
-const PasswordChangedEmailComponent =
-	PasswordChangedEmail as typeof PasswordChangedEmail & {
-		PreviewProps?: PasswordChangedEmailProps;
-	};
-
-PasswordChangedEmailComponent.PreviewProps = {
-	firstName: "Sarah",
-};
-
-export default PasswordChangedEmailComponent;

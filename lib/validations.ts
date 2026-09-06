@@ -126,16 +126,16 @@ export const updateProfileSchema = z.object({
 // ============================================
 
 export const addressSchema = z.object({
+	label: z.string().min(1, "Label is required").max(50, "Label is too long"),
 	fullName: z
 		.string()
 		.min(2, "Full name is required")
 		.max(100, "Name is too long"),
 	phone: phoneSchema,
-	line1: z
+	street: z
 		.string()
 		.min(1, "Address line 1 is required")
 		.max(200, "Address is too long"),
-	line2: z.string().max(200, "Address is too long").optional(),
 	city: z.string().min(1, "City is required").max(100, "City name is too long"),
 	state: z
 		.string()
