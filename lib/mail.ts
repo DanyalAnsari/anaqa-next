@@ -3,77 +3,81 @@ import { Resend } from "resend";
 import { createElement } from "react";
 import { User } from "better-auth";
 import {
-	VerificationEmail,
-	PasswordResetEmail,
-	PasswordChangedEmail,
+  VerificationEmail,
+  PasswordResetEmail,
+  PasswordChangedEmail,
 } from "@/components/emails";
 
 interface TokenEmailData {
-	user: User;
-	token?: string;
-	url: string;
+  user: User;
+  token?: string;
+  url: string;
 }
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 interface SendMailOptions {
-	to: string | string[];
-	subject: string;
-	react: React.ReactElement;
+  to: string | string[];
+  subject: string;
+  react: React.ReactElement;
 }
 
 const sendMail = async ({ to, subject, react }: SendMailOptions) => {
-	const from = process.env.EMAIL_FROM ?? "Anāqa <noreply@anaqa.com>";
+  const from = process.env.EMAIL_FROM ?? "Anāqa <noreply@anaqa.com>";
 
-	await resend.emails.send({
-		from,
-		to,
-		subject,
-		react,
-	});
+  await resend.emails.send({
+    from,
+    to,
+    subject,
+    react,
+  });
 };
 
 export const sendVerificationOtp = async (
-	email: string,
-	otp: string,
+  email: string,
+  otp: string,
 ): Promise<void> => {
-	await sendMail({
-		to: email,
-		subject: "Your Verification Code – Anāqa",
-		react: createElement(VerificationEmail, { otp }),
-	});
+  await sendMail({
+    to: email,
+    subject: "Your Verification Code – Anāqa",
+    react: createElement(VerificationEmail, { otp }),
+  });
 };
 
 export const sendPasswordResetEmail = async ({
-	user,
-	url,
+  user,
+  url,
 }: TokenEmailData): Promise<void> => {
-	await sendMail({
-		to: user.email,
-		subject: "Reset Your Password",
-		react: createElement(PasswordResetEmail, {
-			firstName: user.name.split(" ")[0],
-			resetUrl: url,
-		}),
-	});
+  await sendMail({
+    to: user.email,
+    subject: "Reset Your Password",
+    react: createElement(PasswordResetEmail, {
+      firstName: user.name.split(" ")[0],
+      resetUrl: url,
+    }),
+  });
 };
 
 export const sendPasswordChangedEmail = async (
-	email: string,
-	firstName?: string,
+  email: string,
+  firstName?: string,
 ): Promise<void> => {
-	await sendMail({
-		to: email,
-		subject: "Your Password Has Been Changed",
-		react: createElement(PasswordChangedEmail, { firstName }),
-	});
+  await sendMail({
+    to: email,
+    subject: "Your Password Has Been Changed",
+    react: createElement(PasswordChangedEmail, { firstName }),
+  });
 };
 
-export async function sendNewsletterEmail(to: string, subject: string, content: string) {
-	return resend.emails.send({
-		from: process.env.EMAIL_FROM ?? "Anaqa <noreply@anaqa.com>",
-		to,
-		subject,
-		html: `<div style="font-family:Arial,sans-serif;white-space:pre-wrap">${content.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!)}</div>`,
-	});
+export async function sendNewsletterEmail(
+  to: string,
+  subject: string,
+  content: string,
+) {
+  return resend.emails.send({
+    from: process.env.EMAIL_FROM ?? "Anaqa <noreply@anaqa.com>",
+    to,
+    subject,
+    html: `<div style="font-family:Arial,sans-serif;white-space:pre-wrap">${content.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!)}</div>`,
+  });
 }

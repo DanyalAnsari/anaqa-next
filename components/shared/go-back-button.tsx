@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
 export function GoBackButton() {
-	const router = useRouter();
+  const router = useRouter();
 
-	return (
-		<Button variant="outline" onClick={() => router.back()}>
-			<ArrowLeft className="mr-2 h-4 w-4" />
-			Go Back
-		</Button>
-	);
+  return (
+    <Button variant="outline" onClick={() => router.back()}>
+      <ArrowLeft className="mr-2 h-4 w-4" />
+      Go Back
+    </Button>
+  );
 }

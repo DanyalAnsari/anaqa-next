@@ -5,29 +5,29 @@ import { db } from "@/database";
 import { address } from "@/database/schemas";
 
 export default async function AddressesPage() {
-	const session = await getServerSession();
+  const session = await getServerSession();
 
-	if (!session?.user) {
-		return null;
-	}
+  if (!session?.user) {
+    return null;
+  }
 
-	const addresses = await db
-		.select()
-		.from(address)
-		.where(eq(address.userId, session.user.id))
-		.orderBy(asc(address.createdAt));
+  const addresses = await db
+    .select()
+    .from(address)
+    .where(eq(address.userId, session.user.id))
+    .orderBy(asc(address.createdAt));
 
-	return (
-		<div className="space-y-8 animate-in fade-in duration-500">
-			{/* Header */}
-			<div>
-				<h1 className="text-3xl font-bold tracking-tight">My Addresses</h1>
-				<p className="text-muted-foreground mt-1">
-					Manage your shipping addresses for faster checkout.
-				</p>
-			</div>
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">My Addresses</h1>
+        <p className="text-muted-foreground mt-1">
+          Manage your shipping addresses for faster checkout.
+        </p>
+      </div>
 
-			<AddressesClient addresses={addresses} />
-		</div>
-	);
+      <AddressesClient addresses={addresses} />
+    </div>
+  );
 }

@@ -11,64 +11,64 @@ import { wishlist } from "@/database/schemas";
 type ActionResult = { success: true } | { success: false; error: string };
 
 export async function removeFromWishlist(
-	productId: string,
+  productId: string,
 ): Promise<ActionResult> {
-	try {
-		const session = await getServerSession();
+  try {
+    const session = await getServerSession();
 
-		const parsedProductId = z.uuid().safeParse(productId);
-		if (!parsedProductId.success) return { success: false, error: "Invalid product ID" };
+    const parsedProductId = z.uuid().safeParse(productId);
+    if (!parsedProductId.success)
+      return { success: false, error: "Invalid product ID" };
 
-		if (!session?.user?.id) {
-			return { success: false, error: "Unauthorized" };
-		}
+    if (!session?.user?.id) {
+      return { success: false, error: "Unauthorized" };
+    }
 
-		await db
-			.delete(wishlist)
-			.where(
-				and(
-					eq(wishlist.userId, session.user.id),
-					eq(wishlist.productId, parsedProductId.data),
-				),
-			);
+    await db
+      .delete(wishlist)
+      .where(
+        and(
+          eq(wishlist.userId, session.user.id),
+          eq(wishlist.productId, parsedProductId.data),
+        ),
+      );
 
-		revalidatePath("/account/wishlist");
-		revalidatePath("/account");
+    revalidatePath("/account/wishlist");
+    revalidatePath("/account");
 
-		return { success: true };
-	} catch (error) {
-		console.error("Remove from wishlist error:", error);
-		return {
-			success: false,
-			error:
-				error instanceof Error ?
-					error.message
-				:	"Failed to remove from wishlist",
-		};
-	}
+    return { success: true };
+  } catch (error) {
+    console.error("Remove from wishlist error:", error);
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to remove from wishlist",
+    };
+  }
 }
 
 export async function clearWishlist(): Promise<ActionResult> {
-	try {
-		const session = await getServerSession();
+  try {
+    const session = await getServerSession();
 
+    if (!session?.user?.id) {
+      return { success: false, error: "Unauthorized" };
+    }
 
-		if (!session?.user?.id) {
-			return { success: false, error: "Unauthorized" };
-		}
+    await db.delete(wishlist).where(eq(wishlist.userId, session.user.id));
 
-		await db.delete(wishlist).where(eq(wishlist.userId, session.user.id));
+    revalidatePath("/account/wishlist");
+    revalidatePath("/account");
 
-		revalidatePath("/account/wishlist");
-		revalidatePath("/account");
-
-		return { success: true };
-	} catch (error) {
-		console.error("Clear wishlist error:", error);
-		return {
-			success: false,
-			error:
-				error instanceof Error ? error.message : "Failed to clear wishlist",
-		};
-	}
+    return { success: true };
+  } catch (error) {
+    console.error("Clear wishlist error:", error);
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Failed to clear wishlist",
+    };
+  }
 }

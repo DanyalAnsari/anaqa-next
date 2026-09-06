@@ -9,10 +9,27 @@ import { uuidSchema } from "@/lib/validations/common";
 
 type Result = { success: true } | { success: false; error: string };
 export async function markNotified(id: string): Promise<Result> {
-	try { await requireAdmin(); uuidSchema.parse(id); await db.update(waitlist).set({ notified: true, notifiedAt: new Date() }).where(eq(waitlist.id, id)); revalidatePath("/admin/waitlist"); return { success: true }; }
-	catch { return { success: false, error: "Failed to update" }; }
+  try {
+    await requireAdmin();
+    uuidSchema.parse(id);
+    await db
+      .update(waitlist)
+      .set({ notified: true, notifiedAt: new Date() })
+      .where(eq(waitlist.id, id));
+    revalidatePath("/admin/waitlist");
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to update" };
+  }
 }
 export async function deleteWaitlistEntry(id: string): Promise<Result> {
-	try { await requireAdmin(); uuidSchema.parse(id); await db.delete(waitlist).where(eq(waitlist.id, id)); revalidatePath("/admin/waitlist"); return { success: true }; }
-	catch { return { success: false, error: "Failed to delete" }; }
+  try {
+    await requireAdmin();
+    uuidSchema.parse(id);
+    await db.delete(waitlist).where(eq(waitlist.id, id));
+    revalidatePath("/admin/waitlist");
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to delete" };
+  }
 }

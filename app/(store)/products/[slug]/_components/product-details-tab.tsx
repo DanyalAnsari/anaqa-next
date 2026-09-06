@@ -64,10 +64,15 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
             <div className="space-y-4 text-muted-foreground">
               <div>
                 <h4 className="font-medium text-foreground mb-2">Materials</h4>
-                <p>Premium quality fabrics carefully selected for comfort and durability.</p>
+                <p>
+                  Premium quality fabrics carefully selected for comfort and
+                  durability.
+                </p>
               </div>
               <div>
-                <h4 className="font-medium text-foreground mb-2">Care Instructions</h4>
+                <h4 className="font-medium text-foreground mb-2">
+                  Care Instructions
+                </h4>
                 <ul className="list-disc list-inside space-y-1">
                   <li>Machine wash cold with like colors</li>
                   <li>Do not bleach</li>
@@ -131,11 +136,18 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
             <AccordionContent>
               <div className="space-y-4 text-muted-foreground">
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">Materials</h4>
-                  <p>Premium quality fabrics carefully selected for comfort and durability.</p>
+                  <h4 className="font-medium text-foreground mb-2">
+                    Materials
+                  </h4>
+                  <p>
+                    Premium quality fabrics carefully selected for comfort and
+                    durability.
+                  </p>
                 </div>
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">Care Instructions</h4>
+                  <h4 className="font-medium text-foreground mb-2">
+                    Care Instructions
+                  </h4>
                   <ul className="list-disc list-inside space-y-1">
                     <li>Machine wash cold with like colors</li>
                     <li>Do not bleach</li>

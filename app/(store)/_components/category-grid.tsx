@@ -4,63 +4,63 @@ import { db } from "@/database";
 import { category } from "@/database/schemas";
 
 export async function CategoryGrid() {
-	const categories = await db
-		.select({ id: category.id, name: category.name, slug: category.slug })
-		.from(category)
-		.where(and(eq(category.isActive, true), eq(category.level, 0)))
-		.orderBy(asc(category.sortOrder))
-		.limit(4);
+  const categories = await db
+    .select({ id: category.id, name: category.name, slug: category.slug })
+    .from(category)
+    .where(and(eq(category.isActive, true), eq(category.level, 0)))
+    .orderBy(asc(category.sortOrder))
+    .limit(4);
 
-	return (
-		<section className="editorial-spacing">
-			<div className="container-wide">
-				<div className="mb-10 md:mb-14">
-					<div className="mb-4 flex items-center gap-3">
-						<span className="hairline-gold" />
-						<span className="overline">Browse</span>
-					</div>
-					<h2
-						className="text-[clamp(1.8rem,3.5vw,3rem)] leading-[1.1] tracking-tight font-medium"
-						style={{ fontFamily: "var(--font-serif)" }}
-					>
-						Shop by Category
-					</h2>
-				</div>
-				<div className="-mx-6 flex gap-3 overflow-x-auto px-6 pb-4 scrollbar-hide md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:px-0 md:pb-0">
-					{categories.map((item, index) => (
-						<Link
-							key={item.id}
-							href={`/shop?category=${item.slug}`}
-							className="group relative aspect-3/4 w-[65vw] shrink-0 overflow-hidden bg-secondary animate-fade-up sm:w-[42vw] md:w-auto"
-							style={{ animationDelay: `${index * 80}ms` }}
-						>
-							<div className="absolute inset-0 bg-linear-to-br from-muted via-secondary/80 to-accent/30 transition-transform duration-700 ease-luxury group-hover:scale-105" />
-							<div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/15 to-transparent" />
-							<div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/10" />
-							<div className="absolute inset-0 flex flex-col justify-end p-5 md:p-6">
-								<h3
-									className="translate-y-1 text-lg font-medium tracking-[-0.015em] text-white transition-transform duration-400 ease-reveal group-hover:translate-y-0 md:text-xl"
-									style={{ fontFamily: "var(--font-serif)" }}
-								>
-									{item.name}
-								</h3>
-								<div className="mt-2.5 flex translate-y-1 items-center gap-2 opacity-0 transition-all duration-400 delay-75 group-hover:translate-y-0 group-hover:opacity-100">
-									<span className="h-px w-5 bg-gold" />
-									<span className="text-[9px] tracking-[0.22em] text-white/50 uppercase">
-										Explore
-									</span>
-								</div>
-							</div>
-							<span
-								className="absolute top-4 right-4 text-[11px] text-white/20 transition-colors duration-300 group-hover:text-white/40"
-								style={{ fontFamily: "var(--font-serif)", fontStyle: "italic" }}
-							>
-								0{index + 1}
-							</span>
-						</Link>
-					))}
-				</div>
-			</div>
-		</section>
-	);
+  return (
+    <section className="editorial-spacing">
+      <div className="container-wide">
+        <div className="mb-10 md:mb-14">
+          <div className="mb-4 flex items-center gap-3">
+            <span className="hairline-gold" />
+            <span className="overline">Browse</span>
+          </div>
+          <h2
+            className="text-[clamp(1.8rem,3.5vw,3rem)] leading-[1.1] tracking-tight font-medium"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            Shop by Category
+          </h2>
+        </div>
+        <div className="-mx-6 flex gap-3 overflow-x-auto px-6 pb-4 scrollbar-hide md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:px-0 md:pb-0">
+          {categories.map((item, index) => (
+            <Link
+              key={item.id}
+              href={`/shop?category=${item.slug}`}
+              className="group relative aspect-3/4 w-[65vw] shrink-0 overflow-hidden bg-secondary animate-fade-up sm:w-[42vw] md:w-auto"
+              style={{ animationDelay: `${index * 80}ms` }}
+            >
+              <div className="absolute inset-0 bg-linear-to-br from-muted via-secondary/80 to-accent/30 transition-transform duration-700 ease-luxury group-hover:scale-105" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/15 to-transparent" />
+              <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/10" />
+              <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-6">
+                <h3
+                  className="translate-y-1 text-lg font-medium tracking-[-0.015em] text-white transition-transform duration-400 ease-reveal group-hover:translate-y-0 md:text-xl"
+                  style={{ fontFamily: "var(--font-serif)" }}
+                >
+                  {item.name}
+                </h3>
+                <div className="mt-2.5 flex translate-y-1 items-center gap-2 opacity-0 transition-all duration-400 delay-75 group-hover:translate-y-0 group-hover:opacity-100">
+                  <span className="h-px w-5 bg-gold" />
+                  <span className="text-[9px] tracking-[0.22em] text-white/50 uppercase">
+                    Explore
+                  </span>
+                </div>
+              </div>
+              <span
+                className="absolute top-4 right-4 text-[11px] text-white/20 transition-colors duration-300 group-hover:text-white/40"
+                style={{ fontFamily: "var(--font-serif)", fontStyle: "italic" }}
+              >
+                0{index + 1}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

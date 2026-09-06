@@ -5,27 +5,27 @@ import ProductReviewsSection from "./_components/product-review-section";
 import RelatedProductSection from "./_components/related-product-section";
 
 interface ProductDetailPageProps {
-	params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string }>;
 }
 
 export default async function ProductDetailPage({
-	params,
+  params,
 }: ProductDetailPageProps) {
-	const { slug } = await params;
+  const { slug } = await params;
 
-	const productPromise = getProductBySlug(slug);
+  const productPromise = getProductBySlug(slug);
 
-	return (
-		<div className="animate-in fade-in duration-500">
-			<ProductMainSection productPromise={productPromise} />
+  return (
+    <div className="animate-in fade-in duration-500">
+      <ProductMainSection productPromise={productPromise} />
 
-			<Suspense fallback={null}>
-				<ProductReviewsSection productPromise={productPromise} />
-			</Suspense>
+      <Suspense fallback={null}>
+        <ProductReviewsSection productPromise={productPromise} />
+      </Suspense>
 
-			<Suspense fallback={null}>
-				<RelatedProductSection productPromise={productPromise} />
-			</Suspense>
-		</div>
-	);
+      <Suspense fallback={null}>
+        <RelatedProductSection productPromise={productPromise} />
+      </Suspense>
+    </div>
+  );
 }

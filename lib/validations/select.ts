@@ -1,17 +1,17 @@
 import { createSelectSchema } from "drizzle-zod";
 import {
-	address,
-	category,
-	collection,
-	coupon,
-	newsletter,
-	product,
-	productVariant,
-	review,
-	shopOrder,
-	user,
-	waitlist,
-	wishlist,
+  address,
+  category,
+  collection,
+  coupon,
+  newsletter,
+  product,
+  productVariant,
+  review,
+  shopOrder,
+  user,
+  waitlist,
+  wishlist,
 } from "@/database/schemas";
 
 export const addressSelectSchema = createSelectSchema(address);
