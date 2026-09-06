@@ -2,7 +2,14 @@ import "server-only";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/database";
-import { user, shopOrder, address, review, wishlist, orderItem } from "@/database/schemas";
+import {
+	user,
+	shopOrder,
+	address,
+	review,
+	wishlist,
+	orderItem,
+} from "@/database/schemas";
 import { eq, sql, count, desc } from "drizzle-orm";
 import { headers } from "next/headers";
 
@@ -246,9 +253,12 @@ export async function getCustomerDetail(
 					paymentStatus: shopOrder.paymentStatus,
 					total: shopOrder.total,
 					createdAt: shopOrder.createdAt,
+					itemsCount: count(orderItem.id),
 				})
 				.from(shopOrder)
+				.leftJoin(orderItem, eq(orderItem.orderId, shopOrder.id))
 				.where(eq(shopOrder.userId, id))
+				.groupBy(shopOrder.id)
 				.orderBy(desc(shopOrder.createdAt))
 				.limit(10),
 
@@ -260,21 +270,7 @@ export async function getCustomerDetail(
 				.where(eq(wishlist.userId, id)),
 		]);
 
-	// Get item counts for recent orders
-	const ordersWithItems = await Promise.all(
-		recentOrders.map(async (o) => {
-			const [{ itemsCount }] = await db
-				.select({ itemsCount: count() })
-				.from(orderItem)
-				.where(eq(orderItem.orderId, o.id));
-			return {
-				...o,
-				total: Number(o.total),
-				itemsCount,
-			};
-		}),
-	);
-
+	const ordersWithItems = recentOrders.map((order) => ({ ...order, total: Number(order.total) }));
 	return {
 		id: userData.id,
 		name: userData.name,

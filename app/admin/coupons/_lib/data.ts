@@ -2,7 +2,8 @@ import "server-only";
 
 import { db } from "@/database";
 import { coupon, couponUsage, user } from "@/database/schemas";
-import { eq, desc, count, ilike, and, gte, lte, sql } from "drizzle-orm";
+import { eq, desc, count, ilike, and, gte, lte } from "drizzle-orm";
+import { couponSelectSchema } from "@/lib/validations/select";
 
 export interface CouponItem {
 	id: string;
@@ -40,13 +41,20 @@ export async function getCoupons(filters: CouponsFilters = {}) {
 
 	const conditions = [];
 	if (search) conditions.push(ilike(coupon.code, `%${search}%`));
-	if (status === "active") conditions.push(eq(coupon.isActive, true), gte(coupon.validUntil, new Date()));
+	if (status === "active")
+		conditions.push(
+			eq(coupon.isActive, true),
+			gte(coupon.validUntil, new Date()),
+		);
 	if (status === "inactive") conditions.push(eq(coupon.isActive, false));
 	if (status === "expired") conditions.push(lte(coupon.validUntil, new Date()));
 
 	const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-	const [{ total }] = await db.select({ total: count() }).from(coupon).where(whereClause);
+	const [{ total }] = await db
+		.select({ total: count() })
+		.from(coupon)
+		.where(whereClause);
 
 	const coupons = await db
 		.select()
@@ -81,21 +89,11 @@ export async function getCoupons(filters: CouponsFilters = {}) {
 }
 
 export async function getCouponById(id: string) {
-	const [c] = await db.select().from(coupon).where(eq(coupon.id, id)).limit(1);
-	return c ?? null;
+	const [row] = await db.select().from(coupon).where(eq(coupon.id, id)).limit(1);
+	return row ? couponSelectSchema.parse(row) : null;
 }
 
 export async function getCouponUsage(couponId: string): Promise<CouponUsageItem[]> {
-	const usages = await db
-		.select({ id: couponUsage.id, userId: couponUsage.userId, usedAt: couponUsage.usedAt })
-		.from(couponUsage)
-		.where(eq(couponUsage.couponId, couponId))
-		.orderBy(desc(couponUsage.usedAt));
-
-	return Promise.all(
-		usages.map(async (u) => {
-			const [userData] = await db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, u.userId)).limit(1);
-			return { id: u.id, userName: userData?.name ?? "Unknown", userEmail: userData?.email ?? "", usedAt: u.usedAt };
-		})
-	);
+	const usages = await db.select({ id: couponUsage.id, userName: user.name, userEmail: user.email, usedAt: couponUsage.usedAt }).from(couponUsage).leftJoin(user, eq(user.id, couponUsage.userId)).where(eq(couponUsage.couponId, couponId)).orderBy(desc(couponUsage.usedAt));
+	return usages.map((item) => ({ id: item.id, userName: item.userName ?? "Unknown", userEmail: item.userEmail ?? "", usedAt: item.usedAt }));
 }

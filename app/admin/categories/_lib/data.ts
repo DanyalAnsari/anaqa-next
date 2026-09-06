@@ -2,7 +2,9 @@ import "server-only";
 
 import { db } from "@/database";
 import { category, product } from "@/database/schemas";
-import { eq, asc, count, sql, isNull } from "drizzle-orm";
+import { eq, asc, count } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { categorySelectSchema } from "@/lib/validations/select";
 
 export interface CategoryItem {
 	id: string;
@@ -25,53 +27,27 @@ export interface CategoryOption {
 }
 
 export async function getCategories(): Promise<CategoryItem[]> {
-	const parentAlias = db
-		.select({ id: category.id, name: category.name })
-		.from(category)
-		.as("parent");
-
-	const categories = await db
+	const parentCategory = alias(category, "parent_category");
+	return db
 		.select({
 			id: category.id,
 			name: category.name,
 			slug: category.slug,
 			description: category.description,
 			parentCategoryId: category.parentCategoryId,
+			parentName: parentCategory.name,
 			level: category.level,
 			sortOrder: category.sortOrder,
 			isActive: category.isActive,
+			productCount: count(product.id),
 			createdAt: category.createdAt,
 		})
 		.from(category)
+		.leftJoin(parentCategory, eq(parentCategory.id, category.parentCategoryId))
+		.leftJoin(product, eq(product.categoryId, category.id))
+		.groupBy(category.id, parentCategory.name)
 		.orderBy(asc(category.level), asc(category.sortOrder), asc(category.name));
-
-	const enriched: CategoryItem[] = await Promise.all(
-		categories.map(async (cat) => {
-			const [productCount, parentResult] = await Promise.all([
-				db
-					.select({ count: count() })
-					.from(product)
-					.where(eq(product.categoryId, cat.id)),
-				cat.parentCategoryId ?
-					db
-						.select({ name: category.name })
-						.from(category)
-						.where(eq(category.id, cat.parentCategoryId))
-						.limit(1)
-				:	Promise.resolve([]),
-			]);
-
-			return {
-				...cat,
-				parentName: parentResult[0]?.name ?? null,
-				productCount: productCount[0]?.count ?? 0,
-			};
-		}),
-	);
-
-	return enriched;
 }
-
 export async function getCategoryOptions(): Promise<CategoryOption[]> {
 	return db
 		.select({ id: category.id, name: category.name, level: category.level })
@@ -81,10 +57,10 @@ export async function getCategoryOptions(): Promise<CategoryOption[]> {
 }
 
 export async function getCategoryById(id: string) {
-	const [cat] = await db
+	const [row] = await db
 		.select()
 		.from(category)
 		.where(eq(category.id, id))
 		.limit(1);
-	return cat ?? null;
+	return row ? categorySelectSchema.parse(row) : null;
 }

@@ -14,7 +14,7 @@ export const columns: ColumnDef<CollectionItem>[] = [
 				<div className="w-12 h-12 rounded-md border bg-secondary overflow-hidden shrink-0 flex items-center justify-center">
 					{row.original.imageFilePath ?
 						<img
-							src={`${process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT}/tr:w-96,h-96,c-force/${row.original.imageFilePath}`}
+							src={row.original.imageFilePath}
 							alt=""
 							className="w-full h-full object-cover"
 						/>

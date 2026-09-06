@@ -3,31 +3,17 @@
 import { db } from "@/database";
 import { category } from "@/database/schemas";
 import { eq } from "drizzle-orm";
+import { requireAdmin } from "@/lib/auth/server";
 import { revalidatePath } from "next/cache";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-import { nanoid } from "nanoid";
+import { uuidSchema } from "@/lib/validations/common";
 import { z } from "zod";
+import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate";
 
-const categorySchema = z.object({
-	name: z.string().min(2),
-	slug: z.string().min(2),
-	description: z.string().optional(),
-	parentCategoryId: z.string().optional(),
-	level: z.coerce.number().int().min(0).default(0),
-	sortOrder: z.coerce.number().int().min(0).default(0),
-	isActive: z.boolean().default(true),
-});
+import { categoryMutationSchema } from "@/lib/validations/catalog";
 
 type Result<T = void> =
-	| { success: true; data?: T }
-	| { success: false; error: string };
+	{ success: true; data?: T } | { success: false; error: string };
 
-async function requireAdmin() {
-	const session = await auth.api.getSession({ headers: await headers() });
-	if (!session?.user || session.user.role !== "admin")
-		throw new Error("Unauthorized");
-}
 
 function slugify(text: string) {
 	return text
@@ -37,26 +23,25 @@ function slugify(text: string) {
 }
 
 export async function createCategory(
-	input: z.infer<typeof categorySchema>,
+	input: z.input<typeof categoryMutationSchema>,
 ): Promise<Result<{ id: string }>> {
 	try {
 		await requireAdmin();
-		const data = categorySchema.parse(input);
+		const data = categoryMutationSchema.parse(input);
 
-		const id = nanoid();
-		await db.insert(category).values({
-			id,
-			name: data.name,
+				const [created] = await db.insert(category).values({
+						name: data.name,
 			slug: data.slug || slugify(data.name),
 			description: data.description || null,
 			parentCategoryId: data.parentCategoryId || null,
 			level: data.parentCategoryId ? data.level : 0,
 			sortOrder: data.sortOrder,
 			isActive: data.isActive,
-		});
+		}).returning({ id: category.id });
 
 		revalidatePath("/admin/categories");
-		return { success: true, data: { id } };
+		revalidateStorefrontCatalog();
+		return { success: true, data: { id: created.id } };
 	} catch (error: any) {
 		return {
 			success: false,
@@ -67,11 +52,12 @@ export async function createCategory(
 
 export async function updateCategory(
 	id: string,
-	input: z.infer<typeof categorySchema>,
+	input: z.input<typeof categoryMutationSchema>,
 ): Promise<Result> {
 	try {
 		await requireAdmin();
-		const data = categorySchema.parse(input);
+		uuidSchema.parse(id);
+		const data = categoryMutationSchema.parse(input);
 
 		await db
 			.update(category)
@@ -88,6 +74,7 @@ export async function updateCategory(
 			.where(eq(category.id, id));
 
 		revalidatePath("/admin/categories");
+		revalidateStorefrontCatalog();
 		return { success: true };
 	} catch (error: any) {
 		return {
@@ -103,11 +90,13 @@ export async function toggleCategoryActive(
 ): Promise<Result> {
 	try {
 		await requireAdmin();
+		uuidSchema.parse(id);
 		await db
 			.update(category)
 			.set({ isActive, updatedAt: new Date() })
 			.where(eq(category.id, id));
 		revalidatePath("/admin/categories");
+		revalidateStorefrontCatalog();
 		return { success: true };
 	} catch {
 		return { success: false, error: "Failed to update category" };
@@ -117,8 +106,10 @@ export async function toggleCategoryActive(
 export async function deleteCategory(id: string): Promise<Result> {
 	try {
 		await requireAdmin();
+		uuidSchema.parse(id);
 		await db.delete(category).where(eq(category.id, id));
 		revalidatePath("/admin/categories");
+		revalidateStorefrontCatalog();
 		return { success: true };
 	} catch {
 		return {

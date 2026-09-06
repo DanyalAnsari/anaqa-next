@@ -51,6 +51,7 @@ import {
 	LogOut,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { updateCustomerRole } from "../_actions/customers";
 import type { Customer } from "../_lib/data";
 
 interface UserActionsProps {
@@ -105,7 +106,8 @@ export function UserActions({ customer }: UserActionsProps) {
 
 	async function handleSetRole() {
 		await handleAction(async () => {
-			await authClient.admin.setRole({ userId: customer.id, role: newRole });
+			const result = await updateCustomerRole({ userId: customer.id, role: newRole });
+			if (!result.success) throw new Error(result.error);
 			setShowRoleDialog(false);
 		}, "Role updated successfully");
 	}

@@ -3,11 +3,12 @@ import "server-only";
 import { db } from "@/database";
 import {
 	product,
-	productImage,
 	productVariant,
 	category,
 } from "@/database/schemas";
+import { getProductsPrimaryImages } from "@/database/data/products";
 import { eq, desc, ilike, and, count } from "drizzle-orm";
+import type { VariantImage } from "@/types/product";
 
 export interface ProductListItem {
 	id: string;
@@ -40,12 +41,18 @@ export interface ProductDetail {
 	isFeatured: boolean;
 	images: {
 		id: string;
-		fileId: string;
 		filePath: string;
 		altText: string | null;
 		position: number;
 	}[];
-	variants: { id: string; size: string; stock: number; sku: string }[];
+	variants: {
+		id: string;
+		size: string;
+		stock: number;
+		sku: string;
+		isPrimary: boolean;
+		variantImages: VariantImage[];
+	}[];
 }
 
 export interface ProductsFilters {
@@ -57,77 +64,41 @@ export interface ProductsFilters {
 
 export async function getProducts(filters: ProductsFilters = {}) {
 	const { search = "", status = "all", page = 1, pageSize = 10 } = filters;
-
 	const conditions = [];
 	if (search) conditions.push(ilike(product.name, `%${search}%`));
 	if (status === "active") conditions.push(eq(product.isActive, true));
 	if (status === "inactive") conditions.push(eq(product.isActive, false));
-
 	const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-	const [{ total }] = await db
-		.select({ total: count() })
-		.from(product)
-		.where(whereClause);
-
+	const [{ total }] = await db.select({ total: count() }).from(product).where(whereClause);
 	const products = await db
 		.select({
-			id: product.id,
-			name: product.name,
-			slug: product.slug,
-			price: product.price,
-			comparePrice: product.comparePrice,
-			totalStock: product.totalStock,
-			isActive: product.isActive,
-			isFeatured: product.isFeatured,
-			soldCount: product.soldCount,
-			categoryId: product.categoryId,
+			id: product.id, name: product.name, slug: product.slug, price: product.price,
+			comparePrice: product.comparePrice, categoryName: category.name,
+			totalStock: product.totalStock, isActive: product.isActive,
+			isFeatured: product.isFeatured, soldCount: product.soldCount,
 			createdAt: product.createdAt,
 		})
 		.from(product)
+		.leftJoin(category, eq(category.id, product.categoryId))
 		.where(whereClause)
 		.orderBy(desc(product.createdAt))
 		.limit(pageSize)
 		.offset((page - 1) * pageSize);
 
-	const enriched: ProductListItem[] = await Promise.all(
-		products.map(async (p) => {
-			const [catResult, imgResult] = await Promise.all([
-				db
-					.select({ name: category.name })
-					.from(category)
-					.where(eq(category.id, p.categoryId))
-					.limit(1),
-				db
-					.select({ filePath: productImage.filePath })
-					.from(productImage)
-					.where(eq(productImage.productId, p.id))
-					.orderBy(productImage.position)
-					.limit(1),
-			]);
-			return {
-				id: p.id,
-				name: p.name,
-				slug: p.slug,
-				price: Number(p.price),
-				comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
-				categoryName: catResult[0]?.name ?? "Uncategorized",
-				totalStock: p.totalStock,
-				isActive: p.isActive,
-				isFeatured: p.isFeatured,
-				soldCount: p.soldCount,
-				primaryImage: imgResult[0]?.filePath ?? null,
-				createdAt: p.createdAt,
-			};
-		}),
-	);
+	const productIds = products.map((p) => p.id);
+	const primaryImages = await getProductsPrimaryImages(productIds);
+	const imageMap = new Map(primaryImages.map((img) => [img.productId, img.filePath]));
 
 	return {
-		products: enriched,
-		total,
-		page,
-		pageSize,
-		totalPages: Math.ceil(total / pageSize),
+		products: products.map((item) => ({
+			...item,
+			primaryImage: imageMap.get(item.id) ?? null,
+			comparePrice: item.comparePrice ? Number(item.comparePrice) : null,
+			categoryName: item.categoryName ?? "Uncategorized",
+			price: Number(item.price),
+		})),
+		total, page, pageSize, totalPages: Math.ceil(total / pageSize),
 	};
 }
 
@@ -141,14 +112,10 @@ export async function getProductById(
 		.limit(1);
 	if (!p) return null;
 
-	const [images, variants] = await Promise.all([
-		db
-			.select()
-			.from(productImage)
-			.where(eq(productImage.productId, id))
-			.orderBy(productImage.position),
-		db.select().from(productVariant).where(eq(productVariant.productId, id)),
-	]);
+	const variants = await db
+		.select()
+		.from(productVariant)
+		.where(eq(productVariant.productId, id));
 
 	return {
 		id: p.id,
@@ -164,18 +131,14 @@ export async function getProductById(
 		gender: p.gender,
 		isActive: p.isActive,
 		isFeatured: p.isFeatured,
-		images: images.map((i) => ({
-			id: i.id,
-			fileId: i.fileId,
-			filePath: i.filePath,
-			altText: i.altText,
-			position: i.position,
-		})),
+		images: [],
 		variants: variants.map((v) => ({
 			id: v.id,
 			size: v.size,
 			stock: v.stock,
 			sku: v.sku,
+			isPrimary: v.isPrimary,
+			variantImages: v.variantImages ?? [],
 		})),
 	};
 }

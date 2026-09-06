@@ -48,7 +48,6 @@ function getPreviousPeriodDate() {
 }
 
 export async function getDashboardStats(): Promise<DashboardStats> {
-	const now = new Date();
 	const thirtyDaysAgo = getComparisonDate();
 	const sixtyDaysAgo = getPreviousPeriodDate();
 
@@ -78,8 +77,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 	const [
 		prevRevenueResult,
 		prevOrdersResult,
-		prevCustomersResult,
-		prevProductsResult,
+		prevCustomersResult
 	] = await Promise.all([
 		// Revenue last 30 days
 		db
@@ -184,48 +182,22 @@ export async function getRecentOrders(limit = 10): Promise<RecentOrder[]> {
 			id: shopOrder.id,
 			orderNumber: shopOrder.orderNumber,
 			customerName: shopOrder.shippingFullName,
+			customerEmail: user.email,
 			status: shopOrder.status,
 			paymentStatus: shopOrder.paymentStatus,
 			total: shopOrder.total,
+			itemsCount: count(orderItem.id),
 			createdAt: shopOrder.createdAt,
-			userId: shopOrder.userId,
 		})
 		.from(shopOrder)
+		.innerJoin(user, eq(user.id, shopOrder.userId))
+		.leftJoin(orderItem, eq(orderItem.orderId, shopOrder.id))
+		.groupBy(shopOrder.id, user.email)
 		.orderBy(desc(shopOrder.createdAt))
 		.limit(limit);
 
-	// Get item counts and customer emails
-	const ordersWithDetails = await Promise.all(
-		orders.map(async (order) => {
-			const [itemCountResult, customerResult] = await Promise.all([
-				db
-					.select({ count: count() })
-					.from(orderItem)
-					.where(eq(orderItem.orderId, order.id)),
-				db
-					.select({ email: user.email })
-					.from(user)
-					.where(eq(user.id, order.userId))
-					.limit(1),
-			]);
-
-			return {
-				id: order.id,
-				orderNumber: order.orderNumber,
-				customerName: order.customerName,
-				customerEmail: customerResult[0]?.email ?? "",
-				status: order.status,
-				paymentStatus: order.paymentStatus,
-				total: Number(order.total),
-				itemsCount: itemCountResult[0]?.count ?? 0,
-				createdAt: order.createdAt,
-			};
-		}),
-	);
-
-	return ordersWithDetails;
+	return orders.map((order) => ({ ...order, total: Number(order.total) }));
 }
-
 export async function getLowStockProducts(threshold = 10, limit = 5) {
 	const lowStockProducts = await db
 		.select({

@@ -1,8 +1,14 @@
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
-
+import {
+	Card,
+	CardAction,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import {
 	getDashboardStats,
 	getRecentOrders,
@@ -16,58 +22,46 @@ import { LowStockAlert } from "./_components/low-stock-alert";
 import { TopProducts } from "./_components/top-products";
 
 export default async function AdminDashboardPage() {
-	const [stats, recentOrders, lowStockProducts, topProducts] =
-		await Promise.all([
-			getDashboardStats(),
-			getRecentOrders(6),
-			getLowStockProducts(10, 5),
-			getTopSellingProducts(5),
-		]);
+	const [stats, recentOrders, lowStockProducts, topProducts] = await Promise.all([
+		getDashboardStats(),
+		getRecentOrders(6),
+		getLowStockProducts(10, 5),
+		getTopSellingProducts(5),
+	]);
 
 	return (
-		<div className="space-y-6">
-			{/* Header */}
-			<div>
-				<h1 className="text-2xl font-semibold">Dashboard</h1>
-				<p className="text-muted-foreground text-sm">
-					Welcome back — here's an overview of your store.
-				</p>
-			</div>
+		<div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+			<header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+				<div className="flex flex-col gap-1">
+					<h1 className="text-3xl font-semibold tracking-tight">Overview</h1>
+					<p className="text-muted-foreground text-sm">Monitor sales, inventory, and customer activity.</p>
+				</div>
+				<Button asChild>
+					<Link href="/admin/products/new"><Plus data-icon="inline-start" />Add product</Link>
+				</Button>
+			</header>
 
-			{/* Stats Cards */}
 			<StatsCards stats={stats} />
 
-			{/* Quick Actions */}
-			<div>
-				<h2 className="text-base font-medium mb-4">Quick Actions</h2>
-				<QuickActions lowStockCount={lowStockProducts.length} />
-			</div>
-
-			{/* Main Content Grid */}
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-				{/* Recent Orders - Takes 2 columns */}
-				<Card className="lg:col-span-2">
-					<CardHeader className="flex flex-row items-center justify-between pb-4">
-						<CardTitle className="text-base font-medium">
-							Recent Orders
-						</CardTitle>
-						<Button asChild variant="ghost" size="sm">
-							<Link href="/admin/orders">
-								View all
-								<ArrowRight className="ml-1 h-4 w-4" />
-							</Link>
-						</Button>
+			<div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+				<Card>
+					<CardHeader>
+						<CardTitle>Recent orders</CardTitle>
+						<CardDescription>The latest orders placed in your store.</CardDescription>
+						<CardAction>
+							<Button asChild variant="outline" size="sm">
+								<Link href="/admin/orders">View all<ArrowRight data-icon="inline-end" /></Link>
+							</Button>
+						</CardAction>
 					</CardHeader>
-					<CardContent>
-						<RecentOrdersTable orders={recentOrders} />
-					</CardContent>
+					<CardContent className="px-0 sm:px-6"><RecentOrdersTable orders={recentOrders} /></CardContent>
 				</Card>
 
-				{/* Sidebar - Alerts and Top Products */}
-				<div className="space-y-6">
+				<aside className="flex flex-col gap-6">
+					<QuickActions lowStockCount={lowStockProducts.length} />
 					<LowStockAlert products={lowStockProducts} />
 					<TopProducts products={topProducts} />
-				</div>
+				</aside>
 			</div>
 		</div>
 	);

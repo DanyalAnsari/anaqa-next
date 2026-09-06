@@ -4,80 +4,76 @@ import { db } from "@/database";
 import { collection } from "@/database/schemas";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-import { nanoid } from "nanoid";
+import { requireAdmin } from "@/lib/auth/server";
+import { uuidSchema } from "@/lib/validations/common";
+import { collectionMutationSchema } from "@/lib/validations/catalog";
+import { savePublicFile, deletePublicFile } from "@/lib/storage";
 import { z } from "zod";
 
-const collectionSchema = z.object({
-	name: z.string().min(2),
-	slug: z.string().min(2),
-	description: z.string().optional(),
-	isActive: z.boolean().default(true),
-	isFeatured: z.boolean().default(false),
-});
+type Result<T = void> = { success: true; data?: T } | { success: false; error: string };
 
-type Result<T = void> =
-	| { success: true; data?: T }
-	| { success: false; error: string };
-
-async function requireAdmin() {
-	const session = await auth.api.getSession({ headers: await headers() });
-	if (!session?.user || session.user.role !== "admin")
-		throw new Error("Unauthorized");
-}
-
-function slugify(text: string) {
-	return text
+const slugify = (text: string) =>
+	text
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/(^-|-$)/g, "");
-}
+
+const invalidate = () => {
+	revalidatePath("/admin/collections");
+	revalidatePath("/");
+	revalidatePath("/shop");
+	revalidatePath("/collections");
+};
+
+const readForm = (formData: FormData) =>
+	collectionMutationSchema.parse({
+		name: formData.get("name"),
+		slug: formData.get("slug") || undefined,
+		description: formData.get("description") || undefined,
+		isActive: formData.get("isActive") === "true",
+		isFeatured: formData.get("isFeatured") === "true",
+	});
 
 export async function createCollection(
 	formData: FormData,
 ): Promise<Result<{ id: string }>> {
+	let uploadedFilePath: string | undefined;
 	try {
 		await requireAdmin();
-
-		const name = formData.get("name") as string;
-		const slug = (formData.get("slug") as string) || slugify(name);
-		const description = formData.get("description") as string;
-		const isActive = formData.get("isActive") === "true";
-		const isFeatured = formData.get("isFeatured") === "true";
-		const file = formData.get("image") as File;
-
-		if (!name || name.length < 2)
-			return { success: false, error: "Name is required" };
-		if (!file || file.size === 0)
+		const data = readForm(formData);
+		const file = formData.get("image");
+		if (!(file instanceof File) || !file.size) {
 			return { success: false, error: "Image is required" };
+		}
 
+		const fileExt = file.name.split(".").pop() || "jpg";
+		const fileName = `${globalThis.crypto.randomUUID()}.${fileExt}`;
 		const buffer = Buffer.from(await file.arrayBuffer());
-		const { imageKitService } = await import("@/services/imagekit.service");
-		const upload = await imageKitService.uploadCategoryImage(
-			buffer,
-			file.name,
-			nanoid(),
-		);
+		const { url } = await savePublicFile(buffer, "collections", fileName);
+		uploadedFilePath = url;
 
-		const id = nanoid();
-		await db.insert(collection).values({
-			id,
-			name,
-			slug,
-			description: description || null,
-			imageFileId: upload.fileId,
-			imageFilePath: upload.filePath,
-			isActive,
-			isFeatured,
-		});
+		const [created] = await db
+			.insert(collection)
+			.values({
+				name: data.name,
+				slug: data.slug || slugify(data.name),
+				description: data.description || null,
+				imageFileId: fileName,
+				imageFilePath: url,
+				isActive: data.isActive,
+				isFeatured: data.isFeatured,
+			})
+			.returning({ id: collection.id });
 
-		revalidatePath("/admin/collections");
-		return { success: true, data: { id } };
-	} catch (error: any) {
+		invalidate();
+		return { success: true, data: { id: created.id } };
+	} catch (error) {
+		if (uploadedFilePath) {
+			await deletePublicFile(uploadedFilePath).catch(console.warn);
+		}
 		return {
 			success: false,
-			error: error.message || "Failed to create collection",
+			error: error instanceof Error ? error.message : "Failed to create collection",
 		};
 	}
 }
@@ -88,55 +84,45 @@ export async function updateCollection(
 ): Promise<Result> {
 	try {
 		await requireAdmin();
+		uuidSchema.parse(id);
+		const data = readForm(formData);
+		const file = formData.get("image");
 
-		const name = formData.get("name") as string;
-		const slug = formData.get("slug") as string;
-		const description = formData.get("description") as string;
-		const isActive = formData.get("isActive") === "true";
-		const isFeatured = formData.get("isFeatured") === "true";
-		const file = formData.get("image") as File | null;
-
-		const updates: Record<string, any> = {
-			name,
-			slug,
-			description: description || null,
-			isActive,
-			isFeatured,
+		const updates: Partial<typeof collection.$inferInsert> = {
+			name: data.name,
+			slug: data.slug || slugify(data.name),
+			description: data.description || null,
+			isActive: data.isActive,
+			isFeatured: data.isFeatured,
 			updatedAt: new Date(),
 		};
 
-		if (file && file.size > 0) {
+		if (file instanceof File && file.size) {
 			const [existing] = await db
-				.select({ imageFileId: collection.imageFileId })
+				.select({ imageFilePath: collection.imageFilePath })
 				.from(collection)
 				.where(eq(collection.id, id));
 
+			const fileExt = file.name.split(".").pop() || "jpg";
+			const fileName = `${id}-${Date.now()}.${fileExt}`;
 			const buffer = Buffer.from(await file.arrayBuffer());
-			const { imageKitService } = await import("@/services/imagekit.service");
+			const { url } = await savePublicFile(buffer, "collections", fileName);
 
-			if (existing?.imageFileId) {
-				await imageKitService
-					.deleteImage(existing.imageFileId)
-					.catch(console.warn);
+			updates.imageFileId = fileName;
+			updates.imageFilePath = url;
+
+			if (existing?.imageFilePath) {
+				await deletePublicFile(existing.imageFilePath).catch(console.warn);
 			}
-
-			const upload = await imageKitService.uploadCategoryImage(
-				buffer,
-				file.name,
-				id,
-			);
-			updates.imageFileId = upload.fileId;
-			updates.imageFilePath = upload.filePath;
 		}
 
 		await db.update(collection).set(updates).where(eq(collection.id, id));
-
-		revalidatePath("/admin/collections");
+		invalidate();
 		return { success: true };
-	} catch (error: any) {
+	} catch (error) {
 		return {
 			success: false,
-			error: error.message || "Failed to update collection",
+			error: error instanceof Error ? error.message : "Failed to update collection",
 		};
 	}
 }
@@ -144,21 +130,20 @@ export async function updateCollection(
 export async function deleteCollection(id: string): Promise<Result> {
 	try {
 		await requireAdmin();
+		uuidSchema.parse(id);
 
 		const [existing] = await db
-			.select({ imageFileId: collection.imageFileId })
+			.select({ imageFilePath: collection.imageFilePath })
 			.from(collection)
 			.where(eq(collection.id, id));
 
-		if (existing?.imageFileId) {
-			const { imageKitService } = await import("@/services/imagekit.service");
-			await imageKitService
-				.deleteImage(existing.imageFileId)
-				.catch(console.warn);
+		await db.delete(collection).where(eq(collection.id, id));
+
+		if (existing?.imageFilePath) {
+			await deletePublicFile(existing.imageFilePath).catch(console.warn);
 		}
 
-		await db.delete(collection).where(eq(collection.id, id));
-		revalidatePath("/admin/collections");
+		invalidate();
 		return { success: true };
 	} catch {
 		return { success: false, error: "Failed to delete collection" };
@@ -171,11 +156,13 @@ export async function toggleCollectionActive(
 ): Promise<Result> {
 	try {
 		await requireAdmin();
+		uuidSchema.parse(id);
+		z.boolean().parse(isActive);
 		await db
 			.update(collection)
 			.set({ isActive, updatedAt: new Date() })
 			.where(eq(collection.id, id));
-		revalidatePath("/admin/collections");
+		invalidate();
 		return { success: true };
 	} catch {
 		return { success: false, error: "Failed to update collection" };

@@ -3,6 +3,7 @@ import "server-only";
 import { db } from "@/database";
 import { collection, product } from "@/database/schemas";
 import { eq, desc, count } from "drizzle-orm";
+import { collectionSelectSchema } from "@/lib/validations/select";
 
 export interface CollectionItem {
 	id: string;
@@ -17,38 +18,22 @@ export interface CollectionItem {
 }
 
 export async function getCollections(): Promise<CollectionItem[]> {
-	const collections = await db
-		.select()
+	return db
+		.select({
+			id: collection.id, name: collection.name, slug: collection.slug, description: collection.description,
+			imageFilePath: collection.imageFilePath, isActive: collection.isActive, isFeatured: collection.isFeatured,
+			productCount: count(product.id), createdAt: collection.createdAt,
+		})
 		.from(collection)
+		.leftJoin(product, eq(product.collectionId, collection.id))
+		.groupBy(collection.id)
 		.orderBy(desc(collection.createdAt));
-
-	return Promise.all(
-		collections.map(async (c) => {
-			const [{ productCount }] = await db
-				.select({ productCount: count() })
-				.from(product)
-				.where(eq(product.collectionId, c.id));
-
-			return {
-				id: c.id,
-				name: c.name,
-				slug: c.slug,
-				description: c.description,
-				imageFilePath: c.imageFilePath,
-				isActive: c.isActive,
-				isFeatured: c.isFeatured,
-				productCount,
-				createdAt: c.createdAt,
-			};
-		}),
-	);
 }
-
 export async function getCollectionById(id: string) {
-	const [c] = await db
+	const [row] = await db
 		.select()
 		.from(collection)
 		.where(eq(collection.id, id))
 		.limit(1);
-	return c ?? null;
+	return row ? collectionSelectSchema.parse(row) : null;
 }

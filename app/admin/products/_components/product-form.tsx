@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Select,
@@ -19,7 +20,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Plus, Trash2, Loader2, ArrowLeft } from "lucide-react";
+import { Plus, Trash2, Loader2, ArrowLeft, Star } from "lucide-react";
 import { createProduct, updateProduct } from "../_actions/products";
 import type { ProductDetail } from "../_lib/data";
 
@@ -30,6 +31,8 @@ const variantSchema = z.object({
 	size: z.enum(SIZES),
 	stock: z.coerce.number().int().min(0),
 	sku: z.string().min(1, "SKU is required"),
+	isPrimary: z.boolean().default(false),
+	imagesText: z.string().optional(),
 });
 
 const formSchema = z.object({
@@ -58,7 +61,7 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 	const router = useRouter();
 	const isEditing = !!product;
 
-	const form = useForm<FormValues>({
+	const form = useForm<z.input<typeof formSchema>, unknown, FormValues>({
 		resolver: zodResolver(formSchema),
 		defaultValues:
 			product ?
@@ -78,6 +81,8 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 						size: v.size as (typeof SIZES)[number],
 						stock: v.stock,
 						sku: v.sku,
+						isPrimary: v.isPrimary,
+						imagesText: v.variantImages?.map((img) => img.image_path).join(", ") ?? "",
 					})),
 				}
 			:	{
@@ -90,7 +95,15 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 					gender: "women",
 					isActive: true,
 					isFeatured: false,
-					variants: [{ size: "M" as const, stock: 0, sku: "" }],
+					variants: [
+						{
+							size: "M" as const,
+							stock: 0,
+							sku: "",
+							isPrimary: true,
+							imagesText: "",
+						},
+					],
 				},
 	});
 
@@ -100,16 +113,55 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 	});
 	const { errors, isSubmitting } = form.formState;
 
+	const setPrimaryVariant = (selectedIndex: number) => {
+		const currentVariants = form.getValues("variants");
+		currentVariants.forEach((_, idx) => {
+			form.setValue(`variants.${idx}.isPrimary`, idx === selectedIndex);
+		});
+	};
+
 	async function onSubmit(values: FormValues) {
+		const hasPrimary = values.variants.some((v) => v.isPrimary);
+
+		const formattedVariants = values.variants.map((v, idx) => {
+			const isPrimary = hasPrimary ? v.isPrimary : idx === 0;
+			const paths =
+				v.imagesText
+					?.split(",")
+					.map((p) => p.trim())
+					.filter(Boolean) ?? [];
+
+			const variantImages = paths.map((path, pIdx) => ({
+				image_path: path,
+				primary: pIdx === 0,
+			}));
+
+			return {
+				size: v.size,
+				stock: v.stock,
+				sku: v.sku,
+				isPrimary,
+				variantImages,
+			};
+		});
+
 		const payload = {
-			...values,
+			name: values.name,
+			description: values.description || undefined,
+			shortDescription: values.shortDescription || undefined,
+			price: values.price,
+			comparePrice: values.comparePrice || undefined,
+			categoryId: values.categoryId,
+			collectionId: values.collectionId || undefined,
 			tags:
 				values.tags
 					?.split(",")
 					.map((t) => t.trim())
 					.filter(Boolean) ?? [],
-			comparePrice: values.comparePrice || undefined,
-			collectionId: values.collectionId || undefined,
+			gender: values.gender,
+			isActive: values.isActive,
+			isFeatured: values.isFeatured,
+			variants: formattedVariants,
 		};
 
 		const result =
@@ -253,14 +305,17 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 					</CardContent>
 				</Card>
 
-				{/* Toggles */}
+				{/* Visibility */}
 				<Card>
-					<CardContent className="p-6 flex flex-col sm:flex-row gap-6">
+					<CardHeader>
+						<CardTitle className="text-base">Visibility</CardTitle>
+					</CardHeader>
+					<CardContent className="flex flex-col sm:flex-row gap-6">
 						<div className="flex items-center justify-between gap-4 flex-1 p-4 rounded-lg border">
 							<div>
 								<p className="font-medium">Active</p>
 								<p className="text-xs text-muted-foreground">
-									Visible in storefront
+									Visible to customers
 								</p>
 							</div>
 							<Switch
@@ -286,12 +341,20 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 				{/* Variants */}
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between pb-2">
-						<CardTitle className="text-base">Variants</CardTitle>
+						<CardTitle className="text-base">Variants & Images</CardTitle>
 						<Button
 							type="button"
 							variant="outline"
 							size="sm"
-							onClick={() => append({ size: "M", stock: 0, sku: "" })}
+							onClick={() =>
+								append({
+									size: "M",
+									stock: 0,
+									sku: "",
+									isPrimary: fields.length === 0,
+									imagesText: "",
+								})
+							}
 						>
 							<Plus className="h-3 w-3 mr-1" /> Add Variant
 						</Button>
@@ -302,72 +365,104 @@ export function ProductForm({ product, categories }: ProductFormProps) {
 								{errors.variants.root.message}
 							</p>
 						)}
-						{fields.map((field, idx) => (
-							<div key={field.id} className="p-4 rounded-lg border space-y-3">
-								<div className="flex items-center justify-between">
-									<span className="text-sm font-medium text-muted-foreground">
-										Variant {idx + 1}
-									</span>
-									<Button
-										type="button"
-										variant="ghost"
-										size="icon"
-										className="h-7 w-7 text-destructive"
-										onClick={() => remove(idx)}
-										disabled={fields.length === 1}
-									>
-										<Trash2 className="h-3.5 w-3.5" />
-									</Button>
-								</div>
-								<div className="grid grid-cols-3 gap-3">
-									<div className="space-y-1">
-										<Label className="text-xs">Size *</Label>
-										<Select
-											value={form.watch(`variants.${idx}.size`)}
-											onValueChange={(v) =>
-												form.setValue(
-													`variants.${idx}.size`,
-													v as (typeof SIZES)[number],
-												)
-											}
+						{fields.map((field, idx) => {
+							const isPrimary = form.watch(`variants.${idx}.isPrimary`);
+
+							return (
+								<div key={field.id} className="p-4 rounded-lg border space-y-3">
+									<div className="flex items-center justify-between">
+										<div className="flex items-center gap-2">
+											<span className="text-sm font-medium text-muted-foreground">
+												Variant {idx + 1}
+											</span>
+											{isPrimary ? (
+												<Badge className="gap-1 bg-amber-500/15 text-amber-700 border-amber-500/30">
+													<Star className="h-3 w-3 fill-amber-500" /> Base Variant
+												</Badge>
+											) : (
+												<Button
+													type="button"
+													variant="ghost"
+													size="sm"
+													className="h-6 text-xs text-muted-foreground hover:text-foreground"
+													onClick={() => setPrimaryVariant(idx)}
+												>
+													Set as Base
+												</Button>
+											)}
+										</div>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon"
+											className="h-7 w-7 text-destructive"
+											onClick={() => remove(idx)}
+											disabled={fields.length === 1}
 										>
-											<SelectTrigger className="h-8">
-												<SelectValue />
-											</SelectTrigger>
-											<SelectContent>
-												{SIZES.map((s) => (
-													<SelectItem key={s} value={s}>
-														{s}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
+											<Trash2 className="h-3.5 w-3.5" />
+										</Button>
 									</div>
-									<div className="space-y-1">
-										<Label className="text-xs">SKU *</Label>
-										<Input
-											{...form.register(`variants.${idx}.sku`)}
-											className="h-8 text-sm"
-											placeholder="SKU-001"
-										/>
-										{errors.variants?.[idx]?.sku && (
-											<p className="text-xs text-destructive">
-												{errors.variants[idx]?.sku?.message}
-											</p>
-										)}
+									<div className="grid grid-cols-3 gap-3">
+										<div className="space-y-1">
+											<Label className="text-xs">Size *</Label>
+											<Select
+												value={form.watch(`variants.${idx}.size`)}
+												onValueChange={(v) =>
+													form.setValue(
+														`variants.${idx}.size`,
+														v as (typeof SIZES)[number],
+													)
+												}
+											>
+												<SelectTrigger className="h-8">
+													<SelectValue />
+												</SelectTrigger>
+												<SelectContent>
+													{SIZES.map((s) => (
+														<SelectItem key={s} value={s}>
+															{s}
+														</SelectItem>
+													))}
+												</SelectContent>
+											</Select>
+										</div>
+										<div className="space-y-1">
+											<Label className="text-xs">SKU *</Label>
+											<Input
+												{...form.register(`variants.${idx}.sku`)}
+												className="h-8 text-sm"
+												placeholder="SKU-001"
+											/>
+											{errors.variants?.[idx]?.sku && (
+												<p className="text-xs text-destructive">
+													{errors.variants[idx]?.sku?.message}
+												</p>
+											)}
+										</div>
+										<div className="space-y-1">
+											<Label className="text-xs">Stock *</Label>
+											<Input
+												type="number"
+												{...form.register(`variants.${idx}.stock`)}
+												className="h-8 text-sm"
+												placeholder="0"
+											/>
+										</div>
 									</div>
-									<div className="space-y-1">
-										<Label className="text-xs">Stock *</Label>
+									<div className="space-y-1 pt-1">
+										<Label className="text-xs">Image Paths (comma-separated)</Label>
 										<Input
-											type="number"
-											{...form.register(`variants.${idx}.stock`)}
+											{...form.register(`variants.${idx}.imagesText`)}
 											className="h-8 text-sm"
-											placeholder="0"
+											placeholder="/products/silk-abaya-1.jpg, /products/silk-abaya-2.jpg"
 										/>
+										<p className="text-[11px] text-muted-foreground">
+											First image in the list will be treated as the primary image for this variant.
+										</p>
 									</div>
 								</div>
-							</div>
-						))}
+							);
+						})}
 					</CardContent>
 				</Card>
 

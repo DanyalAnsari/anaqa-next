@@ -42,6 +42,7 @@ import {
 	Loader2,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { updateCustomerRole } from "../../_actions/customers";
 import type { CustomerDetail } from "../../_lib/data";
 
 export function CustomerActions({ customer }: { customer: CustomerDetail }) {
@@ -263,10 +264,8 @@ export function CustomerActions({ customer }: { customer: CustomerDetail }) {
 							disabled={loading || newRole === customer.role}
 							onClick={() =>
 								run(async () => {
-									await authClient.admin.setRole({
-										userId: customer.id,
-										role: newRole,
-									});
+									const result = await updateCustomerRole({ userId: customer.id, role: newRole });
+					if (!result.success) throw new Error(result.error);
 									setShowRole(false);
 								}, "Role updated")
 							}

@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Upload, ImageIcon } from "lucide-react";
+import { Loader2, ImageIcon } from "lucide-react";
 import { createCollection, updateCollection } from "../_actions/collections";
 import type { CollectionItem } from "../_lib/data";
 
@@ -148,10 +148,7 @@ export function CollectionFormDialog({
 						>
 							{preview || (isEditing && collection?.imageFilePath) ?
 								<img
-									src={
-										preview ||
-										`${process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT}/tr:w-400,h-200,c-at_max/${collection?.imageFilePath}`
-									}
+									src={preview || collection?.imageFilePath}
 									alt="Preview"
 									className="max-h-32 mx-auto rounded-md object-contain"
 								/>

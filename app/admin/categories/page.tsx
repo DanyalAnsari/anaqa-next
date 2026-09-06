@@ -1,4 +1,3 @@
-import { Card, CardContent } from "@/components/ui/card";
 import { getCategories, getCategoryOptions } from "./_lib/data";
 import { CategoriesClient } from "./_components/categories-client";
 

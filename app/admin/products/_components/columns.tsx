@@ -27,13 +27,15 @@ export const columns: ColumnDef<ProductListItem>[] = [
 		cell: ({ row }) => (
 			<div className="flex items-center gap-3">
 				<div className="w-10 h-10 rounded-md border bg-secondary shrink-0 flex items-center justify-center overflow-hidden">
-					{row.original.primaryImage ?
+					{row.original.primaryImage ? (
 						<img
-							src={`${process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT}/tr:w-80,h-80,c-force/${row.original.primaryImage}`}
+							src={row.original.primaryImage}
 							alt=""
 							className="w-full h-full object-cover"
 						/>
-					:	<Package className="h-4 w-4 text-muted-foreground" />}
+					) : (
+						<Package className="h-4 w-4 text-muted-foreground" />
+					)}
 				</div>
 				<div className="min-w-0">
 					<p className="font-medium truncate max-w-50">{row.original.name}</p>

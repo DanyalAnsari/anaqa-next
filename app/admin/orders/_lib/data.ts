@@ -95,90 +95,29 @@ export interface OrdersFilters {
 }
 
 export async function getOrders(filters: OrdersFilters = {}) {
-	const {
-		search = "",
-		status = "all",
-		paymentStatus = "all",
-		page = 1,
-		pageSize = 10,
-	} = filters;
-
+	const { search = "", status = "all", paymentStatus = "all", page = 1, pageSize = 10 } = filters;
 	const conditions = [];
-
-	if (search) {
-		conditions.push(ilike(shopOrder.orderNumber, `%${search}%`));
-	}
-	if (status !== "all") {
-		conditions.push(eq(shopOrder.status, status as OrderStatus));
-	}
-	if (paymentStatus !== "all") {
-		conditions.push(
-			eq(shopOrder.paymentStatus, paymentStatus as PaymentStatus),
-		);
-	}
-
+	if (search) conditions.push(ilike(shopOrder.orderNumber, `%${search}%`));
+	if (status !== "all") conditions.push(eq(shopOrder.status, status as OrderStatus));
+	if (paymentStatus !== "all") conditions.push(eq(shopOrder.paymentStatus, paymentStatus as PaymentStatus));
 	const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-
-	const [{ total }] = await db
-		.select({ total: count() })
-		.from(shopOrder)
-		.where(whereClause);
-
+	const [{ total }] = await db.select({ total: count() }).from(shopOrder).where(whereClause);
 	const orders = await db
 		.select({
-			id: shopOrder.id,
-			orderNumber: shopOrder.orderNumber,
-			customerName: shopOrder.shippingFullName,
-			status: shopOrder.status,
-			paymentStatus: shopOrder.paymentStatus,
-			paymentMethod: shopOrder.paymentMethod,
-			total: shopOrder.total,
-			createdAt: shopOrder.createdAt,
-			userId: shopOrder.userId,
+			id: shopOrder.id, orderNumber: shopOrder.orderNumber, customerName: shopOrder.shippingFullName,
+			customerEmail: user.email, status: shopOrder.status, paymentStatus: shopOrder.paymentStatus,
+			paymentMethod: shopOrder.paymentMethod, total: shopOrder.total, itemsCount: count(orderItem.id), createdAt: shopOrder.createdAt,
 		})
 		.from(shopOrder)
+		.innerJoin(user, eq(user.id, shopOrder.userId))
+		.leftJoin(orderItem, eq(orderItem.orderId, shopOrder.id))
 		.where(whereClause)
+		.groupBy(shopOrder.id, user.email)
 		.orderBy(desc(shopOrder.createdAt))
 		.limit(pageSize)
 		.offset((page - 1) * pageSize);
-
-	const enriched: OrderListItem[] = await Promise.all(
-		orders.map(async (o) => {
-			const [itemCount, customerResult] = await Promise.all([
-				db
-					.select({ count: count() })
-					.from(orderItem)
-					.where(eq(orderItem.orderId, o.id)),
-				db
-					.select({ email: user.email })
-					.from(user)
-					.where(eq(user.id, o.userId))
-					.limit(1),
-			]);
-			return {
-				id: o.id,
-				orderNumber: o.orderNumber,
-				customerName: o.customerName,
-				customerEmail: customerResult[0]?.email ?? "",
-				status: o.status,
-				paymentStatus: o.paymentStatus,
-				paymentMethod: o.paymentMethod,
-				total: Number(o.total),
-				itemsCount: itemCount[0]?.count ?? 0,
-				createdAt: o.createdAt,
-			};
-		}),
-	);
-
-	return {
-		orders: enriched,
-		total,
-		page,
-		pageSize,
-		totalPages: Math.ceil(total / pageSize),
-	};
+	return { orders: orders.map((order) => ({ ...order, total: Number(order.total) })), total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
 }
-
 export async function getOrderById(id: string): Promise<OrderDetail | null> {
 	const [order] = await db
 		.select()

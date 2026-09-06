@@ -1,24 +1,23 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AdminHeader } from "@/components/layout/admin-header";
+import AdminSidebar from "./_components/admin-sidebar";
+import { getServerSession } from "@/lib/auth/server";
+import { isAdmin } from "@/lib/auth/roles";
 
 export default async function AdminLayout({
 	children,
-	sidebar,
 }: {
 	children: React.ReactNode;
-	sidebar: React.ReactNode;
 }) {
-	const session = await auth.api.getSession({ headers: await headers() });
+	const session = await getServerSession();
 
 	if (!session?.user) redirect("/login");
-	if (session.user.role !== "admin") redirect("/");
+	if (!isAdmin(session.user.role)) redirect("/");
 
 	return (
 		<SidebarProvider>
-			{sidebar}
+			<AdminSidebar />
 			<SidebarInset>
 				<AdminHeader user={session.user} />
 				<main className="flex-1 overflow-auto bg-secondary/20 p-4 lg:p-6">
