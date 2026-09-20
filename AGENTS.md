@@ -33,6 +33,7 @@
   - Strict adherence to `components.json` styling conventions and component composition rules.
 
 ### 3. Better Auth Skills & MCP
+- **Mandatory Directive**: For **any** authentication or authorization task (setup, sessions, security, rate limiting, email verification, plugins), always use the `better-auth` skills and MCP server.
 - **Better Auth Skills (`.agents/skills/`)**:
   - `better-auth-best-practices`: Server/client setup, database adapters, session management, plugins.
   - `better-auth-security-best-practices`: Rate limiting, secret management, CSRF, trusted origins, cookie security.
