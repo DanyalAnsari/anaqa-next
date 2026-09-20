@@ -43,7 +43,9 @@ describe("SignInForm Component", () => {
 
     expect(screen.getByPlaceholderText(/you@example.com/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/••••••••/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /sign in/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /sign in/i }),
+    ).toBeInTheDocument();
   });
 
   it("submits form with valid credentials and triggers success toast", async () => {
@@ -65,7 +67,10 @@ describe("SignInForm Component", () => {
 
     render(<SignInForm />);
 
-    await user.type(screen.getByPlaceholderText(/you@example.com/i), "user@example.com");
+    await user.type(
+      screen.getByPlaceholderText(/you@example.com/i),
+      "user@example.com",
+    );
     await user.type(screen.getByPlaceholderText(/••••••••/i), "Password123!");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
@@ -90,11 +95,16 @@ describe("SignInForm Component", () => {
         statusText: "Forbidden",
       },
     });
-    vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue({} as any);
+    vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue(
+      {} as any,
+    );
 
     render(<SignInForm />);
 
-    await user.type(screen.getByPlaceholderText(/you@example.com/i), "unverified@example.com");
+    await user.type(
+      screen.getByPlaceholderText(/you@example.com/i),
+      "unverified@example.com",
+    );
     await user.type(screen.getByPlaceholderText(/••••••••/i), "Password123!");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
@@ -103,7 +113,9 @@ describe("SignInForm Component", () => {
         email: "unverified@example.com",
         type: "email-verification",
       });
-      expect(sessionStorage.getItem("pendingVerificationEmail")).toBe("unverified@example.com");
+      expect(sessionStorage.getItem("pendingVerificationEmail")).toBe(
+        "unverified@example.com",
+      );
       expect(mockPush).toHaveBeenCalledWith("/auth/verify-email");
     });
   });
@@ -122,7 +134,10 @@ describe("SignInForm Component", () => {
 
     render(<SignInForm />);
 
-    await user.type(screen.getByPlaceholderText(/you@example.com/i), "wrong@example.com");
+    await user.type(
+      screen.getByPlaceholderText(/you@example.com/i),
+      "wrong@example.com",
+    );
     await user.type(screen.getByPlaceholderText(/••••••••/i), "WrongPassword!");
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 

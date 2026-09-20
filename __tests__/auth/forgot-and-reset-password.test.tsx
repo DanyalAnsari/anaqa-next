@@ -46,7 +46,10 @@ describe("ForgotPasswordForm", () => {
 
     render(<ForgotPasswordForm />);
 
-    await user.type(screen.getByPlaceholderText(/you@example.com/i), "reset@example.com");
+    await user.type(
+      screen.getByPlaceholderText(/you@example.com/i),
+      "reset@example.com",
+    );
     await user.click(screen.getByRole("button", { name: /send reset link/i }));
 
     await waitFor(() => {
@@ -70,9 +73,7 @@ describe("ResetPasswordForm", () => {
 
     render(<ResetPasswordForm />);
 
-    expect(
-      screen.getByText(/missing reset token/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/missing reset token/i)).toBeInTheDocument();
   });
 
   it("successfully resets password with valid token and inputs", async () => {
@@ -96,9 +97,15 @@ describe("ResetPasswordForm", () => {
         newPassword: "NewStrongPass123!",
         token: "valid-reset-token",
       });
-      expect(screen.getByRole("heading", { name: /password reset/i })).toBeInTheDocument();
-      expect(screen.getByText(/your password has been reset successfully/i)).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: /sign in/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: /password reset/i }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/your password has been reset successfully/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: /sign in/i }),
+      ).toBeInTheDocument();
     });
   });
 });

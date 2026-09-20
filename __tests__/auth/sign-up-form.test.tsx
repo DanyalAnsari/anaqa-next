@@ -41,29 +41,36 @@ describe("SignUpForm Component", () => {
     expect(screen.getByPlaceholderText(/john doe/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/you@example.com/i)).toBeInTheDocument();
     expect(screen.getAllByPlaceholderText(/••••••••/i)).toHaveLength(2);
-    expect(screen.getByRole("button", { name: /create account/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /create account/i }),
+    ).toBeInTheDocument();
   });
 
   it("submits registration and triggers onSuccess callback", async () => {
     const user = userEvent.setup();
 
-    vi.mocked(authClient.signUp.email).mockImplementation(async (options: any) => {
-      options.fetchOptions?.onSuccess?.({
-        data: {
-          user: {
-            id: "user-123",
-            email: "newuser@example.com",
-            name: "Jane Doe",
+    vi.mocked(authClient.signUp.email).mockImplementation(
+      async (options: any) => {
+        options.fetchOptions?.onSuccess?.({
+          data: {
+            user: {
+              id: "user-123",
+              email: "newuser@example.com",
+              name: "Jane Doe",
+            },
           },
-        },
-      });
-      return {} as any;
-    });
+        });
+        return {} as any;
+      },
+    );
 
     render(<SignUpForm />);
 
     await user.type(screen.getByPlaceholderText(/john doe/i), "Jane Doe");
-    await user.type(screen.getByPlaceholderText(/you@example.com/i), "newuser@example.com");
+    await user.type(
+      screen.getByPlaceholderText(/you@example.com/i),
+      "newuser@example.com",
+    );
     const passwordInputs = screen.getAllByPlaceholderText(/••••••••/i);
     await user.type(passwordInputs[0], "SecurePass123!");
     await user.type(passwordInputs[1], "SecurePass123!");
@@ -76,15 +83,17 @@ describe("SignUpForm Component", () => {
           name: "Jane Doe",
           email: "newuser@example.com",
           password: "SecurePass123!",
-        })
+        }),
       );
       expect(toast.success).toHaveBeenCalledWith(
         "Account created!",
         expect.objectContaining({
           description: "Please check your email to verify your account.",
-        })
+        }),
       );
-      expect(sessionStorage.getItem("pendingVerificationEmail")).toBe("newuser@example.com");
+      expect(sessionStorage.getItem("pendingVerificationEmail")).toBe(
+        "newuser@example.com",
+      );
       expect(mockPush).toHaveBeenCalledWith("/auth/verify-email");
     });
   });
@@ -92,17 +101,22 @@ describe("SignUpForm Component", () => {
   it("handles onError callback with message", async () => {
     const user = userEvent.setup();
 
-    vi.mocked(authClient.signUp.email).mockImplementation(async (options: any) => {
-      options.fetchOptions?.onError?.({
-        error: { message: "Email already in use" },
-      });
-      return {} as any;
-    });
+    vi.mocked(authClient.signUp.email).mockImplementation(
+      async (options: any) => {
+        options.fetchOptions?.onError?.({
+          error: { message: "Email already in use" },
+        });
+        return {} as any;
+      },
+    );
 
     render(<SignUpForm />);
 
     await user.type(screen.getByPlaceholderText(/john doe/i), "Jane Doe");
-    await user.type(screen.getByPlaceholderText(/you@example.com/i), "existing@example.com");
+    await user.type(
+      screen.getByPlaceholderText(/you@example.com/i),
+      "existing@example.com",
+    );
     const passwordInputs = screen.getAllByPlaceholderText(/••••••••/i);
     await user.type(passwordInputs[0], "SecurePass123!");
     await user.type(passwordInputs[1], "SecurePass123!");

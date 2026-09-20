@@ -37,14 +37,12 @@ export async function updateOrderStatus(
         .update(shopOrder)
         .set({ status: newStatus, updatedAt: new Date() })
         .where(eq(shopOrder.id, orderId));
-      await tx
-        .insert(orderStatusHistory)
-        .values({
-          orderId,
-          status: newStatus,
-          note: note || null,
-          occurredAt: new Date(),
-        });
+      await tx.insert(orderStatusHistory).values({
+        orderId,
+        status: newStatus,
+        note: note || null,
+        occurredAt: new Date(),
+      });
     });
     revalidatePath(`/admin/orders/${orderId}`);
     revalidatePath("/admin/orders");

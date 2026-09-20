@@ -28,25 +28,29 @@ vi.mock("@/lib/auth", () => {
           return { user, token: null };
         }),
 
-        sendVerificationOTP: vi.fn(async ({ body }: { body: { email: string; type: string } }) => {
-          const otp = "654321";
-          otpsDb.set(body.email, otp);
-          return { status: true };
-        }),
+        sendVerificationOTP: vi.fn(
+          async ({ body }: { body: { email: string; type: string } }) => {
+            const otp = "654321";
+            otpsDb.set(body.email, otp);
+            return { status: true };
+          },
+        ),
 
-        verifyEmailOTP: vi.fn(async ({ body }: { body: { email: string; otp: string } }) => {
-          const storedOtp = otpsDb.get(body.email);
-          if (storedOtp !== body.otp) {
-            throw new Error("Invalid OTP");
-          }
-          const user = usersDb.get(body.email);
-          if (user) {
-            user.emailVerified = true;
-            usersDb.set(body.email, user);
-          }
-          otpsDb.delete(body.email);
-          return { status: true, user };
-        }),
+        verifyEmailOTP: vi.fn(
+          async ({ body }: { body: { email: string; otp: string } }) => {
+            const storedOtp = otpsDb.get(body.email);
+            if (storedOtp !== body.otp) {
+              throw new Error("Invalid OTP");
+            }
+            const user = usersDb.get(body.email);
+            if (user) {
+              user.emailVerified = true;
+              usersDb.set(body.email, user);
+            }
+            otpsDb.delete(body.email);
+            return { status: true, user };
+          },
+        ),
 
         signInEmail: vi.fn(async ({ body }: { body: any }) => {
           const user = usersDb.get(body.email);
@@ -88,25 +92,37 @@ vi.mock("@/lib/auth", () => {
           return sessionData || null;
         }),
 
-        requestPasswordReset: vi.fn(async ({ body }: { body: { email: string; redirectTo?: string } }) => {
-          const user = usersDb.get(body.email);
-          if (!user) return { status: true }; // Prevent account enumeration
-          const token = `reset-token-${Date.now()}`;
-          resetTokensDb.set(token, body.email);
-          return { status: true, token };
-        }),
+        requestPasswordReset: vi.fn(
+          async ({
+            body,
+          }: {
+            body: { email: string; redirectTo?: string };
+          }) => {
+            const user = usersDb.get(body.email);
+            if (!user) return { status: true }; // Prevent account enumeration
+            const token = `reset-token-${Date.now()}`;
+            resetTokensDb.set(token, body.email);
+            return { status: true, token };
+          },
+        ),
 
-        resetPassword: vi.fn(async ({ body }: { body: { token: string; newPassword: string } }) => {
-          const email = resetTokensDb.get(body.token);
-          if (!email) throw new Error("Invalid or expired reset token");
-          const user = usersDb.get(email);
-          if (user) {
-            user.password = body.newPassword;
-            usersDb.set(email, user);
-          }
-          resetTokensDb.delete(body.token);
-          return { status: true };
-        }),
+        resetPassword: vi.fn(
+          async ({
+            body,
+          }: {
+            body: { token: string; newPassword: string };
+          }) => {
+            const email = resetTokensDb.get(body.token);
+            if (!email) throw new Error("Invalid or expired reset token");
+            const user = usersDb.get(email);
+            if (user) {
+              user.password = body.newPassword;
+              usersDb.set(email, user);
+            }
+            resetTokensDb.delete(body.token);
+            return { status: true };
+          },
+        ),
 
         signOut: vi.fn(async ({ headers }: { headers: Headers }) => {
           const authHeader = headers.get("Authorization") || "";
@@ -155,7 +171,7 @@ describe("Better Auth End-to-End Authentication Lifecycle", () => {
     await expect(
       auth.api.signInEmail({
         body: { email: testEmail, password: testPassword },
-      })
+      }),
     ).rejects.toThrow("Email not verified");
 
     // 3. Send & verify OTP
@@ -191,7 +207,9 @@ describe("Better Auth End-to-End Authentication Lifecycle", () => {
 
     // 6. Sign out / Session Revocation
     await auth.api.signOut({ headers: reqHeaders });
-    const postSignOutSession = await auth.api.getSession({ headers: reqHeaders });
+    const postSignOutSession = await auth.api.getSession({
+      headers: reqHeaders,
+    });
     expect(postSignOutSession).toBeNull();
   });
 
@@ -228,7 +246,7 @@ describe("Better Auth End-to-End Authentication Lifecycle", () => {
     await expect(
       auth.api.signInEmail({
         body: { email: testEmail, password: initialPassword },
-      })
+      }),
     ).rejects.toThrow("Invalid email or password");
 
     // 4. New password should successfully authenticate

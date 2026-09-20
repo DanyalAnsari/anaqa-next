@@ -55,10 +55,7 @@ export async function FeaturedProducts() {
         {featuredProducts.length ? (
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-5 md:gap-y-10 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-4">
             {featuredProducts.map((item, index) => (
-              <div
-                key={item.id}
-                className="animate-fade-up"
-              >
+              <div key={item.id} className="animate-fade-up">
                 <ProductCard
                   product={{
                     ...item,

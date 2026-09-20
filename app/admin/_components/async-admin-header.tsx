@@ -6,4 +6,3 @@ export async function AsyncAdminHeader() {
   const session = await requireAdmin();
   return <AdminHeader user={toUserDTO(session.user)} />;
 }
-

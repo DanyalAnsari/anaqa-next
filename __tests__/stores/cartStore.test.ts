@@ -3,171 +3,171 @@ import { createCartStore } from "@/stores/cartStore";
 import type { CartItemData } from "@/app/(store)/cart/_lib/types";
 
 vi.mock("@/app/(store)/cart/actions", () => ({
-	addToCart: vi.fn(),
-	removeCartItem: vi.fn(),
-	updateCartItemQuantity: vi.fn(),
-	clearCart: vi.fn(),
+  addToCart: vi.fn(),
+  removeCartItem: vi.fn(),
+  updateCartItemQuantity: vi.fn(),
+  clearCart: vi.fn(),
 }));
 
 import {
-	addToCart,
-	removeCartItem,
-	updateCartItemQuantity,
-	clearCart,
+  addToCart,
+  removeCartItem,
+  updateCartItemQuantity,
+  clearCart,
 } from "@/app/(store)/cart/actions";
 
 const mockItem: CartItemData = {
-	id: "cart-item-1",
-	productId: "prod-1",
-	name: "Silk Abaya",
-	price: 250,
-	image: "/images/abaya.jpg",
-	size: "M",
-	quantity: 1,
+  id: "cart-item-1",
+  productId: "prod-1",
+  name: "Silk Abaya",
+  price: 250,
+  image: "/images/abaya.jpg",
+  size: "M",
+  quantity: 1,
 };
 
 describe("stores/cartStore", () => {
-	beforeEach(() => {
-		vi.clearAllMocks();
-	});
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
-	it("initializes with default state", () => {
-		const store = createCartStore();
-		const state = store.getState();
+  it("initializes with default state", () => {
+    const store = createCartStore();
+    const state = store.getState();
 
-		expect(state.items).toEqual([]);
-		expect(state.isDrawerOpen).toBe(false);
-		expect(state.couponCode).toBeNull();
-		expect(state.status).toBe("idle");
-		expect(state.error).toBeNull();
-	});
+    expect(state.items).toEqual([]);
+    expect(state.isDrawerOpen).toBe(false);
+    expect(state.couponCode).toBeNull();
+    expect(state.status).toBe("idle");
+    expect(state.error).toBeNull();
+  });
 
-	it("toggles drawer open and close", () => {
-		const store = createCartStore();
+  it("toggles drawer open and close", () => {
+    const store = createCartStore();
 
-		store.getState().openDrawer();
-		expect(store.getState().isDrawerOpen).toBe(true);
+    store.getState().openDrawer();
+    expect(store.getState().isDrawerOpen).toBe(true);
 
-		store.getState().closeDrawer();
-		expect(store.getState().isDrawerOpen).toBe(false);
-	});
+    store.getState().closeDrawer();
+    expect(store.getState().isDrawerOpen).toBe(false);
+  });
 
-	it("sets coupon code", () => {
-		const store = createCartStore();
+  it("sets coupon code", () => {
+    const store = createCartStore();
 
-		store.getState().setCouponCode("RAMADAN20");
-		expect(store.getState().couponCode).toBe("RAMADAN20");
+    store.getState().setCouponCode("RAMADAN20");
+    expect(store.getState().couponCode).toBe("RAMADAN20");
 
-		store.getState().setCouponCode(null);
-		expect(store.getState().couponCode).toBeNull();
-	});
+    store.getState().setCouponCode(null);
+    expect(store.getState().couponCode).toBeNull();
+  });
 
-	describe("addItem", () => {
-		it("optimistically adds item and updates id upon success", async () => {
-			vi.mocked(addToCart).mockResolvedValueOnce({
-				success: true,
-				itemId: "db-generated-id",
-			});
+  describe("addItem", () => {
+    it("optimistically adds item and updates id upon success", async () => {
+      vi.mocked(addToCart).mockResolvedValueOnce({
+        success: true,
+        itemId: "db-generated-id",
+      });
 
-			const store = createCartStore();
-			const res = await store.getState().addItem(mockItem);
+      const store = createCartStore();
+      const res = await store.getState().addItem(mockItem);
 
-			expect(res.success).toBe(true);
-			const state = store.getState();
-			expect(state.status).toBe("idle");
-			expect(state.items).toHaveLength(1);
-			expect(state.items[0]?.id).toBe("db-generated-id");
-		});
+      expect(res.success).toBe(true);
+      const state = store.getState();
+      expect(state.status).toBe("idle");
+      expect(state.items).toHaveLength(1);
+      expect(state.items[0]?.id).toBe("db-generated-id");
+    });
 
-		it("increments quantity if item with same productId and size already exists", async () => {
-			vi.mocked(addToCart).mockResolvedValue({
-				success: true,
-				itemId: "cart-item-1",
-			});
+    it("increments quantity if item with same productId and size already exists", async () => {
+      vi.mocked(addToCart).mockResolvedValue({
+        success: true,
+        itemId: "cart-item-1",
+      });
 
-			const store = createCartStore({
-				items: [mockItem],
-				isDrawerOpen: false,
-				couponCode: null,
-				status: "idle",
-				error: null,
-			});
+      const store = createCartStore({
+        items: [mockItem],
+        isDrawerOpen: false,
+        couponCode: null,
+        status: "idle",
+        error: null,
+      });
 
-			const res = await store.getState().addItem({ ...mockItem, quantity: 2 });
-			expect(res.success).toBe(true);
-			expect(store.getState().items[0]?.quantity).toBe(3);
-		});
+      const res = await store.getState().addItem({ ...mockItem, quantity: 2 });
+      expect(res.success).toBe(true);
+      expect(store.getState().items[0]?.quantity).toBe(3);
+    });
 
-		it("rolls back state if server action fails", async () => {
-			vi.mocked(addToCart).mockResolvedValueOnce({
-				success: false,
-				error: "Out of stock",
-			});
+    it("rolls back state if server action fails", async () => {
+      vi.mocked(addToCart).mockResolvedValueOnce({
+        success: false,
+        error: "Out of stock",
+      });
 
-			const store = createCartStore();
-			const res = await store.getState().addItem(mockItem);
+      const store = createCartStore();
+      const res = await store.getState().addItem(mockItem);
 
-			expect(res.success).toBe(false);
-			expect(res.error).toBe("Out of stock");
-			expect(store.getState().items).toHaveLength(0);
-			expect(store.getState().status).toBe("error");
-		});
-	});
+      expect(res.success).toBe(false);
+      expect(res.error).toBe("Out of stock");
+      expect(store.getState().items).toHaveLength(0);
+      expect(store.getState().status).toBe("error");
+    });
+  });
 
-	describe("removeItem", () => {
-		it("removes item upon server success", async () => {
-			vi.mocked(removeCartItem).mockResolvedValueOnce({ success: true });
+  describe("removeItem", () => {
+    it("removes item upon server success", async () => {
+      vi.mocked(removeCartItem).mockResolvedValueOnce({ success: true });
 
-			const store = createCartStore({
-				items: [mockItem],
-				isDrawerOpen: false,
-				couponCode: null,
-				status: "idle",
-				error: null,
-			});
+      const store = createCartStore({
+        items: [mockItem],
+        isDrawerOpen: false,
+        couponCode: null,
+        status: "idle",
+        error: null,
+      });
 
-			const res = await store.getState().removeItem("cart-item-1");
-			expect(res.success).toBe(true);
-			expect(store.getState().items).toHaveLength(0);
-		});
+      const res = await store.getState().removeItem("cart-item-1");
+      expect(res.success).toBe(true);
+      expect(store.getState().items).toHaveLength(0);
+    });
 
-		it("rolls back item upon failure", async () => {
-			vi.mocked(removeCartItem).mockResolvedValueOnce({
-				success: false,
-				error: "Network error",
-			});
+    it("rolls back item upon failure", async () => {
+      vi.mocked(removeCartItem).mockResolvedValueOnce({
+        success: false,
+        error: "Network error",
+      });
 
-			const store = createCartStore({
-				items: [mockItem],
-				isDrawerOpen: false,
-				couponCode: null,
-				status: "idle",
-				error: null,
-			});
+      const store = createCartStore({
+        items: [mockItem],
+        isDrawerOpen: false,
+        couponCode: null,
+        status: "idle",
+        error: null,
+      });
 
-			const res = await store.getState().removeItem("cart-item-1");
-			expect(res.success).toBe(false);
-			expect(store.getState().items).toHaveLength(1);
-			expect(store.getState().status).toBe("error");
-		});
-	});
+      const res = await store.getState().removeItem("cart-item-1");
+      expect(res.success).toBe(false);
+      expect(store.getState().items).toHaveLength(1);
+      expect(store.getState().status).toBe("error");
+    });
+  });
 
-	describe("clearItems", () => {
-		it("clears cart items and coupon upon server success", async () => {
-			vi.mocked(clearCart).mockResolvedValueOnce({ success: true });
+  describe("clearItems", () => {
+    it("clears cart items and coupon upon server success", async () => {
+      vi.mocked(clearCart).mockResolvedValueOnce({ success: true });
 
-			const store = createCartStore({
-				items: [mockItem],
-				isDrawerOpen: false,
-				couponCode: "SAVE10",
-				status: "idle",
-				error: null,
-			});
+      const store = createCartStore({
+        items: [mockItem],
+        isDrawerOpen: false,
+        couponCode: "SAVE10",
+        status: "idle",
+        error: null,
+      });
 
-			const res = await store.getState().clearItems();
-			expect(res.success).toBe(true);
-			expect(store.getState().items).toEqual([]);
-			expect(store.getState().couponCode).toBeNull();
-		});
-	});
+      const res = await store.getState().clearItems();
+      expect(res.success).toBe(true);
+      expect(store.getState().items).toEqual([]);
+      expect(store.getState().couponCode).toBeNull();
+    });
+  });
 });

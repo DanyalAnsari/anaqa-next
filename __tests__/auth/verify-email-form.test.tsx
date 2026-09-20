@@ -39,13 +39,17 @@ describe("VerifyEmailForm Component", () => {
     render(<VerifyEmailForm />);
 
     expect(
-      screen.getByText(/We sent a 6-digit verification code to your email address/i)
+      screen.getByText(
+        /We sent a 6-digit verification code to your email address/i,
+      ),
     ).toBeInTheDocument();
   });
 
   it("sends initial OTP on mount when pending email exists", async () => {
     sessionStorage.setItem("pendingVerificationEmail", "verify@example.com");
-    vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue({} as any);
+    vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue(
+      {} as any,
+    );
 
     render(<VerifyEmailForm />);
 
@@ -60,7 +64,9 @@ describe("VerifyEmailForm Component", () => {
   it("verifies OTP and shows success state", async () => {
     const user = userEvent.setup();
     sessionStorage.setItem("pendingVerificationEmail", "verify@example.com");
-    vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue({} as any);
+    vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue(
+      {} as any,
+    );
     vi.mocked(authClient.emailOtp.verifyEmail).mockResolvedValue({
       data: {
         user: { id: "u-1", email: "verify@example.com", name: "User" },
@@ -85,7 +91,9 @@ describe("VerifyEmailForm Component", () => {
   it("handles incorrect OTP verification error", async () => {
     const user = userEvent.setup();
     sessionStorage.setItem("pendingVerificationEmail", "verify@example.com");
-    vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue({} as any);
+    vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue(
+      {} as any,
+    );
     vi.mocked(authClient.emailOtp.verifyEmail).mockResolvedValue({
       data: null,
       error: {

@@ -53,14 +53,12 @@ export async function createProduct(
           isFeatured: data.isFeatured,
         })
         .returning({ id: product.id });
-      await tx
-        .insert(productVariant)
-        .values(
-          data.variants.map((variant) => ({
-            ...variant,
-            productId: created.id,
-          })),
-        );
+      await tx.insert(productVariant).values(
+        data.variants.map((variant) => ({
+          ...variant,
+          productId: created.id,
+        })),
+      );
       return created.id;
     });
     invalidate();

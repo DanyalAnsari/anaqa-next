@@ -27,7 +27,11 @@ describe("Data Access Layer (DAL)", () => {
       } as any);
 
       const result = await verifySession();
-      expect(result).toEqual({ isAuth: true, userId: "usr-100", role: "customer" });
+      expect(result).toEqual({
+        isAuth: true,
+        userId: "usr-100",
+        role: "customer",
+      });
     });
   });
 

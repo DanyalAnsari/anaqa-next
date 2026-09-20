@@ -18,18 +18,18 @@ export const redirectIfAuthenticated = cache(async (redirectTo = "/") => {
   return session;
 });
 
-export const requireUserSession = cache(async (redirectTo = "/auth/sign-in") => {
-  const session = await getServerSession();
-  if (!session?.user) {
-    redirect(redirectTo);
-  }
-  return session;
-});
+export const requireUserSession = cache(
+  async (redirectTo = "/auth/sign-in") => {
+    const session = await getServerSession();
+    if (!session?.user) {
+      redirect(redirectTo);
+    }
+    return session;
+  },
+);
 
 export async function requireAdmin() {
   const session = await requireUserSession("/auth/sign-in");
-  if (!isAdmin(session.user.role))
-    redirect("/");
+  if (!isAdmin(session.user.role)) redirect("/");
   return session;
 }
-

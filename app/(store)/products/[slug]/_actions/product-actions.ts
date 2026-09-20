@@ -76,14 +76,12 @@ export async function joinWaitlist(
       .limit(1);
     if (existing)
       return { success: false, error: "You're already on the waitlist" };
-    await db
-      .insert(waitlist)
-      .values({
-        email: session.user.email,
-        userId: session.user.id,
-        productId: parsed.data.productId,
-        variantSize: parsed.data.variantSize,
-      });
+    await db.insert(waitlist).values({
+      email: session.user.email,
+      userId: session.user.id,
+      productId: parsed.data.productId,
+      variantSize: parsed.data.variantSize,
+    });
     revalidatePath("/account/waitlist");
     return { success: true };
   } catch (error) {
@@ -130,17 +128,15 @@ export async function submitReview(
         ),
       )
       .limit(1);
-    await db
-      .insert(review)
-      .values({
-        userId: session.user.id,
-        productId: parsed.data.productId,
-        rating: parsed.data.rating,
-        title: parsed.data.title,
-        comment: parsed.data.comment,
-        isVerifiedPurchase: Boolean(purchase),
-        isApproved: false,
-      });
+    await db.insert(review).values({
+      userId: session.user.id,
+      productId: parsed.data.productId,
+      rating: parsed.data.rating,
+      title: parsed.data.title,
+      comment: parsed.data.comment,
+      isVerifiedPurchase: Boolean(purchase),
+      isApproved: false,
+    });
     revalidatePath("/products/[slug]", "page");
     revalidatePath("/account/reviews");
     return { success: true };
