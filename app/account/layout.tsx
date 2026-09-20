@@ -12,7 +12,7 @@ import Link from "next/link";
 import { ReactNode, Suspense } from "react";
 import { FloatingSidebarProvider } from "@/components/ui/floating-sidebar";
 import { CartDrawer } from "@/components/shared/cart-drawer";
-import { AsyncAccountSidebar } from "./_components/async-account-sidebar";
+import { AccountSidebar } from "./_components/account-sidebar";
 import { AccountSidebarSkeleton } from "./_components/account-sidebar-skeleton";
 import { requireUserSession } from "@/lib/auth/server";
 
@@ -57,7 +57,7 @@ export default async function AccountLayout({
                 {/* Floating Sidebar Slot */}
                 <div className="md:col-span-1">
                   <Suspense fallback={<AccountSidebarSkeleton />}>
-                    <AsyncAccountSidebar />
+                    <AccountSidebar />
                   </Suspense>
                 </div>
 

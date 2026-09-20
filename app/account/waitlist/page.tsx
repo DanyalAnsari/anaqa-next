@@ -9,6 +9,7 @@ import { Bell, ShoppingBag, Clock, CheckCircle, Package } from "lucide-react";
 import { WaitlistRemoveButton } from "./_components/waitlist-remove-button";
 import { db } from "@/database";
 import { product, productVariant, waitlist } from "@/database/schemas";
+import { cn } from "@/lib/utils";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -253,6 +254,3 @@ function WaitlistItemCard({ item }: { item: WaitlistItemData }) {
   );
 }
 
-function cn(...classes: (string | boolean | undefined)[]) {
-  return classes.filter(Boolean).join(" ");
-}

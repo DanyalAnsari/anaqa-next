@@ -1,6 +1,6 @@
 import { db } from "@/database";
 import { shopOrder, orderItem } from "@/database/schemas";
-import { eq, desc, inArray } from "drizzle-orm";
+import { eq, desc, inArray, sql } from "drizzle-orm";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Package, ArrowRight } from "lucide-react";
@@ -29,23 +29,21 @@ export async function RecentOrders({ userId }: { userId: string }) {
     .orderBy(desc(shopOrder.createdAt))
     .limit(3);
 
-  // Get item counts per order
+  // Query item counts aggregated directly in SQL
   const orderIds = orders.map((o) => o.id);
-  const allItems =
+  const counts =
     orderIds.length > 0
       ? await db
           .select({
             orderId: orderItem.orderId,
-            id: orderItem.id,
+            itemCount: sql<number>`count(*)::int`,
           })
           .from(orderItem)
           .where(inArray(orderItem.orderId, orderIds))
+          .groupBy(orderItem.orderId)
       : [];
 
-  const itemCountMap = new Map<string, number>();
-  for (const item of allItems) {
-    itemCountMap.set(item.orderId, (itemCountMap.get(item.orderId) ?? 0) + 1);
-  }
+  const itemCountMap = new Map(counts.map((c) => [c.orderId, c.itemCount]));
 
   if (orders.length === 0) {
     return (

@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { AccountNav } from "./account-nav";
-import { SignOutButton } from "./sign-out-button";
+import { SignOutButton } from "@/components/layout/sign-out-button";
 import {
   FloatingSidebar,
   FloatingSidebarHeader,
@@ -10,17 +10,13 @@ import {
 } from "@/components/ui/floating-sidebar";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle } from "lucide-react";
+import { requireUserSession } from "@/lib/auth/server";
+import { toUserDTO } from "@/lib/auth/dto";
 
-export default function AccountSidebar({
-  user,
-}: {
-  user: {
-    name: string;
-    email: string;
-    image?: string | null;
-    emailVerified: boolean;
-  };
-}) {
+export async function AccountSidebar() {
+  const session = await requireUserSession("/auth/sign-in");
+  const user = toUserDTO(session.user);
+
   return (
     <FloatingSidebar>
       <FloatingSidebarHeader>
@@ -66,3 +62,5 @@ export default function AccountSidebar({
     </FloatingSidebar>
   );
 }
+
+export default AccountSidebar;
