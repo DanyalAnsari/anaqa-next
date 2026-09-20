@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirectIfAuthenticated } from "@/lib/auth/server";
 import { Separator } from "@/components/ui/separator";
 import {
   Card,
@@ -11,7 +12,9 @@ import {
 
 import { SignInForm } from "../_components";
 
-export default function SignInPage() {
+export default async function SignInPage() {
+  await redirectIfAuthenticated();
+
   return (
     <div className="fade-in">
       <Card className="border-none shadow-none bg-transparent">

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirectIfAuthenticated } from "@/lib/auth/server";
 import { Separator } from "@/components/ui/separator";
 import {
   Card,
@@ -27,7 +28,9 @@ function ResetPasswordFormFallback() {
   );
 }
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  await redirectIfAuthenticated();
+
   return (
     <div className="fade-in">
       <Card className="border-none shadow-none bg-transparent">

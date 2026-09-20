@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirectIfAuthenticated } from "@/lib/auth/server";
 import { Separator } from "@/components/ui/separator";
 import {
   Card,
@@ -11,7 +12,9 @@ import {
 
 import { ForgotPasswordForm } from "@/app/auth/_components";
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  await redirectIfAuthenticated();
+
   return (
     <div className="fade-in">
       <Card className="border-none shadow-none bg-transparent">
