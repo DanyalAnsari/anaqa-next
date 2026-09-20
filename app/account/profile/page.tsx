@@ -1,5 +1,4 @@
-import { getServerSession } from "@/lib/actions";
-// app/account/profile/page.tsx
+import { requireUserSession } from "@/lib/auth/server";
 import {
   Card,
   CardContent,
@@ -13,15 +12,16 @@ import { AvatarUpload } from "./_components/avatar-upload";
 import { SecuritySettings } from "./_components/security-setting";
 import { DangerZone } from "./_components/danger-zone";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Profile Settings | Anaqa",
+  description: "Manage your personal profile and account security settings.",
+};
 
 export default async function ProfilePage() {
-  const session = await getServerSession();
-
-  const user = session?.user;
-
-  if (!user) {
-    return null;
-  }
+  const session = await requireUserSession("/auth/sign-in");
+  const user = session.user;
 
   const initials =
     user.name?.charAt(0).toUpperCase() ||

@@ -1,4 +1,4 @@
-import { getServerSession } from "@/lib/actions";
+import { requireUserSession } from "@/lib/auth/server";
 import { eq, asc, inArray } from "drizzle-orm";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,11 +9,15 @@ import { Bell, ShoppingBag, Clock, CheckCircle, Package } from "lucide-react";
 import { WaitlistRemoveButton } from "./_components/waitlist-remove-button";
 import { db } from "@/database";
 import { product, productVariant, waitlist } from "@/database/schemas";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "My Waitlist | Anaqa",
+  description: "Get notified when out-of-stock items return.",
+};
 
 export default async function WaitlistPage() {
-  const session = await getServerSession();
-
-  if (!session?.user) return null;
+  const session = await requireUserSession("/auth/sign-in");
 
   const items = await db
     .select({

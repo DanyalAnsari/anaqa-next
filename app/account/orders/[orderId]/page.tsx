@@ -1,4 +1,4 @@
-import { getServerSession } from "@/lib/actions";
+import { requireUserSession } from "@/lib/auth/server";
 import { eq, and, asc } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -20,9 +20,20 @@ import { formatPrice } from "@/lib/utils";
 import { OrderStatusBadge } from "../_components/order-status-badge";
 import { db } from "@/database";
 import { orderItem, orderStatusHistory, shopOrder } from "@/database/schemas";
+import { Metadata } from "next";
 
 interface OrderDetailPageProps {
   params: Promise<{ orderId: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: OrderDetailPageProps): Promise<Metadata> {
+  const { orderId } = await params;
+  return {
+    title: `Order Details #${orderId.slice(0, 8)} | Anaqa`,
+    description: "Detailed view of your order and status tracking.",
+  };
 }
 
 export default async function OrderDetailPage({
@@ -30,9 +41,7 @@ export default async function OrderDetailPage({
 }: OrderDetailPageProps) {
   const { orderId } = await params;
 
-  const session = await getServerSession();
-
-  if (!session?.user) return null;
+  const session = await requireUserSession("/auth/sign-in");
 
   // Fetch order with ownership check
   const [order] = await db

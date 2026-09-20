@@ -6,12 +6,12 @@ import { review, product } from "@/database/schemas";
 import { eq, and, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getServerSession } from "@/lib/actions";
+import { requireUserSession } from "@/lib/auth/server";
+import { reviewMutationSchema } from "@/lib/validations/account";
+import { uuidSchema } from "@/lib/validations/common";
 
 type ActionResult = { success: true } | { success: false; error: string };
 
-import { reviewMutationSchema } from "@/lib/validations/account";
-import { uuidSchema } from "@/lib/validations/common";
 const updateReviewMutationSchema = reviewMutationSchema.omit({
   productId: true,
 });
@@ -22,11 +22,7 @@ export async function updateReview(
   input: UpdateReviewInput,
 ): Promise<ActionResult> {
   try {
-    const session = await getServerSession();
-
-    if (!session?.user?.id) {
-      return { success: false, error: "Unauthorized" };
-    }
+    const session = await requireUserSession("/auth/sign-in");
 
     const validId = uuidSchema.safeParse(reviewId);
     if (!validId.success) return { success: false, error: "Invalid review ID" };
@@ -83,11 +79,7 @@ export async function updateReview(
 
 export async function deleteReview(reviewId: string): Promise<ActionResult> {
   try {
-    const session = await getServerSession();
-
-    if (!session?.user?.id) {
-      return { success: false, error: "Unauthorized" };
-    }
+    const session = await requireUserSession("/auth/sign-in");
 
     // Verify ownership
     const [existing] = await db

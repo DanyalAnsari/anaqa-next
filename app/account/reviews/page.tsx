@@ -1,13 +1,17 @@
-import { getServerSession } from "@/lib/actions";
+import { requireUserSession } from "@/lib/auth/server";
 import { db } from "@/database";
 import { review, product } from "@/database/schemas";
 import { eq, desc } from "drizzle-orm";
 import { ReviewsClient } from "./_components/client-review";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "My Reviews | Anaqa",
+  description: "View and manage your product reviews.",
+};
 
 export default async function ReviewsPage() {
-  const session = await getServerSession();
-
-  if (!session?.user) return null;
+  const session = await requireUserSession("/auth/sign-in");
 
   const reviews = await db
     .select({

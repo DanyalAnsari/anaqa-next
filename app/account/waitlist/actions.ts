@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/database";
 import { waitlist } from "@/database/schemas";
-import { getServerSession } from "@/lib/actions";
+import { requireUserSession } from "@/lib/auth/server";
 
 type ActionResult = { success: true } | { success: false; error: string };
 
@@ -13,8 +13,7 @@ export async function removeFromWaitlist(
   waitlistId: string,
 ): Promise<ActionResult> {
   try {
-    const session = await getServerSession();
-    if (!session?.user?.id) return { success: false, error: "Unauthorized" };
+    const session = await requireUserSession("/auth/sign-in");
     const parsedId = z.uuid().safeParse(waitlistId);
     if (!parsedId.success)
       return { success: false, error: "Invalid waitlist ID" };

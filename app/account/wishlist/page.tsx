@@ -1,14 +1,18 @@
-import { getServerSession } from "@/lib/actions";
+import { requireUserSession } from "@/lib/auth/server";
 import { eq, asc } from "drizzle-orm";
 import { WishlistClient } from "./_components/wishlist-client";
 import { db } from "@/database";
 import { product, wishlist } from "@/database/schemas";
 import { getProductsPrimaryImages } from "@/database/data/products";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "My Wishlist | Anaqa",
+  description: "View products you've saved for later.",
+};
 
 export default async function WishlistPage() {
-  const session = await getServerSession();
-
-  if (!session?.user) return null;
+  const session = await requireUserSession("/auth/sign-in");
 
   const items = await db
     .select({

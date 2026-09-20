@@ -1,14 +1,17 @@
-// app/account/orders/page.tsx
 import { eq, desc, inArray } from "drizzle-orm";
 import { OrdersClient } from "./_components/orders-client";
 import { db } from "@/database";
 import { orderItem, shopOrder } from "@/database/schemas";
-import { getServerSession } from "@/lib/actions";
+import { requireUserSession } from "@/lib/auth/server";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Order History | Anaqa",
+  description: "View and track your past orders.",
+};
 
 export default async function OrdersPage() {
-  const session = await getServerSession();
-
-  if (!session?.user) return null;
+  const session = await requireUserSession("/auth/sign-in");
 
   const orders = await db
     .select({
