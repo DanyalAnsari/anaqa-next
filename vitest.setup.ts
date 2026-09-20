@@ -1,4 +1,7 @@
 import "@testing-library/jest-dom/vitest";
+import { vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 
 // Polyfill ResizeObserver for jsdom / UI components
 globalThis.ResizeObserver = class ResizeObserver {

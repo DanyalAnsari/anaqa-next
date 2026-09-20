@@ -1,23 +1,44 @@
-export interface UserDTO {
-  id: string;
-  name: string;
-  email: string;
-  image?: string | null;
-  emailVerified: boolean;
-  role?: string | null;
-  phone?: string | null;
-  createdAt?: Date | string | null;
-}
+import { createSelectSchema } from "drizzle-zod";
+import { user } from "@/database/schemas";
+import { z } from "zod";
 
-export function toUserDTO(user: Record<string, any>): UserDTO {
-  return {
-    id: user.id,
-    name: user.name ?? "",
-    email: user.email ?? "",
-    image: user.image ?? null,
-    emailVerified: Boolean(user.emailVerified),
-    role: user.role ?? null,
-    phone: user.phone ?? null,
-    createdAt: user.createdAt ?? null,
-  };
+/**
+ * Base Zod schema auto-generated from Drizzle ORM `user` table definition.
+ * Stays automatically synchronized with any DB column changes.
+ */
+export const selectUserSchema = createSelectSchema(user, {
+  id: z.string(), // Allow string IDs (UUIDs or custom string IDs)
+});
+
+/**
+ * Client-facing User DTO schema picking safe UI fields
+ * and automatically stripping sensitive or internal database fields.
+ */
+export const UserDTOSchema = selectUserSchema
+  .pick({
+    id: true,
+    name: true,
+    email: true,
+    image: true,
+    emailVerified: true,
+    role: true,
+    phone: true,
+    createdAt: true,
+    orderUpdates: true,
+  })
+  .partial({
+    image: true,
+    role: true,
+    phone: true,
+    createdAt: true,
+    orderUpdates: true,
+  });
+
+export type UserDTO = z.infer<typeof UserDTOSchema>;
+
+/**
+ * Sanitizes and validates a raw user object into a type-safe UserDTO.
+ */
+export function toUserDTO(userData: unknown): UserDTO {
+  return UserDTOSchema.parse(userData);
 }

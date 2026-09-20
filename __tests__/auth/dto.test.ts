@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { toUserDTO } from "@/lib/auth/dto";
 
 describe("User DTO Sanitization", () => {
-  it("trims raw database user object to safe UserDTO fields", () => {
+  it("trims raw database user object to safe UserDTO fields using drizzle-zod", () => {
     const rawUser = {
       id: "usr-123",
       name: "Jane Doe",
@@ -22,7 +22,6 @@ describe("User DTO Sanitization", () => {
       id: "usr-123",
       name: "Jane Doe",
       email: "jane@example.com",
-      image: null,
       emailVerified: true,
       role: "customer",
       phone: "+123456789",
