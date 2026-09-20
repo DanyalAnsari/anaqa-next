@@ -9,23 +9,20 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
-import { ReactNode } from "react";
+import { ReactNode, Suspense } from "react";
 import { FloatingSidebarProvider } from "@/components/ui/floating-sidebar";
 import { CartDrawer } from "@/components/shared/cart-drawer";
-import { getServerSession } from "@/lib/actions";
-import { redirect } from "next/navigation";
-import AccountSidebar from "./_components/account-sidebar";
+import { AsyncAccountSidebar } from "./_components/async-account-sidebar";
+import { AccountSidebarSkeleton } from "./_components/account-sidebar-skeleton";
 
-export default async function AccountLayout({
+export default function AccountLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const session = await getServerSession();
-  if (!session?.user) redirect("/login");
   return (
     <>
-      <CartDrawer isAuthenticated={!!session?.user} />
+      <CartDrawer isAuthenticated={true} />
       <FloatingSidebarProvider>
         <div className="flex flex-col min-h-screen">
           <StoreHeader />
@@ -56,7 +53,9 @@ export default async function AccountLayout({
               <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
                 {/* Floating Sidebar Slot */}
                 <div className="md:col-span-1">
-                  <AccountSidebar user={session.user} />
+                  <Suspense fallback={<AccountSidebarSkeleton />}>
+                    <AsyncAccountSidebar />
+                  </Suspense>
                 </div>
 
                 {/* Content */}
@@ -70,3 +69,4 @@ export default async function AccountLayout({
     </>
   );
 }
+
