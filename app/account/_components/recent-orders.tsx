@@ -1,6 +1,6 @@
 import { db } from "@/database";
 import { shopOrder, orderItem } from "@/database/schemas";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, inArray } from "drizzle-orm";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Package, ArrowRight } from "lucide-react";
@@ -39,6 +39,7 @@ export async function RecentOrders({ userId }: { userId: string }) {
             id: orderItem.id,
           })
           .from(orderItem)
+          .where(inArray(orderItem.orderId, orderIds))
       : [];
 
   const itemCountMap = new Map<string, number>();

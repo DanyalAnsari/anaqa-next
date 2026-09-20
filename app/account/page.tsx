@@ -1,8 +1,10 @@
-import { getServerSession } from "@/lib/actions";
+import { requireUserSession } from "@/lib/auth/server";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import {
   Card,
@@ -26,14 +28,9 @@ import { RecentReviews } from "./_components/recent-reviews";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default async function AccountOverviewPage() {
-  const session = await getServerSession();
-
-  const user = session?.user;
-  const isVerified = user?.emailVerified;
-
-  if (!user) {
-    return null;
-  }
+  const session = await requireUserSession("/auth/sign-in");
+  const user = session.user;
+  const isVerified = user.emailVerified;
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -196,7 +193,16 @@ export default async function AccountOverviewPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <RecentOrders userId={user.id} />
+              <Suspense
+                fallback={
+                  <div className="space-y-3">
+                    <Skeleton className="h-16 w-full rounded-xl" />
+                    <Skeleton className="h-16 w-full rounded-xl" />
+                  </div>
+                }
+              >
+                <RecentOrders userId={user.id} />
+              </Suspense>
             </CardContent>
           </Card>
 
@@ -220,7 +226,16 @@ export default async function AccountOverviewPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <RecentReviews userId={user.id} />
+              <Suspense
+                fallback={
+                  <div className="space-y-3">
+                    <Skeleton className="h-20 w-full rounded-xl" />
+                    <Skeleton className="h-20 w-full rounded-xl" />
+                  </div>
+                }
+              >
+                <RecentReviews userId={user.id} />
+              </Suspense>
             </CardContent>
           </Card>
         </TabsContent>

@@ -1,4 +1,3 @@
-// components/ui/floating-sidebar.tsx
 "use client";
 
 import * as React from "react";
@@ -23,7 +22,6 @@ interface FloatingSidebarProps {
 interface FloatingSidebarContextValue {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
-  isMobile: boolean;
 }
 
 const FloatingSidebarContext = React.createContext<
@@ -33,9 +31,10 @@ const FloatingSidebarContext = React.createContext<
 export function useFloatingSidebar() {
   const context = React.useContext(FloatingSidebarContext);
   if (!context) {
-    throw new Error(
-      "useFloatingSidebar must be used within a FloatingSidebarProvider",
-    );
+    return {
+      isOpen: false,
+      setIsOpen: () => {},
+    };
   }
   return context;
 }
@@ -46,19 +45,9 @@ export function FloatingSidebarProvider({
   children: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [isMobile, setIsMobile] = React.useState(false);
-
-  React.useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
 
   return (
-    <FloatingSidebarContext.Provider value={{ isOpen, setIsOpen, isMobile }}>
+    <FloatingSidebarContext.Provider value={{ isOpen, setIsOpen }}>
       {children}
     </FloatingSidebarContext.Provider>
   );
@@ -67,47 +56,56 @@ export function FloatingSidebarProvider({
 export function FloatingSidebar({
   children,
   className,
-  mobileTitle = "Account Menu",
+  mobileTitle = "Account Navigation",
 }: FloatingSidebarProps) {
-  const { isOpen, setIsOpen, isMobile } = useFloatingSidebar();
-
-  if (isMobile) {
-    return (
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetTrigger asChild>
-          <Button
-            variant="outline"
-            size="icon"
-            className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full shadow-lg bg-background border-border hover:bg-accent md:hidden"
-          >
-            <Menu className="h-6 w-6" />
-            <span className="sr-only">Toggle menu</span>
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="left" className="w-80 p-0">
-          <SheetHeader className="sr-only">
-            <SheetTitle>{mobileTitle}</SheetTitle>
-          </SheetHeader>
-          <ScrollArea className="h-full py-6 px-4">{children}</ScrollArea>
-        </SheetContent>
-      </Sheet>
-    );
-  }
+  const { isOpen, setIsOpen } = useFloatingSidebar();
 
   return (
-    <aside
-      className={cn(
-        "sticky top-24 h-fit max-h-[calc(100vh-8rem)]",
-        "rounded-xl border border-border bg-background/80 backdrop-blur-sm",
-        "shadow-sm",
-        "overflow-hidden",
-        className,
-      )}
-    >
-      <ScrollArea className="h-full max-h-[calc(100vh-8rem)]">
-        <div className="p-4">{children}</div>
-      </ScrollArea>
-    </aside>
+    <>
+      {/* Mobile Drawer Trigger Bar */}
+      <div className="md:hidden mb-6">
+        <Sheet open={isOpen} onOpenChange={setIsOpen}>
+          <SheetTrigger asChild>
+            <Button
+              variant="outline"
+              className="w-full justify-between bg-background border-border shadow-sm h-11 px-4"
+            >
+              <span className="flex items-center gap-2 font-medium text-sm">
+                <Menu className="h-4 w-4 text-muted-foreground" />
+                {mobileTitle}
+              </span>
+              <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded font-mono">
+                Menu
+              </span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-80 p-0">
+            <SheetHeader className="p-4 border-b border-border">
+              <SheetTitle className="text-left font-semibold text-base">
+                {mobileTitle}
+              </SheetTitle>
+            </SheetHeader>
+            <ScrollArea className="h-[calc(100vh-5rem)] py-4 px-4">
+              {children}
+            </ScrollArea>
+          </SheetContent>
+        </Sheet>
+      </div>
+
+      {/* Desktop Sticky Sidebar */}
+      <aside
+        className={cn(
+          "hidden md:block sticky top-24 h-fit max-h-[calc(100vh-8rem)]",
+          "rounded-xl border border-border bg-background/80 backdrop-blur-sm",
+          "shadow-sm overflow-hidden",
+          className,
+        )}
+      >
+        <ScrollArea className="h-full max-h-[calc(100vh-8rem)]">
+          <div className="p-4">{children}</div>
+        </ScrollArea>
+      </aside>
+    </>
   );
 }
 

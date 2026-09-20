@@ -14,15 +14,18 @@ import { FloatingSidebarProvider } from "@/components/ui/floating-sidebar";
 import { CartDrawer } from "@/components/shared/cart-drawer";
 import { AsyncAccountSidebar } from "./_components/async-account-sidebar";
 import { AccountSidebarSkeleton } from "./_components/account-sidebar-skeleton";
+import { requireUserSession } from "@/lib/auth/server";
 
-export default function AccountLayout({
+export default async function AccountLayout({
   children,
 }: {
   children: ReactNode;
 }) {
+  const session = await requireUserSession("/auth/sign-in");
+
   return (
     <>
-      <CartDrawer isAuthenticated={true} />
+      <CartDrawer isAuthenticated={!!session.user} />
       <FloatingSidebarProvider>
         <div className="flex flex-col min-h-screen">
           <StoreHeader />
@@ -69,4 +72,3 @@ export default function AccountLayout({
     </>
   );
 }
-

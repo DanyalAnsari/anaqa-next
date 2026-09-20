@@ -6,4 +6,3 @@ export async function AsyncAccountSidebar() {
   const session = await requireUserSession("/auth/sign-in");
   return <AccountSidebar user={toUserDTO(session.user)} />;
 }
-

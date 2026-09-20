@@ -1,4 +1,4 @@
-// app/account/@sidebar/_components/account-nav.tsx
+// app/account/_components/account-nav.tsx
 "use client";
 
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { useFloatingSidebar } from "@/components/ui/floating-sidebar";
 
 export const accountNavigation = [
   { name: "Overview", href: "/account", icon: LayoutDashboard },
@@ -27,6 +28,7 @@ export const accountNavigation = [
 
 export function AccountNav() {
   const pathname = usePathname();
+  const { setIsOpen } = useFloatingSidebar();
 
   return (
     <nav
@@ -46,6 +48,7 @@ export function AccountNav() {
           <Link
             key={item.name}
             href={item.href}
+            onClick={() => setIsOpen(false)}
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
               "justify-start h-10",
