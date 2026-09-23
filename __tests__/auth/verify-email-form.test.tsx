@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { VerifyEmailForm } from "@/app/auth/_components/verify-email-form";
+import { VerifyEmailForm } from "@/app/auth/verify-email/_components/verify-email-form";
 import { authClient } from "@/lib/auth-client";
 
 const mockPush = vi.fn();

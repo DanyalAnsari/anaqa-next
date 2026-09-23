@@ -186,9 +186,9 @@ describe("Better Auth End-to-End Authentication Lifecycle", () => {
     expect(verifyResult.user.emailVerified).toBe(true);
 
     // 4. Sign in successfully
-    const signInResult = await auth.api.signInEmail({
+    const signInResult = (await auth.api.signInEmail({
       body: { email: testEmail, password: testPassword },
-    });
+    })) as any;
 
     expect(signInResult.user.email).toBe(testEmail);
     expect(signInResult.token).toBeDefined();
@@ -230,9 +230,9 @@ describe("Better Auth End-to-End Authentication Lifecycle", () => {
     });
 
     // 1. Request Password Reset
-    const resetReq = await auth.api.requestPasswordReset({
+    const resetReq = (await auth.api.requestPasswordReset({
       body: { email: testEmail, redirectTo: "/auth/reset-password" },
-    });
+    })) as any;
     expect(resetReq.status).toBe(true);
     expect(resetReq.token).toBeDefined();
 

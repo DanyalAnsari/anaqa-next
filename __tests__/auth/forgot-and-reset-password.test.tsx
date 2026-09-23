@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ForgotPasswordForm } from "@/app/auth/_components/forgot-password-form";
-import { ResetPasswordForm } from "@/app/auth/_components/reset-password-form";
+import { ForgotPasswordForm } from "@/app/auth/forgot-password/_components/forgot-password-form";
+import { ResetPasswordForm } from "@/app/auth/reset-password/_components/reset-password-form";
 import { authClient } from "@/lib/auth-client";
-import { toast } from "sonner";
 
 const mockSearchParams = vi.fn();
 vi.mock("next/navigation", () => ({

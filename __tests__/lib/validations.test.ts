@@ -2,16 +2,18 @@ import { describe, it, expect } from "vitest";
 import {
   emailSchema,
   passwordSchema,
-  phoneSchema,
-  loginSchema,
   registerSchema,
+} from "@/app/auth/sign-up/_lib/validation";
+import {
   otpSchema,
-  checkoutSchema,
-  addToCartSchema,
-} from "@/lib/validations";
-import { uuidSchema } from "@/lib/validations/common";
+  verifyOtpSchema,
+} from "@/app/auth/verify-email/_lib/validation";
+import { loginSchema } from "@/app/auth/sign-in/_lib/validation";
+import { forgotPasswordSchema } from "@/app/auth/forgot-password/_lib/validation";
+import { resetPasswordSchema } from "@/app/auth/reset-password/_lib/validation";
+import { uuidSchema, phoneSchema } from "@/lib/validations/common";
 
-describe("lib/validations", () => {
+describe("auth validations", () => {
   describe("emailSchema", () => {
     it("accepts valid email addresses", () => {
       expect(emailSchema.safeParse("user@example.com").success).toBe(true);
@@ -74,12 +76,58 @@ describe("lib/validations", () => {
     });
   });
 
-  describe("otpSchema", () => {
+  describe("loginSchema", () => {
+    it("validates login inputs", () => {
+      expect(
+        loginSchema.safeParse({
+          email: "test@example.com",
+          password: "password123",
+        }).success,
+      ).toBe(true);
+      expect(
+        loginSchema.safeParse({
+          email: "not-an-email",
+          password: "password123",
+        }).success,
+      ).toBe(false);
+    });
+  });
+
+  describe("forgotPasswordSchema & resetPasswordSchema", () => {
+    it("validates forgot password input", () => {
+      expect(
+        forgotPasswordSchema.safeParse({ email: "user@example.com" }).success,
+      ).toBe(true);
+      expect(
+        forgotPasswordSchema.safeParse({ email: "invalid" }).success,
+      ).toBe(false);
+    });
+
+    it("validates reset password input", () => {
+      expect(
+        resetPasswordSchema.safeParse({
+          password: "SecurePass!123",
+          confirmPassword: "SecurePass!123",
+        }).success,
+      ).toBe(true);
+    });
+  });
+
+  describe("otpSchema & verifyOtpSchema", () => {
     it("requires exactly 6 digits", () => {
       expect(otpSchema.safeParse("123456").success).toBe(true);
       expect(otpSchema.safeParse("12345").success).toBe(false);
       expect(otpSchema.safeParse("1234567").success).toBe(false);
       expect(otpSchema.safeParse("12a456").success).toBe(false);
+    });
+
+    it("validates verifyOtpSchema", () => {
+      expect(
+        verifyOtpSchema.safeParse({
+          email: "user@example.com",
+          otp: "123456",
+        }).success,
+      ).toBe(true);
     });
   });
 
@@ -89,32 +137,6 @@ describe("lib/validations", () => {
         uuidSchema.safeParse("123e4567-e89b-12d3-a456-426614174000").success,
       ).toBe(true);
       expect(uuidSchema.safeParse("invalid-uuid-string").success).toBe(false);
-    });
-  });
-
-  describe("addToCartSchema", () => {
-    it("validates product cart addition inputs", () => {
-      expect(
-        addToCartSchema.safeParse({
-          productId: "prod-1",
-          variantId: "var-1",
-          quantity: 2,
-        }).success,
-      ).toBe(true);
-      expect(
-        addToCartSchema.safeParse({
-          productId: "prod-1",
-          variantId: "var-1",
-          quantity: 0,
-        }).success,
-      ).toBe(false);
-      expect(
-        addToCartSchema.safeParse({
-          productId: "",
-          variantId: "var-1",
-          quantity: 1,
-        }).success,
-      ).toBe(false);
     });
   });
 });

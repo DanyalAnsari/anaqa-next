@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { SignInForm } from "@/app/auth/_components/sign-in-form";
+import { SignInForm } from "@/app/auth/sign-in/_components/sign-in-form";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 

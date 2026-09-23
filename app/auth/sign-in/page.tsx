@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-import { SignInForm } from "../_components";
+import { SignInForm } from "./_components/sign-in-form";
 
 export default async function SignInPage() {
   await redirectIfAuthenticated();

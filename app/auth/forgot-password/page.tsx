@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-import { ForgotPasswordForm } from "@/app/auth/_components";
+import { ForgotPasswordForm } from "./_components/forgot-password-form";
 
 export default async function ForgotPasswordPage() {
   await redirectIfAuthenticated();

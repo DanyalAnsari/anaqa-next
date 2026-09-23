@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ResetPasswordForm } from "@/app/auth/_components";
+import { ResetPasswordForm } from "./_components/reset-password-form";
 
 function ResetPasswordFormFallback() {
   return (

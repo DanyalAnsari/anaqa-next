@@ -15,7 +15,7 @@ import {
   FieldGroup,
 } from "@/components/ui/field";
 
-import { LoginInput, loginSchema } from "@/lib/validations";
+import { LoginInput, loginSchema } from "../_lib/validation";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import {
@@ -58,46 +58,55 @@ export function SignInForm() {
       }
       const userName = authData?.user?.name?.trim();
       toast.success(userName ? `Welcome back, ${userName}!` : "Welcome back!");
+      router.push("/");
+      router.refresh();
     } catch {
-      toast.error("Failed to sign in");
-    } finally {
-      form.resetField("password");
+      toast.error("An unexpected error occurred");
     }
   }
 
+  const {
+    handleSubmit,
+    control,
+    formState: { isSubmitting },
+  } = form;
+
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-      <FieldGroup>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <FieldGroup className="gap-4">
+        {/* Email Field */}
         <Controller
           name="email"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+          control={control}
+          render={({ field, fieldState: { error } }) => (
+            <Field data-invalid={!!error}>
+              <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
                 {...field}
-                id={field.name}
+                id="email"
                 type="email"
                 placeholder="you@example.com"
                 autoComplete="email"
-                disabled={form.formState.isSubmitting}
-                aria-invalid={fieldState.invalid}
+                disabled={isSubmitting}
+                aria-invalid={!!error}
               />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              <FieldError>{error?.message}</FieldError>
             </Field>
           )}
         />
 
+        {/* Password Field */}
         <Controller
           name="password"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
+          control={control}
+          render={({ field, fieldState: { error } }) => (
+            <Field data-invalid={!!error}>
               <div className="flex items-center justify-between">
-                <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
                 <Link
                   href="/auth/forgot-password"
-                  className="text-sm text-muted-foreground hover:text-foreground hover:underline"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  tabIndex={-1}
                 >
                   Forgot password?
                 </Link>
@@ -105,18 +114,20 @@ export function SignInForm() {
               <InputGroup>
                 <InputGroupInput
                   {...field}
-                  id={field.name}
+                  id="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  aria-invalid={fieldState.invalid}
-                  disabled={form.formState.isSubmitting}
+                  disabled={isSubmitting}
+                  aria-invalid={!!error}
                 />
                 <InputGroupAddon align="inline-end">
                   <InputGroupButton
+                    type="button"
                     variant="ghost"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="text-muted-foreground hover:bg-transparent hover:text-foreground"
+                    size="icon-xs"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    disabled={isSubmitting}
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
@@ -126,32 +137,23 @@ export function SignInForm() {
                     ) : (
                       <Eye className="h-4 w-4" />
                     )}
-                    <span className="sr-only">
-                      {showPassword ? "Hide password" : "Show password"}
-                    </span>
                   </InputGroupButton>
                 </InputGroupAddon>
               </InputGroup>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              <FieldError>{error?.message}</FieldError>
             </Field>
           )}
         />
       </FieldGroup>
 
+      {/* Submit Button */}
       <Button
         type="submit"
-        className="w-full"
-        size="lg"
-        disabled={form.formState.isSubmitting}
+        className="w-full bg-foreground text-background hover:bg-foreground/90 cursor-pointer"
+        disabled={isSubmitting}
       >
-        {form.formState.isSubmitting ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Signing in…
-          </>
-        ) : (
-          "Sign In"
-        )}
+        {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        {isSubmitting ? "Signing in..." : "Sign in"}
       </Button>
     </form>
   );

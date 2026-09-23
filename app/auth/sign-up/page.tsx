@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { SignUpForm } from "@/app/auth/_components";
+import { SignUpForm } from "./_components/sign-up-form";
 
 export default async function SignUpPage() {
   await redirectIfAuthenticated();
