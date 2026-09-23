@@ -1,7 +1,6 @@
-// app/account/profile/_components/avatar-upload.tsx
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Camera, Upload, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -29,17 +28,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { uploadAvatar, deleteAvatar } from "../actions";
+import { uploadAvatar, deleteAvatar } from "../_lib/actions";
 import { cn } from "@/lib/utils";
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ACCEPTED_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-];
+import { AVATAR_MAX_SIZE, AVATAR_MIME_TYPES } from "@/constants";
 
 interface AvatarUploadProps {
   hasAvatar: boolean;
@@ -48,34 +39,42 @@ interface AvatarUploadProps {
 
 export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [preview, setPreview] = useState<{ url: string; file: File } | null>(
-    null,
-  );
+  const [isPending, startTransition] = useTransition();
+  const [preview, setPreview] = useState<{ url: string; file: File } | null>(null);
   const [showPreviewDialog, setShowPreviewDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
+  // Clean up object URLs to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      if (preview?.url) {
+        URL.revokeObjectURL(preview.url);
+      }
+    };
+  }, [preview]);
+
   const cleanupPreview = () => {
-    if (preview?.url) URL.revokeObjectURL(preview.url);
+    if (preview?.url) {
+      URL.revokeObjectURL(preview.url);
+    }
     setPreview(null);
   };
 
   const processFile = (file: File) => {
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+    if (!AVATAR_MIME_TYPES.includes(file.type)) {
       toast.error("Invalid file type", {
         description: "Please upload a JPEG, PNG, WebP, or GIF image.",
       });
       return;
     }
-    if (file.size > MAX_FILE_SIZE) {
+    if (file.size > AVATAR_MAX_SIZE) {
       toast.error("File too large", {
         description: "Please upload an image smaller than 5MB.",
       });
       return;
     }
-    if (preview?.url) URL.revokeObjectURL(preview.url);
+    cleanupPreview();
     setPreview({ url: URL.createObjectURL(file), file });
     setShowPreviewDialog(true);
   };
@@ -102,73 +101,70 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
     event.preventDefault();
     setIsDragging(false);
   };
-  const handleUpload = async () => {
+
+  const handleUpload = () => {
     if (!preview?.file) return;
 
-    setIsUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", preview.file);
+    startTransition(async () => {
+      try {
+        const formData = new FormData();
+        formData.append("file", preview.file);
 
-      const result = await uploadAvatar(formData);
+        const result = await uploadAvatar(formData);
 
-      if (result.success) {
-        toast.success("Avatar updated", {
-          description: "Your profile picture has been updated successfully.",
-        });
-        setShowPreviewDialog(false);
-        cleanupPreview();
-      } else {
-        toast.error("Upload failed", { description: result.error });
+        if (result.success) {
+          toast.success("Avatar updated", {
+            description: "Your profile picture has been updated successfully.",
+          });
+          setShowPreviewDialog(false);
+          cleanupPreview();
+        } else {
+          toast.error("Upload failed", { description: result.error });
+        }
+      } catch {
+        toast.error("Something went wrong. Please try again.");
       }
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setIsUploading(false);
-    }
+    });
   };
 
-  const handleDelete = async () => {
-    setIsDeleting(true);
-    try {
-      const result = await deleteAvatar();
+  const handleDelete = () => {
+    startTransition(async () => {
+      try {
+        const result = await deleteAvatar();
 
-      if (result.success) {
-        toast.success("Avatar removed", {
-          description: "Your profile picture has been removed.",
-        });
-        setShowDeleteDialog(false);
-      } else {
-        toast.error("Delete failed", { description: result.error });
+        if (result.success) {
+          toast.success("Avatar removed", {
+            description: "Your profile picture has been removed.",
+          });
+          setShowDeleteDialog(false);
+        } else {
+          toast.error("Delete failed", { description: result.error });
+        }
+      } catch {
+        toast.error("Something went wrong. Please try again.");
       }
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setIsDeleting(false);
-    }
+    });
   };
 
   const handlePreviewOpenChange = (open: boolean) => {
-    if (!open && !isUploading) {
+    if (!open && !isPending) {
       setShowPreviewDialog(false);
       cleanupPreview();
     }
   };
 
   const handleDeleteOpenChange = (open: boolean) => {
-    if (!open && !isDeleting) {
+    if (!open && !isPending) {
       setShowDeleteDialog(false);
     }
   };
-
-  const isBusy = isUploading || isDeleting;
 
   return (
     <>
       <input
         ref={fileInputRef}
         type="file"
-        accept={ACCEPTED_IMAGE_TYPES.join(",")}
+        accept={AVATAR_MIME_TYPES.join(",")}
         onChange={handleFileChange}
         className="hidden"
         aria-label="Select avatar image"
@@ -186,9 +182,9 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
               "transition-all duration-200",
               "hover:scale-110 active:scale-95",
             )}
-            disabled={isBusy}
+            disabled={isPending}
           >
-            {isBusy ? (
+            {isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Camera className="h-4 w-4" />
@@ -231,16 +227,17 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
 
           <div
             className={cn(
-              "flex flex-col items-center gap-4 py-6 rounded-lg transition-colors",
-              isDragging &&
-                "bg-primary/5 border-2 border-dashed border-primary/50",
+              "flex flex-col items-center gap-4 py-6 rounded-lg border-2 border-dashed transition-colors",
+              isDragging
+                ? "border-primary bg-primary/5"
+                : "border-border/50 bg-background/50",
             )}
             onDrop={handleDrop}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
           >
             <div className="relative">
-              <div className="absolute -inset-1 bg-gradient-to-tr from-primary to-primary/30 rounded-full blur opacity-25" />
+              <div className="absolute -inset-1 bg-linear-to-tr from-primary to-primary/30 rounded-full blur opacity-25" />
               <Avatar className="relative h-36 w-36 border-2 border-border shadow-xl">
                 {preview?.url && (
                   <AvatarImage src={preview.url} alt="Avatar preview" />
@@ -253,7 +250,7 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
 
             {preview?.file && (
               <div className="text-center space-y-1">
-                <p className="text-sm font-medium truncate max-w-[200px]">
+                <p className="text-sm font-medium truncate max-w-50">
                   {preview.file.name}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -272,12 +269,12 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
               type="button"
               variant="outline"
               onClick={() => handlePreviewOpenChange(false)}
-              disabled={isUploading}
+              disabled={isPending}
             >
               Cancel
             </Button>
-            <Button type="button" onClick={handleUpload} disabled={isUploading}>
-              {isUploading ? (
+            <Button type="button" onClick={handleUpload} disabled={isPending}>
+              {isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   Uploading…
@@ -310,16 +307,16 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
             <Button
               variant="outline"
               onClick={() => handleDeleteOpenChange(false)}
-              disabled={isDeleting}
+              disabled={isPending}
             >
               Cancel
             </Button>
             <Button
               variant="destructive"
               onClick={handleDelete}
-              disabled={isDeleting}
+              disabled={isPending}
             >
-              {isDeleting ? (
+              {isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   Removing…
