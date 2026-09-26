@@ -19,15 +19,13 @@ export function formatPrice(amount: number): string {
 
 export const genId = () => createId();
 
-export const getInitials = (name: string) => {
-  if (!name.trim()) return "?";
-  const fullName = name.split(" ");
-  const firstName = fullName[0];
-  const lastName = fullName[fullName.length - 1];
-  const initials =
-    fullName.length > 1 ? `${firstName[0]}${lastName[0]}` : firstName[0];
-  return initials.toUpperCase();
-};
+export function getInitials(name?: string | null): string {
+  if (!name || !name.trim()) return "?";
+  const parts = name.trim().split(/\s+/);
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  return (parts.length > 1 ? `${first[0]}${last[0]}` : first[0]).toUpperCase();
+}
 
 export function formatDate(
   date: Date | string,
