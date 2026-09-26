@@ -18,14 +18,6 @@ export const timestamps = {
     .$onUpdateFn(() => new Date()), // ← $onUpdateFn is the explicit modern alias
 };
 
-export const softDelete = {
-  deletedAt: timestamp("deleted_at", {
-    withTimezone: true,
-    mode: "date",
-    precision: 3,
-  }),
-};
-
 export const primaryId = {
   id: uuid("id").primaryKey().defaultRandom(),
 };

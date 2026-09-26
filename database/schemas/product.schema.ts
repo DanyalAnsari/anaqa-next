@@ -7,12 +7,11 @@ import {
   numeric,
   pgTable,
   text,
-  timestamp,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { genderEnum, sizeEnum } from "./enums";
-import { primaryId, timestamps, tsOpts } from "./_helpers";
+import { primaryId, timestamps } from "./_helpers";
 
 export const category = pgTable(
   "category",
@@ -45,11 +44,7 @@ export const collection = pgTable("collection", {
   imageFilePath: text("image_file_path").notNull(),
   isActive: boolean("is_active").notNull().default(true),
   isFeatured: boolean("is_featured").notNull().default(false),
-  createdAt: timestamp("created_at", tsOpts).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", tsOpts)
-    .notNull()
-    .defaultNow()
-    .$onUpdateFn(() => new Date()), // ← updated
+  ...timestamps,
 });
 
 export type Collection = typeof collection.$inferSelect;
