@@ -5,13 +5,6 @@ import { Camera, Upload, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -29,21 +22,27 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { uploadAvatar, deleteAvatar } from "../_lib/actions";
-import { cn } from "@/lib/utils";
-import { AVATAR_MAX_SIZE, AVATAR_MIME_TYPES } from "@/constants";
+import { cn, getInitials } from "@/lib/utils";
+import { AVATAR_MIME_TYPES } from "@/constants";
+import { avatarFileSchema } from "../_lib/validations";
+import { User } from "@/lib/auth";
 
 interface AvatarUploadProps {
-  hasAvatar: boolean;
-  initials: string;
+  user: User;
 }
 
-export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
+export function AvatarUpload({ user }: AvatarUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
-  const [preview, setPreview] = useState<{ url: string; file: File } | null>(null);
+  const [preview, setPreview] = useState<{ url: string; file: File } | null>(
+    null,
+  );
   const [showPreviewDialog, setShowPreviewDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+
+  const initials = getInitials(user.name || user.email);
+  const hasAvatar = !!user.image;
 
   // Clean up object URLs to prevent memory leaks
   useEffect(() => {
@@ -62,18 +61,16 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
   };
 
   const processFile = (file: File) => {
-    if (!AVATAR_MIME_TYPES.includes(file.type)) {
-      toast.error("Invalid file type", {
-        description: "Please upload a JPEG, PNG, WebP, or GIF image.",
+    const parsedFile = avatarFileSchema.safeParse(file);
+    if (!parsedFile.success) {
+      const message =
+        parsedFile.error.issues[0]?.message ?? "Invalid file selected";
+      toast.error("Invalid File", {
+        description: message,
       });
       return;
     }
-    if (file.size > AVATAR_MAX_SIZE) {
-      toast.error("File too large", {
-        description: "Please upload an image smaller than 5MB.",
-      });
-      return;
-    }
+
     cleanupPreview();
     setPreview({ url: URL.createObjectURL(file), file });
     setShowPreviewDialog(true);
@@ -170,50 +167,58 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
         aria-label="Select avatar image"
       />
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="flex flex-col sm:flex-row items-center gap-6">
+          {/* Avatar with Upload Button */}
+          <div className="relative size-32">
+            <Avatar className="size-32">
+              <AvatarImage
+                src={user.image ?? undefined}
+                alt={user.name || "User"}
+              />
+              <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
+            </Avatar>
+            <Button
+              type="button"
+              size="icon"
+              variant="secondary"
+              onClick={() => fileInputRef.current?.click()}
+              className="absolute bottom-0 right-0 rounded-full shadow-md"
+              disabled={isPending}
+            >
+              {isPending ? (
+                <Loader2 className="animate-spin" />
+              ) : (
+                <Camera />
+              )}
+              <span className="sr-only">Upload profile picture</span>
+            </Button>
+          </div>
+
+          {/* Avatar Info */}
+          <div className="space-y-1 text-center sm:text-left">
+            <h3 className="font-semibold text-lg">{user.name || "User"}</h3>
+            <p className="text-sm text-muted-foreground">{user.email}</p>
+            <p className="text-xs text-muted-foreground">
+              Accepts JPG, PNG, WebP, or GIF up to 5MB
+            </p>
+          </div>
+        </div>
+
+        {/* Danger Delete Button */}
+        {hasAvatar && (
           <Button
-            size="icon"
-            variant="secondary"
-            className={cn(
-              "absolute bottom-0 right-0 h-9 w-9 rounded-full",
-              "shadow-lg border border-border/50",
-              "bg-background hover:bg-accent",
-              "transition-all duration-200",
-              "hover:scale-110 active:scale-95",
-            )}
+            type="button"
+            variant="destructive"
+            size="sm"
+            onClick={() => setShowDeleteDialog(true)}
             disabled={isPending}
           >
-            {isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Camera className="h-4 w-4" />
-            )}
-            <span className="sr-only">Change avatar</span>
+            <Trash2 />
+            Remove Avatar
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
-          <DropdownMenuItem
-            onClick={() => fileInputRef.current?.click()}
-            className="cursor-pointer"
-          >
-            <Upload className="h-4 w-4 mr-2" />
-            Upload photo
-          </DropdownMenuItem>
-          {hasAvatar && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => setShowDeleteDialog(true)}
-                className="text-destructive focus:text-destructive cursor-pointer"
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Remove photo
-              </DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        )}
+      </div>
 
       {/* Upload Preview Dialog */}
       <Dialog open={showPreviewDialog} onOpenChange={handlePreviewOpenChange}>
@@ -227,7 +232,7 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
 
           <div
             className={cn(
-              "flex flex-col items-center gap-4 py-6 rounded-lg border-2 border-dashed transition-colors",
+              "flex flex-col items-center gap-4 rounded-lg border-2 border-dashed py-6 transition-colors",
               isDragging
                 ? "border-primary bg-primary/5"
                 : "border-border/50 bg-background/50",
@@ -236,21 +241,16 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
           >
-            <div className="relative">
-              <div className="absolute -inset-1 bg-linear-to-tr from-primary to-primary/30 rounded-full blur opacity-25" />
-              <Avatar className="relative h-36 w-36 border-2 border-border shadow-xl">
-                {preview?.url && (
-                  <AvatarImage src={preview.url} alt="Avatar preview" />
-                )}
-                <AvatarFallback className="text-4xl bg-muted">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-            </div>
+            <Avatar className="size-32 border shadow-lg">
+              {preview?.url && (
+                <AvatarImage src={preview.url} alt="Avatar preview" />
+              )}
+              <AvatarFallback className="text-3xl">{initials}</AvatarFallback>
+            </Avatar>
 
             {preview?.file && (
-              <div className="text-center space-y-1">
-                <p className="text-sm font-medium truncate max-w-50">
+              <div className="space-y-1 text-center">
+                <p className="max-w-xs truncate text-sm font-medium">
                   {preview.file.name}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -264,7 +264,7 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
             </p>
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
@@ -276,12 +276,12 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
             <Button type="button" onClick={handleUpload} disabled={isPending}>
               {isPending ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  <Loader2 className="animate-spin" />
                   Uploading…
                 </>
               ) : (
                 <>
-                  <Upload className="h-4 w-4 mr-2" />
+                  <Upload />
                   Upload
                 </>
               )}
@@ -290,7 +290,7 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
+      {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={showDeleteDialog}
         onOpenChange={handleDeleteOpenChange}
@@ -318,7 +318,7 @@ export function AvatarUpload({ hasAvatar, initials }: AvatarUploadProps) {
             >
               {isPending ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  <Loader2 className="animate-spin" />
                   Removing…
                 </>
               ) : (
