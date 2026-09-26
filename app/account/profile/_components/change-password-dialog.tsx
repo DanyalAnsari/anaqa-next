@@ -1,4 +1,3 @@
-// app/account/profile/_components/change-password-dialog.tsx
 "use client";
 
 import { useState } from "react";
@@ -28,7 +27,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   changePasswordSchema,
   type ChangePasswordInput,
-} from "@/lib/validations";
+} from "../_lib/validations";
 import { authClient } from "@/lib/auth-client";
 
 export function ChangePasswordDialog() {
@@ -60,6 +59,7 @@ export function ChangePasswordDialog() {
       await authClient.changePassword({
         currentPassword,
         newPassword,
+        revokeOtherSessions: true,
         fetchOptions: {
           onSuccess: () => {
             toast.success("Password changed", {

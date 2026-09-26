@@ -1,7 +1,7 @@
-// app/account/profile/_components/profile-form.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -21,14 +21,9 @@ import { cn } from "@/lib/utils";
 import {
   updateProfileSchema,
   type UpdateProfileInput,
-} from "@/lib/validations";
+} from "../_lib/validations";
 import { authClient } from "@/lib/auth-client";
-
-interface User {
-  name: string;
-  email: string;
-  phone?: string | null;
-}
+import { User } from "@/lib/auth";
 
 interface ProfileFormProps {
   user: User;
@@ -42,10 +37,9 @@ function parseName(name: string) {
   };
 }
 
-export function ProfileForm({ user: initialUser }: ProfileFormProps) {
+export function ProfileForm({ user }: ProfileFormProps) {
+  const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
-  const { data: session } = authClient.useSession();
-  const user = session?.user ?? initialUser;
   const { firstName, lastName } = parseName(user.name);
 
   const form = useForm<UpdateProfileInput>({
@@ -58,18 +52,24 @@ export function ProfileForm({ user: initialUser }: ProfileFormProps) {
     },
   });
 
+  useEffect(() => {
+    const { firstName, lastName } = parseName(user.name);
+    form.reset({ firstName, lastName, phone: user.phone ?? "" });
+  }, [user, form]);
+
   async function onSubmit({ firstName, lastName, phone }: UpdateProfileInput) {
     const name = lastName ? `${firstName} ${lastName}` : firstName;
 
     await authClient.updateUser({
       name,
-      phone: phone || undefined,
+      phone: phone ?? undefined,
       fetchOptions: {
         onSuccess: () => {
           toast.success("Profile updated", {
             description: "Your changes have been saved successfully.",
           });
           setIsEditing(false);
+          router.refresh();
         },
         onError: (ctx) => {
           toast.error(ctx.error.message || "Failed to update profile");
@@ -79,21 +79,19 @@ export function ProfileForm({ user: initialUser }: ProfileFormProps) {
   }
 
   function handleCancel() {
+    const { firstName, lastName } = parseName(user.name);
     form.reset({ firstName, lastName, phone: user.phone ?? "" });
     setIsEditing(false);
   }
 
   return (
     <div className="max-w-2xl">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-          {isEditing && (
-            <Badge variant="secondary" className="text-xs">
-              Editing
-            </Badge>
-          )}
-        </div>
-        {!isEditing && (
+      <div className="flex justify-end mb-6">
+        {isEditing ? (
+          <Badge variant="secondary" className="text-xs">
+            Editing
+          </Badge>
+        ) : (
           <Button
             variant="outline"
             size="sm"
