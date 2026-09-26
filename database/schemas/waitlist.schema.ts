@@ -7,6 +7,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { user } from "./auth.schema";
 import { product } from "./product.schema";
 import { sizeEnum } from "./enums";
@@ -34,6 +35,9 @@ export const waitlist = pgTable(
       t.productId,
       t.variantSize,
     ),
+    uniqueIndex("waitlist_user_product_size_uq")
+      .on(t.userId, t.productId, t.variantSize)
+      .where(sql`user_id IS NOT NULL`),
     index("waitlist_product_size_notified_idx").on(
       t.productId,
       t.variantSize,

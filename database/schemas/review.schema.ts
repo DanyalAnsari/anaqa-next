@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   index,
   integer,
   pgTable,
@@ -7,6 +8,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { user } from "./auth.schema";
 import { product } from "./product.schema";
 import { shopOrder } from "./order.schema";
@@ -39,6 +41,7 @@ export const review = pgTable(
   (t) => [
     uniqueIndex("review_user_product_uq").on(t.userId, t.productId),
     index("review_product_created_idx").on(t.productId, t.createdAt),
+    check("review_rating_check", sql`rating BETWEEN 1 AND 5`),
   ],
 );
 

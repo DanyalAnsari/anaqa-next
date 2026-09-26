@@ -26,7 +26,7 @@ export const shopOrder = pgTable(
     orderNumber: text("order_number").notNull().unique(),
     userId: uuid("user_id")
       .notNull()
-      .references(() => user.id),
+      .references(() => user.id, { onDelete: "restrict" }),
 
     // Pricing snapshot
     subtotal: numeric("subtotal", { precision: 12, scale: 2 }).notNull(),
