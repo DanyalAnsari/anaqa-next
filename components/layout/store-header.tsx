@@ -1,5 +1,10 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { User, Search } from "lucide-react";
 
 import { ThemeToggle } from "@/components/shared/theme-toggle";
@@ -44,11 +49,16 @@ export async function StoreHeader() {
 
           {/* Actions */}
           <div className="flex items-center space-x-1">
-            <Button variant="ghost" size="icon" aria-label="Search" asChild>
-              <Link href="/search">
-                <Search className="h-5 w-5" />
-              </Link>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Search" asChild>
+                  <Link href="/search">
+                    <Search className="h-5 w-5" />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Search</TooltipContent>
+            </Tooltip>
 
             <ThemeToggle />
 
@@ -56,11 +66,16 @@ export async function StoreHeader() {
             {user ? (
               <UserMenu user={user} isAdmin={isAdmin} />
             ) : (
-              <Button variant="ghost" size="icon" aria-label="Sign in" asChild>
-                <Link href="/auth/sign-in" className="hidden sm:block-inline">
-                  <User className="h-5 w-5" />
-                </Link>
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label="Sign in" asChild>
+                    <Link href="/auth/sign-in" className="hidden sm:inline-flex">
+                      <User className="h-5 w-5" />
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Sign in</TooltipContent>
+              </Tooltip>
             )}
 
             <CartButton />

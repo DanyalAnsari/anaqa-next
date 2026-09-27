@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartStoreProvider } from "./cart-store-provider";
 import { getServerSession } from "@/lib/actions";
 import { getCartData } from "@/database/data/cart";
@@ -16,7 +17,9 @@ export async function Providers({ children }: { children: ReactNode }) {
   };
   return (
     <CartStoreProvider initialState={initialCart}>
-      <ThemeProvider>{children}</ThemeProvider>
+      <ThemeProvider>
+        <TooltipProvider delayDuration={150}>{children}</TooltipProvider>
+      </ThemeProvider>
     </CartStoreProvider>
   );
 }
