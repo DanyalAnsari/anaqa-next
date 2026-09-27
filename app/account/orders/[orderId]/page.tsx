@@ -1,5 +1,4 @@
 import { requireUserSession } from "@/lib/auth/server";
-import { eq, and, asc } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -12,14 +11,12 @@ import {
   MapPin,
   CreditCard,
   ArrowLeft,
-  ChevronRight,
   MessageSquare,
   Clock,
 } from "lucide-react";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, formatDate } from "@/lib/utils";
 import { OrderStatusBadge } from "../_components/order-status-badge";
-import { db } from "@/database";
-import { orderItem, orderStatusHistory, shopOrder } from "@/database/schemas";
+import { getOrderById } from "../_lib/queries";
 import { Metadata } from "next";
 
 interface OrderDetailPageProps {
@@ -40,51 +37,28 @@ export default async function OrderDetailPage({
   params,
 }: OrderDetailPageProps) {
   const { orderId } = await params;
-
   const session = await requireUserSession("/auth/sign-in");
 
-  // Fetch order with ownership check
-  const [order] = await db
-    .select()
-    .from(shopOrder)
-    .where(
-      and(eq(shopOrder.id, orderId), eq(shopOrder.userId, session.user.id)),
-    )
-    .limit(1);
+  const order = await getOrderById(orderId, session.user.id);
+  if (!order) notFound();
 
-  if (!order) {
-    notFound();
-  }
-
-  // Fetch order items
-  const items = await db
-    .select()
-    .from(orderItem)
-    .where(eq(orderItem.orderId, orderId));
-
-  // Fetch status history
-  const statusHistory = await db
-    .select()
-    .from(orderStatusHistory)
-    .where(eq(orderStatusHistory.orderId, orderId))
-    .orderBy(asc(orderStatusHistory.occurredAt));
+  const { items, statusHistory } = order;
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Breadcrumb + Header */}
-      <div className="space-y-4">
-        <nav className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Link
-            href="/account/orders"
-            className="hover:text-foreground transition-colors"
-          >
-            Orders
+      {/* Header */}
+      <div>
+        <Button
+          variant="ghost"
+          size="sm"
+          asChild
+          className="mb-2 -ml-2 text-muted-foreground gap-1.5"
+        >
+          <Link href="/account/orders">
+            <ArrowLeft className="h-4 w-4" />
+            Back to Orders
           </Link>
-          <ChevronRight className="h-4 w-4" />
-          <span className="text-foreground font-medium">
-            {order.orderNumber}
-          </span>
-        </nav>
+        </Button>
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -114,7 +88,7 @@ export default async function OrderDetailPage({
               {order.orderNumber}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              {new Date(order.createdAt).toLocaleDateString("en-US", {
+              {formatDate(order.createdAt, {
                 weekday: "short",
                 month: "short",
                 day: "numeric",
@@ -203,13 +177,12 @@ export default async function OrderDetailPage({
                         Size: {item.sizeLabel} · SKU: {item.variantSku}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Qty: {item.quantity} ×{" "}
-                        {formatPrice(Number(item.unitPrice))}
+                        Qty: {item.quantity} × {formatPrice(item.unitPrice)}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="font-semibold text-sm">
-                        {formatPrice(Number(item.totalPrice))}
+                        {formatPrice(item.totalPrice)}
                       </p>
                     </div>
                   </div>
@@ -258,15 +231,12 @@ export default async function OrderDetailPage({
                               showIcon={false}
                             />
                             <span className="text-xs text-muted-foreground">
-                              {new Date(entry.occurredAt).toLocaleDateString(
-                                "en-US",
-                                {
-                                  month: "short",
-                                  day: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                },
-                              )}
+                              {formatDate(entry.occurredAt, {
+                                month: "short",
+                                day: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
                             </span>
                           </div>
                           {entry.note && (
@@ -314,9 +284,9 @@ export default async function OrderDetailPage({
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>{formatPrice(Number(order.subtotal))}</span>
+                  <span>{formatPrice(order.subtotal)}</span>
                 </div>
-                {Number(order.discount) > 0 && (
+                {order.discount > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span className="flex items-center gap-1">
                       Discount
@@ -326,25 +296,25 @@ export default async function OrderDetailPage({
                         </code>
                       )}
                     </span>
-                    <span>-{formatPrice(Number(order.discount))}</span>
+                    <span>-{formatPrice(order.discount)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Shipping</span>
                   <span>
-                    {Number(order.shipping) === 0
+                    {order.shipping === 0
                       ? "Free"
-                      : formatPrice(Number(order.shipping))}
+                      : formatPrice(order.shipping)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">VAT</span>
-                  <span>{formatPrice(Number(order.tax))}</span>
+                  <span>{formatPrice(order.tax)}</span>
                 </div>
                 <Separator />
                 <div className="flex justify-between font-semibold text-base pt-1">
                   <span>Total</span>
-                  <span>{formatPrice(Number(order.total))}</span>
+                  <span>{formatPrice(order.total)}</span>
                 </div>
               </div>
             </CardContent>

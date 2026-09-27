@@ -22,43 +22,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Search, Eye, ShoppingBag, ArrowRight, Package, X } from "lucide-react";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn, formatPrice, formatDate } from "@/lib/utils";
 import { OrderStatusBadge } from "./order-status-badge";
+import type { OrderDTO } from "../_lib/dto";
 
-type OrderStatus =
-  | "pending"
-  | "confirmed"
-  | "processing"
-  | "shipped"
-  | "delivered"
-  | "cancelled";
-
-interface OrderItem {
-  orderId: string;
-  title: string;
-  sizeLabel: string;
-  imageUrl: string | null;
-  quantity: number;
-  unitPrice: number;
-  totalPrice: number;
-}
-
-interface Order {
-  id: string;
-  orderNumber: string;
-  status: OrderStatus;
-  paymentStatus: string;
-  paymentMethod: string;
-  subtotal: number;
-  shipping: number;
-  discount: number;
-  tax: number;
-  total: number;
-  createdAt: Date;
-  items: OrderItem[];
-}
-
-const ORDER_STATUS_OPTIONS: { value: OrderStatus | "all"; label: string }[] = [
+const ORDER_STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: "all", label: "All Statuses" },
   { value: "pending", label: "Pending" },
   { value: "confirmed", label: "Confirmed" },
@@ -69,7 +37,7 @@ const ORDER_STATUS_OPTIONS: { value: OrderStatus | "all"; label: string }[] = [
 ];
 
 interface OrdersClientProps {
-  orders: Order[];
+  orders: OrderDTO[];
 }
 
 export function OrdersClient({ orders }: OrdersClientProps) {
@@ -208,7 +176,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                 </TableHeader>
                 <TableBody>
                   {filteredOrders.map((order) => (
-                    <TableRow key={order.id} className="group cursor-pointer">
+                    <TableRow key={order.id} className="group">
                       <TableCell>
                         <Link
                           href={`/account/orders/${order.id}`}
@@ -218,11 +186,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                         </Link>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {new Date(order.createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
+                        {formatDate(order.createdAt)}
                       </TableCell>
                       <TableCell>
                         <OrderStatusBadge status={order.status} />
@@ -276,14 +240,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                           {order.orderNumber}
                         </p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {new Date(order.createdAt).toLocaleDateString(
-                            "en-US",
-                            {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            },
-                          )}
+                          {formatDate(order.createdAt)}
                         </p>
                       </div>
                       <OrderStatusBadge status={order.status} />
