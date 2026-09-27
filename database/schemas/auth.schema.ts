@@ -29,6 +29,7 @@ export const user = pgTable("user", {
   // App additional fields
   phone: text("phone"),
   orderUpdates: boolean("order_updates").default(true),
+  deletedAt: timestamp("deleted_at", tsOpts),
 });
 
 // ── Type helpers ──────────────────────────────────────────────────────────────

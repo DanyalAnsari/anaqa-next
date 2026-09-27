@@ -3,6 +3,7 @@ import { nextCookies } from "better-auth/next-js";
 import { admin, emailOTP } from "better-auth/plugins";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/database";
+import { eq } from "drizzle-orm";
 import { roles } from "@/lib/auth/roles";
 import * as schema from "@/database/schemas";
 import {
@@ -17,12 +18,68 @@ export const auth = betterAuth({
     schema,
   }),
   user: {
+    deleteUser: {
+      enabled: true,
+    },
     additionalFields: {
       phone: {
         type: "string",
         required: false,
       },
       orderUpdates: { type: "boolean", required: false, defaultValue: true },
+      deletedAt: { type: "date", required: false },
+    },
+  },
+  databaseHooks: {
+    user: {
+      delete: {
+        before: async (user) => {
+          // Soft-delete user: anonymize PII and set deletedAt
+          await db
+            .update(schema.user)
+            .set({
+              name: "Deleted User",
+              email: `deleted_${user.id}@deleted.local`,
+              phone: null,
+              image: null,
+              deletedAt: new Date(),
+            })
+            .where(eq(schema.user.id, user.id));
+
+          // Cleanup associated personal records
+          await db
+            .delete(schema.account)
+            .where(eq(schema.account.userId, user.id));
+          await db
+            .delete(schema.address)
+            .where(eq(schema.address.userId, user.id));
+          await db.delete(schema.cart).where(eq(schema.cart.userId, user.id));
+          await db
+            .delete(schema.wishlist)
+            .where(eq(schema.wishlist.userId, user.id));
+          await db
+            .delete(schema.waitlist)
+            .where(eq(schema.waitlist.userId, user.id));
+
+          // Return false to prevent physical DELETE FROM "user" (preserves FK constraints on shopOrder)
+          return false;
+        },
+      },
+    },
+    session: {
+      create: {
+        before: async (sessionData) => {
+          const [existingUser] = await db
+            .select({ deletedAt: schema.user.deletedAt })
+            .from(schema.user)
+            .where(eq(schema.user.id, sessionData.userId))
+            .limit(1);
+
+          if (existingUser?.deletedAt) {
+            return false;
+          }
+        },
+      },
     },
   },
   emailAndPassword: {
