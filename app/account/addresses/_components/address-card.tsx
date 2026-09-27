@@ -1,6 +1,6 @@
-// app/account/addresses/_components/address-card.tsx
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,17 +14,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
-  MoreVertical,
   Pencil,
   Trash2,
-  Star,
   Loader2,
   MapPin,
   Phone,
@@ -32,18 +28,15 @@ import {
   Building2,
   Briefcase,
   CheckCircle,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { deleteAddress, setDefaultAddress } from "../actions";
-import type { InferSelectModel } from "drizzle-orm";
-import type { address } from "@/database/schemas";
-
-type Address = InferSelectModel<typeof address>;
+import { deleteAddress, setDefaultAddress } from "../_lib/actions";
+import type { Address } from "@/database/schemas";
 
 interface AddressCardProps {
   address: Address;
-  onEdit: (address: Address) => void;
 }
 
 const labelIcons: Record<string, React.ElementType> = {
@@ -52,12 +45,13 @@ const labelIcons: Record<string, React.ElementType> = {
   work: Briefcase,
 };
 
-export function AddressCard({ address: addr, onEdit }: AddressCardProps) {
+export function AddressCard({ address: addr }: AddressCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, startDeleteTransition] = useTransition();
-  const [isSettingDefault, startDefaultTransition] = useTransition();
+  const [isSettingDefault, startSetDefaultTransition] = useTransition();
 
-  const LabelIcon = labelIcons[addr.label.toLowerCase()] || MapPin;
+  const LabelIcon = labelIcons[addr.label.toLowerCase()] ?? MapPin;
+  const isBusy = isDeleting || isSettingDefault;
 
   const handleDelete = () => {
     startDeleteTransition(async () => {
@@ -72,7 +66,7 @@ export function AddressCard({ address: addr, onEdit }: AddressCardProps) {
   };
 
   const handleSetDefault = () => {
-    startDefaultTransition(async () => {
+    startSetDefaultTransition(async () => {
       const result = await setDefaultAddress(addr.id);
       if (result.success) {
         toast.success("Default address updated");
@@ -81,8 +75,6 @@ export function AddressCard({ address: addr, onEdit }: AddressCardProps) {
       }
     });
   };
-
-  const isBusy = isDeleting || isSettingDefault;
 
   return (
     <>
@@ -129,54 +121,73 @@ export function AddressCard({ address: addr, onEdit }: AddressCardProps) {
               </div>
             </div>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                  disabled={isBusy}
-                >
-                  {isBusy ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <MoreVertical className="h-4 w-4" />
-                  )}
-                  <span className="sr-only">Address actions</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-44">
-                <DropdownMenuItem
-                  onClick={() => onEdit(addr)}
-                  className="cursor-pointer"
-                >
-                  <Pencil className="mr-2 h-4 w-4" />
-                  Edit
-                </DropdownMenuItem>
-                {!addr.isDefault && (
-                  <DropdownMenuItem
-                    onClick={handleSetDefault}
-                    disabled={isSettingDefault}
-                    className="cursor-pointer"
+            {/* Action Buttons with Tooltips */}
+            <div className="flex items-center gap-1">
+              {!addr.isDefault && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                      onClick={handleSetDefault}
+                      disabled={isBusy}
+                      aria-label="Set as default address"
+                    >
+                      {isSettingDefault ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Check className="h-4 w-4" />
+                      )}
+                      <span className="sr-only">Set as default address</span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Set as default</TooltipContent>
+                </Tooltip>
+              )}
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-foreground transition-colors"
+                    disabled={isBusy}
+                    asChild
                   >
-                    {isSettingDefault ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Link
+                      href={`/account/addresses/${addr.id}`}
+                      aria-label="Edit address"
+                    >
+                      <Pencil className="h-4 w-4" />
+                      <span className="sr-only">Edit address</span>
+                    </Link>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Edit address</TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                    onClick={() => setShowDeleteDialog(true)}
+                    disabled={isBusy}
+                    aria-label="Delete address"
+                  >
+                    {isDeleting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <Star className="mr-2 h-4 w-4" />
+                      <Trash2 className="h-4 w-4" />
                     )}
-                    Set as Default
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => setShowDeleteDialog(true)}
-                  className="text-destructive focus:text-destructive cursor-pointer"
-                >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                    <span className="sr-only">Delete address</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Delete address</TooltipContent>
+              </Tooltip>
+            </div>
           </div>
 
           {/* Address Details */}
