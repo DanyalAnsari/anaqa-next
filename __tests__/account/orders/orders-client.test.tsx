@@ -135,7 +135,7 @@ describe("OrdersClient Component", () => {
     await user.type(searchInput, "NonexistentProduct");
 
     expect(
-      screen.getByText("No orders match your search."),
+      screen.getByText("No matching orders"),
     ).toBeInTheDocument();
 
     const clearButtons = screen.getAllByRole("button", {

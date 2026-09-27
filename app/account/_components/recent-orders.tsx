@@ -3,8 +3,15 @@ import { shopOrder, orderItem } from "@/database/schemas";
 import { eq, desc, inArray, sql } from "drizzle-orm";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import {
+  Empty,
+  EmptyMedia,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyDescription,
+} from "@/components/ui/empty";
 import { Package, ArrowRight } from "lucide-react";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn, formatPrice, formatDate } from "@/lib/utils";
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-500/10 text-yellow-600 border-yellow-500/20",
@@ -47,12 +54,17 @@ export async function RecentOrders({ userId }: { userId: string }) {
 
   if (orders.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center border border-dashed rounded-xl bg-secondary/20">
-        <Package className="h-12 w-12 text-muted-foreground/40 mb-3" />
-        <p className="text-sm text-muted-foreground">
-          No orders yet. Start shopping to see your orders here.
-        </p>
-      </div>
+      <Empty className="min-h-[180px] py-8">
+        <EmptyMedia variant="icon">
+          <Package className="h-5 w-5" />
+        </EmptyMedia>
+        <EmptyHeader>
+          <EmptyTitle>No Orders Yet</EmptyTitle>
+          <EmptyDescription>
+            Start shopping to see your orders here.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
@@ -76,12 +88,8 @@ export async function RecentOrders({ userId }: { userId: string }) {
                 <ArrowRight className="h-3 w-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
               </p>
               <p className="text-xs text-muted-foreground">
-                {new Date(order.createdAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}{" "}
-                · {itemCount} {itemCount === 1 ? "item" : "items"}
+                {formatDate(order.createdAt)} · {itemCount}{" "}
+                {itemCount === 1 ? "item" : "items"}
               </p>
             </div>
             <div className="text-right space-y-1">

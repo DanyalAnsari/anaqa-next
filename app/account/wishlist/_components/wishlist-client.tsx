@@ -15,6 +15,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
+  Empty,
+  EmptyMedia,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from "@/components/ui/empty";
+import {
   Heart,
   Trash2,
   ShoppingBag,
@@ -72,21 +80,25 @@ export function WishlistClient({ items }: WishlistClientProps) {
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed rounded-xl bg-secondary/20">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 mb-4">
-          <Heart className="h-8 w-8 text-primary" />
-        </div>
-        <h2 className="text-xl font-semibold mb-2">Your wishlist is empty</h2>
-        <p className="text-muted-foreground mb-6 max-w-sm">
-          Save items you love to your wishlist to easily find them later.
-        </p>
-        <Button asChild className="gap-2">
-          <Link href="/shop">
-            <ShoppingBag className="h-4 w-4" />
-            Continue Shopping
-          </Link>
-        </Button>
-      </div>
+      <Empty>
+        <EmptyMedia variant="icon">
+          <Heart className="h-6 w-6" />
+        </EmptyMedia>
+        <EmptyHeader>
+          <EmptyTitle>Your wishlist is empty</EmptyTitle>
+          <EmptyDescription>
+            Save items you love to your wishlist to easily find them later.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button asChild className="gap-2">
+            <Link href="/shop">
+              <ShoppingBag className="h-4 w-4" />
+              Continue Shopping
+            </Link>
+          </Button>
+        </EmptyContent>
+      </Empty>
     );
   }
 
@@ -295,31 +307,18 @@ function WishlistItemCard({ item }: { item: WishlistItem }) {
         </div>
 
         {/* Actions */}
-        <div className="flex gap-2 pt-1">
+        <div className="pt-1">
           <Button
             asChild
             variant="outline"
             size="sm"
-            className="flex-1 gap-1.5"
+            className="w-full gap-1.5"
             disabled={isOutOfStock || isInactive}
           >
             <Link href={`/products/${product.slug}`}>
               <ExternalLink className="h-3.5 w-3.5" />
-              View
+              View Product
             </Link>
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-            onClick={handleRemove}
-            disabled={isRemoving}
-          >
-            {isRemoving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Trash2 className="h-4 w-4" />
-            )}
           </Button>
         </div>
       </CardContent>

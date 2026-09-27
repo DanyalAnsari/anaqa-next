@@ -21,6 +21,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Empty,
+  EmptyMedia,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from "@/components/ui/empty";
 import { Search, Eye, ShoppingBag, ArrowRight, Package, X } from "lucide-react";
 import { cn, formatPrice, formatDate } from "@/lib/utils";
 import { OrderStatusBadge } from "./order-status-badge";
@@ -68,21 +76,25 @@ export function OrdersClient({ orders }: OrdersClientProps) {
 
   if (orders.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed rounded-xl bg-secondary/20">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 mb-4">
-          <ShoppingBag className="h-8 w-8 text-primary" />
-        </div>
-        <h2 className="text-xl font-semibold mb-2">No Orders Yet</h2>
-        <p className="text-muted-foreground mb-6 max-w-sm">
-          When you place an order, it will appear here.
-        </p>
-        <Button asChild className="gap-2">
-          <Link href="/shop">
-            Start Shopping
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </Button>
-      </div>
+      <Empty>
+        <EmptyMedia variant="icon">
+          <ShoppingBag className="h-6 w-6" />
+        </EmptyMedia>
+        <EmptyHeader>
+          <EmptyTitle>No Orders Yet</EmptyTitle>
+          <EmptyDescription>
+            When you place an order, it will appear here.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button asChild className="gap-2">
+            <Link href="/shop">
+              Start Shopping
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </EmptyContent>
+      </Empty>
     );
   }
 
@@ -142,20 +154,27 @@ export function OrdersClient({ orders }: OrdersClientProps) {
       )}
 
       {filteredOrders.length === 0 ? (
-        <div className="text-center py-12 border border-dashed rounded-xl">
-          <Search className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
-          <p className="text-muted-foreground text-sm">
-            No orders match your search.
-          </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearFilters}
-            className="mt-2"
-          >
-            Clear filters
-          </Button>
-        </div>
+        <Empty className="min-h-[220px] py-8">
+          <EmptyMedia variant="icon">
+            <Search className="h-5 w-5" />
+          </EmptyMedia>
+          <EmptyHeader>
+            <EmptyTitle>No matching orders</EmptyTitle>
+            <EmptyDescription>
+              No orders match your search criteria.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={clearFilters}
+              className="mt-1"
+            >
+              Clear filters
+            </Button>
+          </EmptyContent>
+        </Empty>
       ) : (
         <>
           {/* Desktop Table */}

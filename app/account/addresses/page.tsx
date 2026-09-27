@@ -2,6 +2,14 @@ import { requireUserSession } from "@/lib/auth/server";
 import Link from "next/link";
 import { Plus, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyMedia,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from "@/components/ui/empty";
 import { AddressCard } from "./_components/address-card";
 import { getUserAddresses } from "./_lib/queries";
 import { Metadata } from "next";
@@ -39,21 +47,25 @@ export default async function AddressesPage() {
 
       {/* Address Grid or Empty State */}
       {addresses.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed rounded-xl bg-secondary/20">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 mb-4">
-            <MapPin className="h-8 w-8 text-primary" />
-          </div>
-          <h2 className="text-xl font-semibold mb-2">No Addresses Yet</h2>
-          <p className="text-muted-foreground mb-6 max-w-sm">
-            Add a shipping address to make checkout faster and easier.
-          </p>
-          <Button asChild className="gap-2">
-            <Link href="/account/addresses/new">
-              <Plus className="h-4 w-4" />
-              Add Your First Address
-            </Link>
-          </Button>
-        </div>
+        <Empty>
+          <EmptyMedia variant="icon">
+            <MapPin className="h-6 w-6" />
+          </EmptyMedia>
+          <EmptyHeader>
+            <EmptyTitle>No Addresses Yet</EmptyTitle>
+            <EmptyDescription>
+              Add a shipping address to make checkout faster and easier.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button asChild className="gap-2">
+              <Link href="/account/addresses/new">
+                <Plus className="h-4 w-4" />
+                Add Your First Address
+              </Link>
+            </Button>
+          </EmptyContent>
+        </Empty>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {addresses.map((addr) => (
