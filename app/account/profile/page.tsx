@@ -42,32 +42,19 @@ export default async function ProfilePage() {
 					value="profile"
 					className="space-y-8 focus-visible:outline-none focus-visible:ring-0"
 				>
-					{/* Avatar Section */}
-					<Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden">
-						<CardHeader className="pb-4 border-b border-border/10 bg-muted/30">
-							<CardTitle className="text-lg font-medium">
-								Profile Picture
-							</CardTitle>
-							<CardDescription>
-								Update your profile photo and personal avatar.
-							</CardDescription>
-						</CardHeader>
-						<CardContent className="pt-6">
-							<AvatarUpload user={user} />
-						</CardContent>
-					</Card>
-
 					{/* Personal Information */}
 					<Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden">
-						<CardHeader className="pb-4 border-b border-border/10 bg-muted/30">
+						<CardHeader className="py-4 border-b border-border/10 bg-muted/30">
 							<CardTitle className="text-lg font-medium">
 								Personal Information
 							</CardTitle>
 							<CardDescription>
-								Update your name and contact details.
+								Update your name, profile photo or personal avatar and contact
+								details.
 							</CardDescription>
 						</CardHeader>
 						<CardContent className="pt-6">
+							<AvatarUpload user={user} />
 							<ProfileForm user={user} />
 						</CardContent>
 					</Card>
@@ -79,7 +66,7 @@ export default async function ProfilePage() {
 				>
 					{/* Security Settings */}
 					<Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden">
-						<CardHeader className="pb-4 border-b border-border/10 bg-muted/30">
+						<CardHeader className="py-4 border-b border-border/10 bg-muted/30">
 							<CardTitle className="text-lg font-medium">Security</CardTitle>
 							<CardDescription>
 								Manage your password and security settings.
@@ -91,12 +78,12 @@ export default async function ProfilePage() {
 					</Card>
 
 					{/* Danger Zone */}
-					<Card className="border-destructive/30 bg-destructive/5 backdrop-blur-sm overflow-hidden">
-						<CardHeader className="pb-4 border-b border-destructive/10">
+					<Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden">
+						<CardHeader className="py-4 border-b border-destructive/10 bg-destructive/5">
 							<CardTitle className="text-lg font-medium text-destructive">
 								Danger Zone
 							</CardTitle>
-							<CardDescription>
+							<CardDescription className="text-destructive/80">
 								Irreversible and destructive actions.
 							</CardDescription>
 						</CardHeader>

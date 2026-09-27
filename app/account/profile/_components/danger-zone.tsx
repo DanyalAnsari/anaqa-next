@@ -1,7 +1,7 @@
-// app/account/profile/_components/danger-zone.tsx
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Trash2, Loader2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,8 +16,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authClient } from "@/lib/auth-client";
 
 export function DangerZone() {
+  const router = useRouter();
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [open, setOpen] = useState(false);
@@ -26,23 +28,40 @@ export function DangerZone() {
     if (confirmText !== "DELETE") return;
 
     setIsDeleting(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    setIsDeleting(false);
-    setOpen(false);
-    toast.info("Account deletion coming soon!");
+    try {
+      await authClient.deleteUser({
+        callbackURL: "/auth/sign-in",
+        fetchOptions: {
+          onSuccess: () => {
+            toast.success("Account deleted", {
+              description: "Your account has been deleted successfully.",
+            });
+            setOpen(false);
+            router.push("/auth/sign-in");
+            router.refresh();
+          },
+          onError: (ctx) => {
+            toast.error(ctx.error.message || "Failed to delete account");
+            setIsDeleting(false);
+          },
+        },
+      });
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+      setIsDeleting(false);
+    }
   };
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-destructive/20 bg-destructive/5">
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
-          <AlertTriangle className="h-5 w-5 text-destructive" />
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
+          <AlertTriangle className="size-5 text-destructive" />
         </div>
         <div className="space-y-1">
           <p className="font-semibold text-sm">Delete Account</p>
           <p className="text-sm text-muted-foreground">
-            Permanently delete your account and all associated data. This action
+            Permanently delete your account and personal data. This action
             cannot be undone.
           </p>
         </div>
@@ -51,28 +70,29 @@ export function DangerZone() {
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogTrigger asChild>
           <Button variant="destructive" size="sm" className="shrink-0 gap-2">
-            <Trash2 className="h-4 w-4" />
+            <Trash2 />
             Delete Account
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-destructive" />
+              <AlertTriangle className="size-5 text-destructive" />
               Delete Account
             </AlertDialogTitle>
-            <AlertDialogDescription className="space-y-3">
-              <p>
-                This action <strong>cannot be undone</strong>. This will
-                permanently delete your account and remove all your data from
-                our servers, including:
-              </p>
-              <ul className="list-disc list-inside space-y-1 text-sm">
-                <li>Your profile and settings</li>
-                <li>Order history and receipts</li>
-                <li>Saved addresses and payment methods</li>
-                <li>Reviews and wishlist items</li>
-              </ul>
+            <AlertDialogDescription asChild>
+              <div className="text-sm text-muted-foreground space-y-3">
+                <p>
+                  This action <strong>cannot be undone</strong>. This will
+                  permanently delete your account and remove all your data from
+                  our servers, including:
+                </p>
+                <ul className="list-disc list-inside space-y-1 text-sm">
+                  <li>Your profile and settings</li>
+                  <li>Saved addresses and payment methods</li>
+                  <li>Reviews, cart, and wishlist items</li>
+                </ul>
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -108,7 +128,7 @@ export function DangerZone() {
             >
               {isDeleting ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  <Loader2 className="animate-spin" />
                   Deleting…
                 </>
               ) : (

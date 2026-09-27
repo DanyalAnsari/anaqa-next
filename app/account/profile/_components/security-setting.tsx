@@ -1,9 +1,7 @@
-// app/account/profile/_components/security-settings.tsx
 "use client";
 
 import Link from "next/link";
-import { Key, Shield, CheckCircle, AlertCircle } from "lucide-react";
-import { toast } from "sonner";
+import { Key, CheckCircle, AlertCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -72,7 +70,7 @@ function SecurityItem({
 
 export function SecuritySettings({ user }: SecuritySettingsProps) {
   return (
-    <div className="space-y-3 max-w-2xl">
+    <div className="space-y-3">
       {/* Email Verification */}
       <SecurityItem
         icon={user.emailVerified ? CheckCircle : AlertCircle}
@@ -105,22 +103,6 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
         title="Password"
         description="Change your account password"
         action={<ChangePasswordDialog />}
-      />
-
-      {/* 2FA */}
-      <SecurityItem
-        icon={Shield}
-        title="Two-Factor Authentication"
-        description="Add an extra layer of security"
-        action={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => toast.info("Two-factor authentication coming soon!")}
-          >
-            Enable
-          </Button>
-        }
       />
     </div>
   );
