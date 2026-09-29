@@ -1,3 +1,5 @@
+import "server-only";
+
 import { db } from "@/database";
 import { uuidSchema } from "@/lib/validations/common";
 import {
