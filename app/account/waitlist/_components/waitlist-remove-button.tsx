@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { BellOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { removeFromWaitlist } from "../actions";
+import { removeFromWaitlist } from "../_lib/actions";
 
 interface WaitlistRemoveButtonProps {
   waitlistId: string;

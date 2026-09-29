@@ -1,10 +1,19 @@
 import { requireUserSession } from "@/lib/auth/server";
-import { eq, asc } from "drizzle-orm";
-import { WishlistClient } from "./_components/wishlist-client";
-import { db } from "@/database";
-import { product, wishlist } from "@/database/schemas";
-import { getProductsPrimaryImages } from "@/database/data/products";
-import { Metadata } from "next";
+import { getUserWishlist } from "./_lib/queries";
+import { WishlistClearButton } from "./_components/wishlist-clear-button";
+import { WishlistProductCard } from "./_components/wishlist-product-card";
+import {
+  Empty,
+  EmptyMedia,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from "@/components/ui/empty";
+import { Button } from "@/components/ui/button";
+import { Heart, ShoppingBag } from "lucide-react";
+import Link from "next/link";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "My Wishlist | Anaqa",
@@ -13,45 +22,7 @@ export const metadata: Metadata = {
 
 export default async function WishlistPage() {
   const session = await requireUserSession("/auth/sign-in");
-
-  const items = await db
-    .select({
-      productId: wishlist.productId,
-      createdAt: wishlist.createdAt,
-      product: {
-        id: product.id,
-        name: product.name,
-        slug: product.slug,
-        price: product.price,
-        comparePrice: product.comparePrice,
-        isActive: product.isActive,
-        totalStock: product.totalStock,
-        averageRating: product.averageRating,
-        reviewCount: product.reviewCount,
-      },
-    })
-    .from(wishlist)
-    .innerJoin(product, eq(wishlist.productId, product.id))
-    .where(eq(wishlist.userId, session.user.id))
-    .orderBy(asc(wishlist.createdAt));
-
-  const productIds = items.map((i) => i.productId);
-  const primaryImages = await getProductsPrimaryImages(productIds);
-  const imageMap = new Map(primaryImages.map((img) => [img.productId, img]));
-
-  const wishlistItems = items.map((item) => ({
-    productId: item.productId,
-    createdAt: item.createdAt,
-    product: {
-      ...item.product,
-      price: Number(item.product.price),
-      comparePrice: item.product.comparePrice
-        ? Number(item.product.comparePrice)
-        : null,
-      averageRating: Number(item.product.averageRating),
-      image: imageMap.get(item.productId) ?? null,
-    },
-  }));
+  const items = await getUserWishlist(session.user.id);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -62,7 +33,42 @@ export default async function WishlistPage() {
         </p>
       </div>
 
-      <WishlistClient items={wishlistItems} />
+      {items.length === 0 ? (
+        <Empty>
+          <EmptyMedia variant="icon">
+            <Heart className="h-6 w-6" />
+          </EmptyMedia>
+          <EmptyHeader>
+            <EmptyTitle>Your wishlist is empty</EmptyTitle>
+            <EmptyDescription>
+              Save items you love to your wishlist to easily find them later.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button asChild className="gap-2">
+              <Link href="/shop">
+                <ShoppingBag className="h-4 w-4" />
+                Continue Shopping
+              </Link>
+            </Button>
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              {items.length} {items.length === 1 ? "item" : "items"} saved
+            </p>
+            <WishlistClearButton itemCount={items.length} />
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-5 md:gap-y-10 lg:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
+            {items.map((item) => (
+              <WishlistProductCard key={item.productId} item={item} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

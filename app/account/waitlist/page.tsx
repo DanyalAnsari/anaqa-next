@@ -1,5 +1,4 @@
-import { requireUserSession } from "@/lib/auth/server";
-import { eq, asc, inArray } from "drizzle-orm";
+import { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,14 +11,9 @@ import {
   EmptyContent,
 } from "@/components/ui/empty";
 import { Bell, ShoppingBag } from "lucide-react";
-import { db } from "@/database";
-import { product, productVariant, waitlist } from "@/database/schemas";
-import { getProductsPrimaryImages } from "@/database/data/products";
-import {
-  WaitlistItemCard,
-  type WaitlistItemData,
-} from "./_components/waitlist-item-card";
-import { Metadata } from "next";
+import { requireUserSession } from "@/lib/auth/server";
+import { getUserWaitlist } from "./_lib/queries";
+import { WaitlistItemCard } from "./_components/waitlist-item-card";
 
 export const metadata: Metadata = {
   title: "My Waitlist | Anaqa",
@@ -28,66 +22,7 @@ export const metadata: Metadata = {
 
 export default async function WaitlistPage() {
   const session = await requireUserSession("/auth/sign-in");
-
-  const items = await db
-    .select({
-      id: waitlist.id,
-      email: waitlist.email,
-      productId: waitlist.productId,
-      variantSize: waitlist.variantSize,
-      notified: waitlist.notified,
-      notifiedAt: waitlist.notifiedAt,
-      createdAt: waitlist.createdAt,
-      productName: product.name,
-      productSlug: product.slug,
-      productPrice: product.price,
-      productIsActive: product.isActive,
-    })
-    .from(waitlist)
-    .innerJoin(product, eq(waitlist.productId, product.id))
-    .where(eq(waitlist.userId, session.user.id))
-    .orderBy(asc(waitlist.createdAt));
-
-  const productIds = items.map((item) => item.productId);
-
-  // Fetch current stock for variants the user is waiting on and product images
-  const [variantStocks, primaryImages] = await Promise.all([
-    productIds.length > 0
-      ? db
-          .select({
-            productId: productVariant.productId,
-            size: productVariant.size,
-            stock: productVariant.stock,
-          })
-          .from(productVariant)
-          .where(inArray(productVariant.productId, productIds))
-      : Promise.resolve([]),
-    productIds.length > 0
-      ? getProductsPrimaryImages(productIds)
-      : Promise.resolve([]),
-  ]);
-
-  const stockMap = new Map(
-    variantStocks.map((v) => [`${v.productId}-${v.size}`, v.stock]),
-  );
-
-  const imageMap = new Map(
-    primaryImages.map((img) => [img.productId, img.filePath]),
-  );
-
-  const waitlistItems: WaitlistItemData[] = items.map((item) => {
-    const currentStock =
-      stockMap.get(`${item.productId}-${item.variantSize}`) ?? 0;
-
-    return {
-      ...item,
-      productPrice: Number(item.productPrice),
-      imageUrl: imageMap.get(item.productId) ?? null,
-      imageAlt: item.productName,
-      currentStock,
-      isBackInStock: currentStock > 0,
-    };
-  });
+  const waitlistItems = await getUserWaitlist(session.user.id);
 
   const activeWaitlists = waitlistItems.filter((i) => !i.notified);
   const notifiedWaitlists = waitlistItems.filter((i) => i.notified);
@@ -172,4 +107,3 @@ export default async function WaitlistPage() {
     </div>
   );
 }
-
