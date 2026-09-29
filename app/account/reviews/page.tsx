@@ -1,8 +1,8 @@
 import { requireUserSession } from "@/lib/auth/server";
-import { db } from "@/database";
-import { review, product } from "@/database/schemas";
-import { eq, desc } from "drizzle-orm";
+import { getUserReviews } from "./_lib/queries";
 import { ReviewsClient } from "./_components/client-review";
+import { ReviewStats } from "./_components/review-stats";
+import { ReviewsEmptyState } from "./_components/reviews-empty-state";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -12,47 +12,7 @@ export const metadata: Metadata = {
 
 export default async function ReviewsPage() {
   const session = await requireUserSession("/auth/sign-in");
-
-  const reviews = await db
-    .select({
-      id: review.id,
-      productId: review.productId,
-      orderId: review.orderId,
-      rating: review.rating,
-      title: review.title,
-      comment: review.comment,
-      isVerifiedPurchase: review.isVerifiedPurchase,
-      isApproved: review.isApproved,
-      createdAt: review.createdAt,
-      updatedAt: review.updatedAt,
-      productName: product.name,
-      productSlug: product.slug,
-      productPrice: product.price,
-      productIsActive: product.isActive,
-    })
-    .from(review)
-    .innerJoin(product, eq(review.productId, product.id))
-    .where(eq(review.userId, session.user.id))
-    .orderBy(desc(review.createdAt));
-
-  const serializedReviews = reviews.map((r) => ({
-    id: r.id,
-    productId: r.productId,
-    orderId: r.orderId,
-    rating: r.rating,
-    title: r.title,
-    comment: r.comment,
-    isVerifiedPurchase: r.isVerifiedPurchase,
-    isApproved: r.isApproved,
-    createdAt: r.createdAt,
-    updatedAt: r.updatedAt,
-    productName: r.productName,
-    productSlug: r.productSlug,
-    productPrice: Number(r.productPrice),
-    productIsActive: r.productIsActive,
-    imageUrl: null,
-    imageAlt: r.productName,
-  }));
+  const reviews = await getUserReviews(session.user.id);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -63,7 +23,17 @@ export default async function ReviewsPage() {
         </p>
       </div>
 
-      <ReviewsClient reviews={serializedReviews} />
+      {reviews.length === 0 ? (
+        <ReviewsEmptyState variant="initial" />
+      ) : (
+        <div className="space-y-6">
+          <ReviewStats reviews={reviews} />
+          <ReviewsClient reviews={reviews} />
+        </div>
+      )}
     </div>
   );
 }
+
+
+

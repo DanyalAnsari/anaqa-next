@@ -3,7 +3,6 @@
 import { useEffect, useTransition } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2, Save, Star } from "lucide-react";
 
@@ -26,21 +25,11 @@ import {
 } from "@/components/ui/field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
-import { updateReview } from "../actions";
-
-const reviewFormSchema = z.object({
-  rating: z.number().int().min(1, "Please select a rating").max(5),
-  title: z
-    .string()
-    .min(2, "Title must be at least 2 characters")
-    .max(100, "Title must be under 100 characters"),
-  comment: z
-    .string()
-    .min(10, "Review must be at least 10 characters")
-    .max(1000, "Review must be under 1000 characters"),
-});
-
-type ReviewFormValues = z.infer<typeof reviewFormSchema>;
+import { updateReview } from "../_lib/actions";
+import {
+  updateReviewMutationSchema,
+  type UpdateReviewInput,
+} from "../_lib/validations";
 
 interface ReviewEditDialogProps {
   open: boolean;
@@ -63,8 +52,8 @@ export function ReviewEditDialog({
 }: ReviewEditDialogProps) {
   const [isPending, startTransition] = useTransition();
 
-  const form = useForm<ReviewFormValues>({
-    resolver: zodResolver(reviewFormSchema),
+  const form = useForm<UpdateReviewInput>({
+    resolver: zodResolver(updateReviewMutationSchema),
     mode: "onBlur",
     defaultValues: {
       rating: review.rating,
@@ -85,7 +74,7 @@ export function ReviewEditDialog({
     }
   }, [open, review, form]);
 
-  const handleSubmit = (data: ReviewFormValues) => {
+  const handleSubmit = (data: UpdateReviewInput) => {
     startTransition(async () => {
       const result = await updateReview(review.id, data);
       if (result.success) {

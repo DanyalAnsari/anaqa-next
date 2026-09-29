@@ -34,31 +34,13 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
-import { cn, formatPrice } from "@/lib/utils";
-import { deleteReview } from "../actions";
+import { cn, formatPrice, formatDate } from "@/lib/utils";
+import { deleteReview } from "../_lib/actions";
 import { ReviewEditDialog } from "./review-edit-dialog";
-
-interface ReviewData {
-  id: string;
-  productId: string;
-  orderId: string | null;
-  rating: number;
-  title: string;
-  comment: string;
-  isVerifiedPurchase: boolean;
-  isApproved: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-  productName: string;
-  productSlug: string;
-  productPrice: number;
-  productIsActive: boolean;
-  imageUrl: string | null;
-  imageAlt: string;
-}
+import type { UserReviewDTO } from "../_lib/dto";
 
 interface ReviewCardProps {
-  review: ReviewData;
+  review: UserReviewDTO;
 }
 
 export function ReviewCard({ review: r }: ReviewCardProps) {
@@ -135,7 +117,7 @@ export function ReviewCard({ review: r }: ReviewCardProps) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="h-8 w-8 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                     >
                       <MoreVertical className="h-4 w-4" />
                       <span className="sr-only">Review actions</span>
@@ -223,11 +205,7 @@ export function ReviewCard({ review: r }: ReviewCardProps) {
               {/* Footer */}
               <div className="flex items-center gap-2 mt-3">
                 <p className="text-xs text-muted-foreground">
-                  {new Date(r.createdAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                  {formatDate(r.createdAt)}
                 </p>
                 {wasEdited && (
                   <span className="text-xs text-muted-foreground">
