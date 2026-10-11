@@ -1,6 +1,9 @@
-import { createInsertSchema } from "drizzle-zod";
+import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 import { address } from "@/database/schemas";
+
+export const selectAddressSchema = createSelectSchema(address);
+export type AddressDTO = z.infer<typeof selectAddressSchema>;
 
 export const addressMutationSchema = createInsertSchema(address, {
   label: z.string().trim().min(1).max(50),

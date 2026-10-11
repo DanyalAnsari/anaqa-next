@@ -3,7 +3,12 @@ import "server-only";
 import { db } from "@/database";
 import { review } from "@/database/schemas";
 import { eq, and, desc } from "drizzle-orm";
-import { serializeReviews, type UserReviewDTO } from "./dto";
+import {
+  serializeReviews,
+  serializeRecentReviews,
+  type UserReviewDTO,
+  type RecentReviewDTO,
+} from "./dto";
 
 export async function getUserReviews(userId: string): Promise<UserReviewDTO[]> {
   const reviews = await db.query.review.findMany({
@@ -80,4 +85,48 @@ export async function getReviewById(
     productId: existing.productId,
     productSlug: existing.product.slug,
   };
+}
+
+export { type RecentReviewDTO } from "./dto";
+
+export async function getRecentReviews(
+  userId: string,
+  limit = 3,
+): Promise<RecentReviewDTO[]> {
+  const reviews = await db.query.review.findMany({
+    where: (review, { eq }) => eq(review.userId, userId),
+    orderBy: (review, { desc }) => [desc(review.createdAt)],
+    limit,
+    columns: {
+      id: true,
+      rating: true,
+      title: true,
+      comment: true,
+      isApproved: true,
+      isVerifiedPurchase: true,
+      createdAt: true,
+    },
+    with: {
+      product: {
+        columns: {
+          name: true,
+          slug: true,
+        },
+      },
+    },
+  });
+
+  const rawReviews = reviews.map((r) => ({
+    id: r.id,
+    rating: r.rating,
+    title: r.title,
+    comment: r.comment,
+    isApproved: r.isApproved,
+    isVerifiedPurchase: r.isVerifiedPurchase,
+    createdAt: r.createdAt,
+    productName: r.product.name,
+    productSlug: r.product.slug,
+  }));
+
+  return serializeRecentReviews(rawReviews);
 }

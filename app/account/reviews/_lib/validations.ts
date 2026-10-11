@@ -1,6 +1,8 @@
+import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { review } from "@/database/schemas";
 
-export const updateReviewMutationSchema = z.object({
+export const updateReviewMutationSchema = createInsertSchema(review, {
   rating: z
     .number()
     .int()
@@ -16,6 +18,10 @@ export const updateReviewMutationSchema = z.object({
     .trim()
     .min(10, "Review must be at least 10 characters")
     .max(1000, "Review must be under 1000 characters"),
+}).pick({
+  rating: true,
+  title: true,
+  comment: true,
 });
 
 export type UpdateReviewInput = z.input<typeof updateReviewMutationSchema>;

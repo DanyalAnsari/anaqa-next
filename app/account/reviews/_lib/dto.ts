@@ -24,3 +24,24 @@ export function serializeReviews(data: unknown[]): UserReviewDTO[] {
 export function serializeReview(data: unknown): UserReviewDTO {
   return userReviewDtoSchema.parse(data);
 }
+
+export const recentReviewDtoSchema = baseReviewDtoSchema
+  .pick({
+    rating: true,
+    title: true,
+    comment: true,
+    isApproved: true,
+    isVerifiedPurchase: true,
+    createdAt: true,
+  })
+  .extend({
+    id: z.string(),
+    productName: z.string(),
+    productSlug: z.string(),
+  });
+
+export type RecentReviewDTO = z.infer<typeof recentReviewDtoSchema>;
+
+export function serializeRecentReviews(data: unknown[]): RecentReviewDTO[] {
+  return z.array(recentReviewDtoSchema).parse(data);
+}

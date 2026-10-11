@@ -1,4 +1,3 @@
-// app/account/_components/account-nav.tsx
 "use client";
 
 import { cn } from "@/lib/utils";

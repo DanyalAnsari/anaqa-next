@@ -8,6 +8,7 @@ import { z } from "zod";
  */
 export const selectUserSchema = createSelectSchema(user, {
   id: z.string(), // Allow string IDs (UUIDs or custom string IDs)
+  name: z.string().nullish().transform((val) => val ?? ""),
 });
 
 /**

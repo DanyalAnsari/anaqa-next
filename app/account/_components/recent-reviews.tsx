@@ -1,38 +1,32 @@
-import { db } from "@/database";
-import { review, product } from "@/database/schemas";
-import { eq, desc } from "drizzle-orm";
+import { getRecentReviews } from "@/app/account/reviews/_lib/queries";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import {
+  Empty,
+  EmptyMedia,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyDescription,
+} from "@/components/ui/empty";
 import { MessageSquare, Star, CheckCircle, Clock } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
 export async function RecentReviews({ userId }: { userId: string }) {
-  const reviews = await db
-    .select({
-      id: review.id,
-      rating: review.rating,
-      title: review.title,
-      comment: review.comment,
-      isApproved: review.isApproved,
-      isVerifiedPurchase: review.isVerifiedPurchase,
-      createdAt: review.createdAt,
-      productName: product.name,
-      productSlug: product.slug,
-    })
-    .from(review)
-    .innerJoin(product, eq(review.productId, product.id))
-    .where(eq(review.userId, userId))
-    .orderBy(desc(review.createdAt))
-    .limit(3);
+  const reviews = await getRecentReviews(userId, 3);
 
   if (reviews.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center border border-dashed rounded-xl bg-secondary/20">
-        <MessageSquare className="h-12 w-12 text-muted-foreground/40 mb-3" />
-        <p className="text-sm text-muted-foreground">
-          No reviews yet. Share your experience after receiving your orders.
-        </p>
-      </div>
+      <Empty className="min-h-[180px] py-8">
+        <EmptyMedia variant="icon">
+          <MessageSquare className="h-5 w-5" />
+        </EmptyMedia>
+        <EmptyHeader>
+          <EmptyTitle>No Reviews Yet</EmptyTitle>
+          <EmptyDescription>
+            Share your experience after receiving your orders.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
@@ -91,7 +85,7 @@ export async function RecentReviews({ userId }: { userId: string }) {
               </p>
             </div>
             <p className="text-xs text-muted-foreground shrink-0">
-              {new Date(r.createdAt).toLocaleDateString("en-US", {
+              {formatDate(r.createdAt, {
                 month: "short",
                 day: "numeric",
               })}

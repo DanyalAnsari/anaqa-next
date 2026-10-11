@@ -1,8 +1,7 @@
-"use client";
-
 import Link from "next/link";
 import {
   ArrowRight,
+  Bell,
   Heart,
   MapPin,
   ShoppingBag,
@@ -42,11 +41,17 @@ const quickLinks = [
     href: "/account/reviews",
     icon: Star,
   },
+  {
+    name: "My Waitlist",
+    description: "Items you're waiting to come back in stock",
+    href: "/account/waitlist",
+    icon: Bell,
+  },
 ];
 
 export function QuickLinks() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {quickLinks.map((link) => {
         const Icon = link.icon;
         return (

@@ -50,3 +50,21 @@ export function serializeOrders(orders: unknown[]): OrderDTO[] {
 export function serializeOrderDetail(order: unknown): OrderDetailDTO {
   return orderDetailDtoSchema.parse(order);
 }
+
+export const recentOrderDtoSchema = shopOrderBaseSchema
+  .pick({
+    orderNumber: true,
+    status: true,
+    createdAt: true,
+  })
+  .extend({
+    id: z.string(),
+    total: z.coerce.number(),
+    itemCount: z.number().int().min(0),
+  });
+
+export type RecentOrderDTO = z.infer<typeof recentOrderDtoSchema>;
+
+export function serializeRecentOrders(orders: unknown[]): RecentOrderDTO[] {
+  return z.array(recentOrderDtoSchema).parse(orders);
+}
