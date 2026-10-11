@@ -23,21 +23,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
-import { createCategory, updateCategory } from "../_actions/categories";
-import type { CategoryItem, CategoryOption } from "../_lib/data";
+import { slugify } from "@/lib/utils";
+import { createCategory, updateCategory } from "../_lib/actions";
+import type { CategoryItemDTO, CategoryOptionDTO } from "../_lib/dto";
 
 interface CategoryFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  category?: CategoryItem | null;
-  parentOptions: CategoryOption[];
-}
-
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
+  category?: CategoryItemDTO | null;
+  parentOptions: CategoryOptionDTO[];
 }
 
 export function CategoryFormDialog({

@@ -3,9 +3,9 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { FolderTree, Package } from "lucide-react";
-import type { CategoryItem } from "../_lib/data";
+import type { CategoryItemDTO } from "../_lib/dto";
 
-export const columns: ColumnDef<CategoryItem>[] = [
+export const columns: ColumnDef<CategoryItemDTO>[] = [
   {
     accessorKey: "name",
     header: "Category",

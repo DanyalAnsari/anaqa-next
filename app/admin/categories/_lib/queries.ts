@@ -4,31 +4,17 @@ import { db } from "@/database";
 import { category, product } from "@/database/schemas";
 import { eq, asc, count } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { categorySelectSchema } from "@/lib/validations/select";
+import {
+  type CategoryItemDTO,
+  type CategoryOptionDTO,
+  serializeCategoryItems,
+  serializeCategoryOptions,
+  categorySelectSchema,
+} from "./dto";
 
-export interface CategoryItem {
-  id: string;
-  name: string;
-  slug: string;
-  description: string | null;
-  parentCategoryId: string | null;
-  parentName: string | null;
-  level: number;
-  sortOrder: number;
-  isActive: boolean;
-  productCount: number;
-  createdAt: Date;
-}
-
-export interface CategoryOption {
-  id: string;
-  name: string;
-  level: number;
-}
-
-export async function getCategories(): Promise<CategoryItem[]> {
+export async function getCategories(): Promise<CategoryItemDTO[]> {
   const parentCategory = alias(category, "parent_category");
-  return db
+  const rows = await db
     .select({
       id: category.id,
       name: category.name,
@@ -47,13 +33,18 @@ export async function getCategories(): Promise<CategoryItem[]> {
     .leftJoin(product, eq(product.categoryId, category.id))
     .groupBy(category.id, parentCategory.name)
     .orderBy(asc(category.level), asc(category.sortOrder), asc(category.name));
+
+  return serializeCategoryItems(rows);
 }
-export async function getCategoryOptions(): Promise<CategoryOption[]> {
-  return db
+
+export async function getCategoryOptions(): Promise<CategoryOptionDTO[]> {
+  const rows = await db
     .select({ id: category.id, name: category.name, level: category.level })
     .from(category)
     .where(eq(category.isActive, true))
     .orderBy(asc(category.level), asc(category.name));
+
+  return serializeCategoryOptions(rows);
 }
 
 export async function getCategoryById(id: string) {

@@ -1,4 +1,4 @@
-import { getCategories, getCategoryOptions } from "./_lib/data";
+import { getCategories, getCategoryOptions } from "./_lib/queries";
 import { CategoriesClient } from "./_components/categories-client";
 
 export default async function CategoriesPage() {

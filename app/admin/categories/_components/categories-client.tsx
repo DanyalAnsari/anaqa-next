@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { CategoriesTable } from "./categories-table";
 import { CategoryFormDialog } from "./category-form-dialog";
-import type { CategoryItem, CategoryOption } from "../_lib/data";
+import type { CategoryItemDTO, CategoryOptionDTO } from "../_lib/dto";
 
 interface Props {
-  categories: CategoryItem[];
-  parentOptions: CategoryOption[];
+  categories: CategoryItemDTO[];
+  parentOptions: CategoryOptionDTO[];
 }
 
 export function CategoriesClient({ categories, parentOptions }: Props) {

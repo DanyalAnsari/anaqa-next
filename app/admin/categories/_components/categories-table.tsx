@@ -41,18 +41,18 @@ import {
 } from "lucide-react";
 import { columns } from "./columns";
 import { CategoryFormDialog } from "./category-form-dialog";
-import { deleteCategory, toggleCategoryActive } from "../_actions/categories";
-import type { CategoryItem, CategoryOption } from "../_lib/data";
+import { deleteCategory, toggleCategoryActive } from "../_lib/actions";
+import type { CategoryItemDTO, CategoryOptionDTO } from "../_lib/dto";
 
 interface Props {
-  categories: CategoryItem[];
-  parentOptions: CategoryOption[];
+  categories: CategoryItemDTO[];
+  parentOptions: CategoryOptionDTO[];
 }
 
 export function CategoriesTable({ categories, parentOptions }: Props) {
   const router = useRouter();
-  const [editCat, setEditCat] = useState<CategoryItem | null>(null);
-  const [deleteCat, setDeleteCat] = useState<CategoryItem | null>(null);
+  const [editCat, setEditCat] = useState<CategoryItemDTO | null>(null);
+  const [deleteCat, setDeleteCat] = useState<CategoryItemDTO | null>(null);
   const [loading, setLoading] = useState(false);
 
   const table = useReactTable({
