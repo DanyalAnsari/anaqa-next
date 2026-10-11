@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft } from "lucide-react";
-import { getOrderById, VALID_TRANSITIONS } from "../_lib/data";
+import { getOrderById } from "../_lib/queries";
+import { VALID_TRANSITIONS } from "../_lib/dto";
 import { OrderTimeline } from "../_components/order-timeline";
 import { UpdateStatusForm } from "../_components/update-status-form";
 

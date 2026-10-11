@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Eye } from "lucide-react";
-import type { OrderListItem } from "../_lib/data";
+import type { OrderListItemDTO } from "../_lib/dto";
 
 const statusVariants: Record<
   string,
@@ -44,7 +44,7 @@ function formatDate(date: Date) {
   }).format(date);
 }
 
-export const columns: ColumnDef<OrderListItem>[] = [
+export const columns: ColumnDef<OrderListItemDTO>[] = [
   {
     accessorKey: "orderNumber",
     header: "Order",

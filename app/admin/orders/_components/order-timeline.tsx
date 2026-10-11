@@ -1,5 +1,5 @@
 import { Clock, CheckCircle2, Package, Truck, XCircle } from "lucide-react";
-import type { OrderStatus } from "../_lib/data";
+import type { OrderStatus } from "../_lib/dto";
 
 const STATUS_ICONS: Record<string, typeof Clock> = {
   pending: Clock,

@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { ShoppingBag, Clock, Truck, CheckCircle2 } from "lucide-react";
-import { getOrders, getOrderStats } from "./_lib/data";
+import { getOrders, getOrderStats } from "./_lib/queries";
 import { OrdersTable } from "./_components/orders-table";
 
 interface PageProps {

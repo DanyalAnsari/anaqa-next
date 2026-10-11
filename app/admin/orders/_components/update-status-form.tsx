@@ -14,8 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
-import { updateOrderStatus } from "../_actions/orders";
-import type { OrderStatus } from "../_lib/data";
+import { updateOrderStatus } from "../_lib/actions";
+import type { OrderStatus } from "../_lib/dto";
 
 interface UpdateStatusFormProps {
   orderId: string;
@@ -37,11 +37,11 @@ export function UpdateStatusForm({
     if (!status) return;
     setLoading(true);
     try {
-      const result = await updateOrderStatus(
+      const result = await updateOrderStatus({
         orderId,
-        status as OrderStatus,
-        note || undefined,
-      );
+        status: status as OrderStatus,
+        note: note || undefined,
+      });
       if (result.success) {
         toast.success("Order status updated");
         setStatus("");

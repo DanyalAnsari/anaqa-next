@@ -8,83 +8,16 @@ import {
   user,
 } from "@/database/schemas";
 import { eq, sql, desc, asc, count, ilike, and } from "drizzle-orm";
-
-export type OrderStatus =
-  | "pending"
-  | "confirmed"
-  | "processing"
-  | "shipped"
-  | "delivered"
-  | "cancelled";
-export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
-
-export interface OrderListItem {
-  id: string;
-  orderNumber: string;
-  customerName: string;
-  customerEmail: string;
-  status: OrderStatus;
-  paymentStatus: PaymentStatus;
-  paymentMethod: string;
-  total: number;
-  itemsCount: number;
-  createdAt: Date;
-}
-
-export interface OrderDetail {
-  id: string;
-  orderNumber: string;
-  status: OrderStatus;
-  paymentStatus: PaymentStatus;
-  paymentMethod: string;
-  subtotal: number;
-  shipping: number;
-  discount: number;
-  tax: number;
-  total: number;
-  shippingFullName: string;
-  shippingPhone: string;
-  shippingStreet: string;
-  shippingCity: string;
-  shippingState: string;
-  shippingPostalCode: string;
-  shippingCountry: string;
-  shippingMethod: string;
-  customerNote: string | null;
-  adminNote: string | null;
-  couponCode: string | null;
-  createdAt: Date;
-  customer: {
-    id: string;
-    name: string;
-    email: string;
-    phone: string | null;
-  } | null;
-  items: {
-    id: string;
-    title: string;
-    sizeLabel: string;
-    imageUrl: string | null;
-    quantity: number;
-    unitPrice: number;
-    totalPrice: number;
-  }[];
-  statusHistory: {
-    id: string;
-    status: OrderStatus;
-    note: string | null;
-    occurredAt: Date;
-  }[];
-}
-
-export const VALID_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
-  pending: ["confirmed", "cancelled"],
-  confirmed: ["processing", "cancelled"],
-  processing: ["shipped"],
-  shipped: ["delivered"],
-  delivered: [],
-  cancelled: [],
-};
+import {
+  serializeOrderListItems,
+  serializeOrderDetail,
+  serializeOrderStats,
+  type OrderListItemDTO,
+  type OrderDetailDTO,
+  type OrderStatsDTO,
+  type OrderStatus,
+  type PaymentStatus,
+} from "./dto";
 
 export interface OrdersFilters {
   search?: string;
@@ -94,7 +27,13 @@ export interface OrdersFilters {
   pageSize?: number;
 }
 
-export async function getOrders(filters: OrdersFilters = {}) {
+export async function getOrders(filters: OrdersFilters = {}): Promise<{
+  orders: OrderListItemDTO[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}> {
   const {
     search = "",
     status = "all",
@@ -102,6 +41,7 @@ export async function getOrders(filters: OrdersFilters = {}) {
     page = 1,
     pageSize = 10,
   } = filters;
+
   const conditions = [];
   if (search) conditions.push(ilike(shopOrder.orderNumber, `%${search}%`));
   if (status !== "all")
@@ -110,12 +50,15 @@ export async function getOrders(filters: OrdersFilters = {}) {
     conditions.push(
       eq(shopOrder.paymentStatus, paymentStatus as PaymentStatus),
     );
+
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
   const [{ total }] = await db
     .select({ total: count() })
     .from(shopOrder)
     .where(whereClause);
-  const orders = await db
+
+  const rawOrders = await db
     .select({
       id: shopOrder.id,
       orderNumber: shopOrder.orderNumber,
@@ -136,20 +79,28 @@ export async function getOrders(filters: OrdersFilters = {}) {
     .orderBy(desc(shopOrder.createdAt))
     .limit(pageSize)
     .offset((page - 1) * pageSize);
+
+  const formattedOrders = rawOrders.map((order) => ({
+    ...order,
+    total: Number(order.total),
+  }));
+
   return {
-    orders: orders.map((order) => ({ ...order, total: Number(order.total) })),
+    orders: serializeOrderListItems(formattedOrders),
     total,
     page,
     pageSize,
     totalPages: Math.ceil(total / pageSize),
   };
 }
-export async function getOrderById(id: string): Promise<OrderDetail | null> {
+
+export async function getOrderById(id: string): Promise<OrderDetailDTO | null> {
   const [order] = await db
     .select()
     .from(shopOrder)
     .where(eq(shopOrder.id, id))
     .limit(1);
+
   if (!order) return null;
 
   const [items, history, customerResult] = await Promise.all([
@@ -171,7 +122,7 @@ export async function getOrderById(id: string): Promise<OrderDetail | null> {
       .limit(1),
   ]);
 
-  return {
+  const rawDetail = {
     id: order.id,
     orderNumber: order.orderNumber,
     status: order.status,
@@ -211,9 +162,11 @@ export async function getOrderById(id: string): Promise<OrderDetail | null> {
       occurredAt: h.occurredAt,
     })),
   };
+
+  return serializeOrderDetail(rawDetail);
 }
 
-export async function getOrderStats() {
+export async function getOrderStats(): Promise<OrderStatsDTO> {
   const [stats] = await db
     .select({
       total: count(),
@@ -224,11 +177,11 @@ export async function getOrderStats() {
     })
     .from(shopOrder);
 
-  return {
-    total: stats.total,
-    pending: Number(stats.pending),
-    processing: Number(stats.processing),
-    shipped: Number(stats.shipped),
-    delivered: Number(stats.delivered),
-  };
+  return serializeOrderStats({
+    total: stats?.total ?? 0,
+    pending: Number(stats?.pending ?? 0),
+    processing: Number(stats?.processing ?? 0),
+    shipped: Number(stats?.shipped ?? 0),
+    delivered: Number(stats?.delivered ?? 0),
+  });
 }

@@ -32,10 +32,10 @@ import {
   X,
 } from "lucide-react";
 import { columns } from "./columns";
-import type { OrderListItem } from "../_lib/data";
+import type { OrderListItemDTO } from "../_lib/dto";
 
 interface OrdersTableProps {
-  orders: OrderListItem[];
+  orders: OrderListItemDTO[];
   total: number;
   page: number;
   pageSize: number;
