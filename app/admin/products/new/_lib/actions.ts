@@ -6,17 +6,12 @@ import { product, productVariant } from "@/database/schemas";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/server";
 import { isAppError, ValidationError } from "@/lib/errors";
+import { slugify } from "@/lib/utils";
 import {
   productInputSchema,
   type ProductInput,
 } from "../../_lib/validations";
 import type { ActionResult } from "@/types";
-
-const slugify = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
 
 function revalidateProducts() {
   revalidatePath("/admin/products");

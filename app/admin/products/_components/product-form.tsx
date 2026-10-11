@@ -10,10 +10,12 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   DollarSign,
+  Eye,
   Loader2,
   Package,
   Plus,
   Save,
+  Tag,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -37,9 +39,9 @@ import {
 import {
   Field,
   FieldLabel,
+  FieldDescription,
   FieldError,
 } from "@/components/ui/field";
-import { Separator } from "@/components/ui/separator";
 
 import { SIZES, GENDERS, type ProductInput } from "../_lib/validations";
 import { ProductVariantsSection } from "./product-variants-section";
@@ -212,245 +214,323 @@ export function ProductForm({ product, categories, action }: ProductFormProps) {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          asChild
-          className="h-9 w-9 text-muted-foreground"
-        >
-          <Link href="/admin/products" aria-label="Back to products">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {isEditing ? "Edit Product" : "New Product"}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {isEditing
-              ? "Update details, pricing, and variants for this product."
-              : "Create a new product with pricing, categorization, and inventory variants."}
-          </p>
+    <div className="mx-auto max-w-7xl space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-5">
+        <div className="flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            asChild
+            className="h-9 w-9 text-muted-foreground"
+          >
+            <Link href="/admin/products" aria-label="Back to products">
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+          </Button>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight">
+                {isEditing ? "Edit Product" : "New Product"}
+              </h1>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {isEditing
+                ? "Manage product details, pricing, variants, and storefront visibility."
+                : "Add a new product with multiple variants, images, and catalog categorization."}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 self-end sm:self-auto">
+          <Button
+            type="button"
+            variant="outline"
+            asChild
+            disabled={isPending}
+          >
+            <Link href="/admin/products">Cancel</Link>
+          </Button>
+          <Button
+            type="button"
+            disabled={isPending}
+            onClick={form.handleSubmit(onSubmit)}
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                {isEditing ? "Saving..." : "Creating..."}
+              </>
+            ) : (
+              <>
+                {isEditing ? (
+                  <Save className="mr-2 h-4 w-4" />
+                ) : (
+                  <Plus className="mr-2 h-4 w-4" />
+                )}
+                {isEditing ? "Update Product" : "Create Product"}
+              </>
+            )}
+          </Button>
         </div>
       </div>
 
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        {/* General Information */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Package className="h-4 w-4 text-muted-foreground" />
-              <CardTitle className="text-base font-semibold">
-                General Information
-              </CardTitle>
-            </div>
-            <CardDescription>
-              Basic details about how the product appears to customers.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Field>
-              <FieldLabel htmlFor="product-name">Product Name *</FieldLabel>
-              <Input
-                id="product-name"
-                {...form.register("name")}
-                placeholder="e.g. Pure Silk Embroidered Abaya"
-              />
-              {errors.name && <FieldError>{errors.name.message}</FieldError>}
-            </Field>
+      {/* Main 2-Column Responsive Layout */}
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {/* Left Column: Primary Content (2 cols) */}
+          <div className="space-y-6 lg:col-span-2">
+            {/* General Info */}
+            <Card>
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-2">
+                  <Package className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-base font-semibold">
+                    Product Details
+                  </CardTitle>
+                </div>
+                <CardDescription>
+                  Define the title, tagline, and full customer-facing description.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Field>
+                  <FieldLabel htmlFor="product-name">Product Name *</FieldLabel>
+                  <Input
+                    id="product-name"
+                    {...form.register("name")}
+                    placeholder="e.g. Pure Silk Embroidered Abaya"
+                  />
+                  {errors.name && <FieldError>{errors.name.message}</FieldError>}
+                </Field>
 
-            <Field>
-              <FieldLabel htmlFor="product-short-description">
-                Tagline / Short Summary
-              </FieldLabel>
-              <Input
-                id="product-short-description"
-                {...form.register("shortDescription")}
-                placeholder="Brief summary for listings and product previews"
-              />
-            </Field>
+                <Field>
+                  <FieldLabel htmlFor="product-short-description">
+                    Short Tagline
+                  </FieldLabel>
+                  <Input
+                    id="product-short-description"
+                    {...form.register("shortDescription")}
+                    placeholder="Brief highlight shown on search results and product cards"
+                  />
+                </Field>
 
-            <Field>
-              <FieldLabel htmlFor="product-description">
-                Full Description
-              </FieldLabel>
-              <Textarea
-                id="product-description"
-                {...form.register("description")}
-                placeholder="Detailed garment material, craftsmanship, and styling details..."
-                rows={4}
-              />
-            </Field>
+                <Field>
+                  <FieldLabel htmlFor="product-description">
+                    Full Description
+                  </FieldLabel>
+                  <Textarea
+                    id="product-description"
+                    {...form.register("description")}
+                    placeholder="Detailed craftsmanship, textile composition, fit details, and styling instructions..."
+                    rows={6}
+                  />
+                </Field>
+              </CardContent>
+            </Card>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Field>
-                <FieldLabel>Category *</FieldLabel>
+            {/* Pricing Section */}
+            <Card>
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-2">
+                  <DollarSign className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-base font-semibold">Pricing</CardTitle>
+                </div>
+                <CardDescription>
+                  Set base retail price and compare-at discount anchor in SAR.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Field>
+                    <FieldLabel htmlFor="product-price">
+                      Retail Price (SAR) *
+                    </FieldLabel>
+                    <Input
+                      id="product-price"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      {...form.register("price")}
+                      placeholder="0.00"
+                    />
+                    {errors.price && <FieldError>{errors.price.message}</FieldError>}
+                  </Field>
+
+                  <Field>
+                    <FieldLabel htmlFor="product-compare-price">
+                      Compare-at Price (SAR)
+                    </FieldLabel>
+                    <Input
+                      id="product-compare-price"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      {...form.register("comparePrice")}
+                      placeholder="Original undiscounted price"
+                    />
+                    <FieldDescription className="text-xs">
+                      Optional strikethrough price to highlight promotions.
+                    </FieldDescription>
+                  </Field>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Variants & Media Section */}
+            <ProductVariantsSection
+              form={form}
+              fieldArray={fieldArray}
+            />
+          </div>
+
+          {/* Right Column: Taxonomy, Status & Settings (1 col) */}
+          <div className="space-y-6">
+            {/* Status & Visibility */}
+            <Card>
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-2">
+                  <Eye className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-base font-semibold">
+                    Visibility & Status
+                  </CardTitle>
+                </div>
+                <CardDescription>
+                  Storefront discoverability and catalog publishing.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
                 <Controller
                   control={form.control}
-                  name="categoryId"
+                  name="isActive"
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select category..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>
-                            {c.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <div className="flex items-center justify-between rounded-lg border p-3.5 bg-muted/20">
+                      <div className="space-y-0.5">
+                        <p className="font-medium text-sm">Active</p>
+                        <p className="text-xs text-muted-foreground">
+                          Publish product live to store
+                        </p>
+                      </div>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </div>
                   )}
                 />
-                {errors.categoryId && (
-                  <FieldError>{errors.categoryId.message}</FieldError>
-                )}
-              </Field>
 
-              <Field>
-                <FieldLabel>Target Audience *</FieldLabel>
                 <Controller
                   control={form.control}
-                  name="gender"
+                  name="isFeatured"
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {GENDERS.map((g) => (
-                          <SelectItem key={g} value={g} className="capitalize">
-                            {g}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <div className="flex items-center justify-between rounded-lg border p-3.5 bg-muted/20">
+                      <div className="space-y-0.5">
+                        <p className="font-medium text-sm">Featured</p>
+                        <p className="text-xs text-muted-foreground">
+                          Pin to storefront collections
+                        </p>
+                      </div>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </div>
                   )}
                 />
-              </Field>
+              </CardContent>
+            </Card>
 
-              <Field>
-                <FieldLabel htmlFor="product-tags">
-                  Tags (comma-separated)
-                </FieldLabel>
-                <Input
-                  id="product-tags"
-                  {...form.register("tags")}
-                  placeholder="modest, summer, silk"
-                />
-              </Field>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Pricing */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
-              <CardTitle className="text-base font-semibold">Pricing</CardTitle>
-            </div>
-            <CardDescription>
-              Set selling and comparison price points in SAR.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field>
-                <FieldLabel htmlFor="product-price">
-                  Retail Price (SAR) *
-                </FieldLabel>
-                <Input
-                  id="product-price"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  {...form.register("price")}
-                  placeholder="0.00"
-                />
-                {errors.price && <FieldError>{errors.price.message}</FieldError>}
-              </Field>
-
-              <Field>
-                <FieldLabel htmlFor="product-compare-price">
-                  Compare-at Price (SAR)
-                </FieldLabel>
-                <Input
-                  id="product-compare-price"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  {...form.register("comparePrice")}
-                  placeholder="Original price for showing discounts"
-                />
-              </Field>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Status & Visibility */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base font-semibold">
-              Visibility & Status
-            </CardTitle>
-            <CardDescription>
-              Control catalog discoverability and storefront promotion.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Controller
-              control={form.control}
-              name="isActive"
-              render={({ field }) => (
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <p className="font-medium text-sm">Active</p>
-                    <p className="text-xs text-muted-foreground">
-                      Visible in shop listings and search results.
-                    </p>
-                  </div>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
+            {/* Organization & Categorization */}
+            <Card>
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-2">
+                  <Tag className="h-4 w-4 text-muted-foreground" />
+                  <CardTitle className="text-base font-semibold">
+                    Organization
+                  </CardTitle>
                 </div>
-              )}
-            />
-
-            <Controller
-              control={form.control}
-              name="isFeatured"
-              render={({ field }) => (
-                <div className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <p className="font-medium text-sm">Featured</p>
-                    <p className="text-xs text-muted-foreground">
-                      Highlighted on homepage collections.
-                    </p>
-                  </div>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
+                <CardDescription>
+                  Target audience, category taxonomy, and search tags.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Field>
+                  <FieldLabel>Category *</FieldLabel>
+                  <Controller
+                    control={form.control}
+                    name="categoryId"
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select category..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {categories.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>
+                              {c.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
                   />
-                </div>
-              )}
-            />
-          </CardContent>
-        </Card>
+                  {errors.categoryId && (
+                    <FieldError>{errors.categoryId.message}</FieldError>
+                  )}
+                </Field>
 
-        {/* Variants & Inventory */}
-        <ProductVariantsSection
-          form={form}
-          fieldArray={fieldArray}
-        />
+                <Field>
+                  <FieldLabel>Target Audience *</FieldLabel>
+                  <Controller
+                    control={form.control}
+                    name="gender"
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {GENDERS.map((g) => (
+                            <SelectItem
+                              key={g}
+                              value={g}
+                              className="capitalize"
+                            >
+                              {g}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </Field>
 
-        <Separator />
+                <Field>
+                  <FieldLabel htmlFor="product-tags">
+                    Tags (comma-separated)
+                  </FieldLabel>
+                  <Input
+                    id="product-tags"
+                    {...form.register("tags")}
+                    placeholder="e.g. silk, embroidered, abaya"
+                  />
+                  <FieldDescription className="text-xs">
+                    Assists with storefront filter discovery and search.
+                  </FieldDescription>
+                </Field>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
 
-        <div className="flex items-center justify-end gap-3 pb-8">
+        {/* Sticky Mobile/Desktop Footer Action Bar */}
+        <div className="mt-8 flex items-center justify-end gap-3 border-t pt-5 pb-8">
           <Button
             type="button"
             variant="outline"
