@@ -3,7 +3,7 @@ import { ReactNode } from "react";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartStoreProvider } from "./cart-store-provider";
-import { getServerSession } from "@/lib/actions";
+import { getServerSession } from "@/lib/auth/server";
 import { getCartData } from "@/database/data/cart";
 import { defaultInitialCartState } from "@/stores/cartStore";
 

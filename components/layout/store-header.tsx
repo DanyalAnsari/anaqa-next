@@ -11,8 +11,8 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
 import { BRAND } from "@/constants";
-import { getServerSession } from "@/lib/actions";
 import { CartButton } from "./cart-button";
+import { getServerSession } from "@/lib/auth/server";
 
 const navigation = [
   { name: "Shop", href: "/shop" },
