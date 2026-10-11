@@ -12,11 +12,26 @@ import {
   productVariant,
 } from "@/database/schemas";
 import { getServerSession } from "@/lib/auth/server";
-import {
-  reviewMutationSchema,
-  waitlistMutationSchema,
-  wishlistMutationSchema,
-} from "@/lib/validations/account";
+import { z } from "zod";
+import { uuidSchema } from "@/lib/validations/common";
+
+import { sizeEnum } from "@/database/schemas/enums";
+
+const wishlistMutationSchema = z.object({
+  productId: uuidSchema,
+});
+
+const waitlistMutationSchema = z.object({
+  productId: uuidSchema,
+  variantSize: z.enum(sizeEnum.enumValues),
+});
+
+const reviewMutationSchema = z.object({
+  productId: uuidSchema,
+  rating: z.number().int().min(1).max(5),
+  title: z.string().trim().min(2).max(100),
+  comment: z.string().trim().min(10).max(1_000),
+});
 
 type ActionResult = { success: true } | { success: false; error: string };
 

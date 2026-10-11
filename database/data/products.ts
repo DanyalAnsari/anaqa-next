@@ -1,3 +1,5 @@
+import "server-only";
+
 import { and, desc, eq, inArray, SQL } from "drizzle-orm";
 import { db } from "..";
 import { product, productVariant } from "../schemas";

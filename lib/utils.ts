@@ -45,3 +45,25 @@ export const calculateDiscountPercent = (
   if (comparePrice <= price) return 0;
   return Math.round(((comparePrice - price) / comparePrice) * 100);
 };
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function formatCompactNumber(number: number): string {
+  return new Intl.NumberFormat("en-US", {
+    notation: "compact",
+    compactDisplay: "short",
+  }).format(number);
+}
+
+export function truncate(text: string, length = 50): string {
+  if (text.length <= length) return text;
+  return text.slice(0, length) + "...";
+}
+

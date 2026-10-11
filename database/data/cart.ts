@@ -1,9 +1,24 @@
+import "server-only";
+
 import { cache } from "react";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/database";
 import { cart, cartItem, product, productVariant } from "@/database/schemas";
 import { getProductsPrimaryImages } from "./products";
-import type { CartItemData } from "@/app/(store)/cart/_lib/types";
+
+export interface CartItemData {
+  id: string;
+  productId: string;
+  size: string;
+  quantity: number;
+  price: number;
+  productName: string;
+  productSlug: string;
+  productIsActive: boolean;
+  currentStock: number;
+  imageFilePath: string | null;
+  imageAlt: string;
+}
 
 export interface CartData {
   items: CartItemData[];

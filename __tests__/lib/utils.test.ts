@@ -5,6 +5,9 @@ import {
   getInitials,
   formatDate,
   calculateDiscountPercent,
+  slugify,
+  formatCompactNumber,
+  truncate,
 } from "@/lib/utils";
 
 describe("lib/utils", () => {
@@ -31,8 +34,11 @@ describe("lib/utils", () => {
       expect(getInitials("Danyal Ansari")).toBe("DA");
       expect(getInitials("Sara")).toBe("S");
       expect(getInitials("John Middle Doe")).toBe("JD");
+      expect(getInitials("John   Doe")).toBe("JD");
       expect(getInitials("")).toBe("?");
       expect(getInitials("   ")).toBe("?");
+      expect(getInitials(null)).toBe("?");
+      expect(getInitials(undefined)).toBe("?");
     });
   });
 
@@ -52,6 +58,28 @@ describe("lib/utils", () => {
       expect(calculateDiscountPercent(100, 100)).toBe(0);
       expect(calculateDiscountPercent(120, 100)).toBe(0);
       expect(calculateDiscountPercent(100, null)).toBe(0);
+    });
+  });
+
+  describe("slugify", () => {
+    it("converts text into URL-friendly kebab-case slugs", () => {
+      expect(slugify("Summer Luxury Silk")).toBe("summer-luxury-silk");
+      expect(slugify("  Women's Abaya & Kaftan!  ")).toBe("womens-abaya-kaftan");
+      expect(slugify("Multiple   Spaces and---Dashes")).toBe("multiple-spaces-and-dashes");
+    });
+  });
+
+  describe("formatCompactNumber", () => {
+    it("formats thousands and millions concisely", () => {
+      expect(formatCompactNumber(1200)).toBe("1.2K");
+      expect(formatCompactNumber(450)).toBe("450");
+    });
+  });
+
+  describe("truncate", () => {
+    it("truncates strings exceeding specified length", () => {
+      expect(truncate("Hello world", 5)).toBe("Hello...");
+      expect(truncate("Hello", 10)).toBe("Hello");
     });
   });
 });

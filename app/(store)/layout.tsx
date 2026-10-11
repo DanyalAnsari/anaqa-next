@@ -3,7 +3,7 @@ import { StoreHeader } from "@/components/layout/store-header";
 import { StoreFooter } from "@/components/layout/store-footer";
 import { CartDrawer } from "@/components/shared/cart-drawer";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getServerSession } from "@/lib/actions";
+import { getServerSession } from "@/lib/auth/server";
 
 export default function StoreLayout({
   children,
