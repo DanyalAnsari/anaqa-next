@@ -29,7 +29,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@/components/ui/toggle-group";
-import type { ChartDataPoint } from "../_lib/data";
+import type { ChartDataPointDTO } from "../_lib/dto";
 
 const chartConfig = {
   revenue: {
@@ -43,18 +43,13 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 interface ChartAreaInteractiveProps {
-  data: ChartDataPoint[];
+  data: ChartDataPointDTO[];
 }
 
 export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
   const isMobile = useIsMobile();
-  const [timeRange, setTimeRange] = React.useState("90d");
-
-  React.useEffect(() => {
-    if (isMobile) {
-      setTimeRange("7d");
-    }
-  }, [isMobile]);
+  const [selectedTimeRange, setSelectedTimeRange] = React.useState<string>();
+  const timeRange = selectedTimeRange ?? (isMobile ? "7d" : "90d");
 
   const filteredData = React.useMemo(() => {
     if (!data.length) return [];
@@ -89,7 +84,7 @@ export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
             type="single"
             value={timeRange}
             onValueChange={(val) => {
-              if (val) setTimeRange(val);
+              if (val) setSelectedTimeRange(val);
             }}
             variant="outline"
             className="hidden *:data-[slot=toggle-group-item]:px-4! @[767px]/card:flex"
@@ -98,7 +93,7 @@ export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
             <ToggleGroupItem value="30d">Last 30 days</ToggleGroupItem>
             <ToggleGroupItem value="7d">Last 7 days</ToggleGroupItem>
           </ToggleGroup>
-          <Select value={timeRange} onValueChange={setTimeRange}>
+          <Select value={timeRange} onValueChange={setSelectedTimeRange}>
             <SelectTrigger
               className="flex w-36 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
               size="sm"
@@ -123,7 +118,7 @@ export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         <ChartContainer
           config={chartConfig}
-          className="aspect-auto h-[260px] w-full"
+          className="aspect-auto h-65 w-full"
         >
           <AreaChart data={filteredData}>
             <defs>

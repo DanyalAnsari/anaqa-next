@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import {
   Breadcrumb,
@@ -13,10 +12,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { getInitials } from "@/lib/utils";
-import type { UserDTO } from "@/lib/auth/dto";
 
-export function AdminHeader({ user }: { user: UserDTO }) {
+export function AdminHeader() {
   const pathname = usePathname();
 
   const pageTitle = (() => {
@@ -47,12 +44,6 @@ export function AdminHeader({ user }: { user: UserDTO }) {
         </Breadcrumb>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
-          <Avatar className="size-8">
-            <AvatarImage src={user.image ?? undefined} alt={user.name} />
-            <AvatarFallback className="text-xs">
-              {getInitials(user.name)}
-            </AvatarFallback>
-          </Avatar>
         </div>
       </div>
     </header>

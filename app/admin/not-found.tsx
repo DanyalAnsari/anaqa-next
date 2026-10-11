@@ -1,18 +1,34 @@
 import Link from "next/link";
+import { FileQuestion } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 
 export default function AdminNotFound() {
   return (
-    <div className="flex min-h-96 flex-col items-center justify-center gap-5 text-center">
-      <div>
-        <h1 className="text-2xl font-semibold">Not found</h1>
-        <p className="text-muted-foreground">
-          The requested admin resource does not exist.
-        </p>
-      </div>
-      <Button asChild>
-        <Link href="/admin">Dashboard</Link>
-      </Button>
+    <div className="flex min-h-96 items-center justify-center">
+      <Empty className="border border-dashed">
+        <EmptyMedia variant="icon">
+          <FileQuestion className="size-5" />
+        </EmptyMedia>
+        <EmptyHeader>
+          <EmptyTitle>Not found</EmptyTitle>
+          <EmptyDescription>
+            The requested admin resource does not exist.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button asChild>
+            <Link href="/admin">Dashboard</Link>
+          </Button>
+        </EmptyContent>
+      </Empty>
     </div>
   );
 }

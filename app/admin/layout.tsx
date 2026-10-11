@@ -1,14 +1,14 @@
-import { Suspense } from "react";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import AdminSidebar from "./_components/admin-sidebar";
-import { AsyncAdminHeader } from "./_components/async-admin-header";
-import { AdminHeaderSkeleton } from "./_components/admin-header-skeleton";
+import { AdminSidebar } from "./_components/admin-sidebar";
+import { AdminHeader } from "./_components/admin-header";
+import { requireAdmin } from "@/lib/auth/server";
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await requireAdmin();
   return (
     <SidebarProvider
       style={
@@ -20,12 +20,8 @@ export default function AdminLayout({
     >
       <AdminSidebar variant="inset" />
       <SidebarInset>
-        <Suspense fallback={<AdminHeaderSkeleton />}>
-          <AsyncAdminHeader />
-        </Suspense>
-        <div className="flex flex-1 flex-col">
-          <main className="flex-1 overflow-auto p-4 lg:p-6">{children}</main>
-        </div>
+        <AdminHeader />
+        <div className="flex-1 overflow-auto p-4 lg:p-6">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -7,14 +7,21 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import { MoreHorizontal, Eye } from "lucide-react";
-import type { RecentOrder } from "../_lib/data";
+import { formatPrice } from "@/lib/utils";
+import type { RecentOrderDTO } from "../_lib/dto";
 
 const statusVariants: Record<
-  RecentOrder["status"],
+  RecentOrderDTO["status"],
   "default" | "secondary" | "destructive" | "outline"
 > = {
   pending: "secondary",
@@ -26,7 +33,7 @@ const statusVariants: Record<
 };
 
 const paymentVariants: Record<
-  RecentOrder["paymentStatus"],
+  RecentOrderDTO["paymentStatus"],
   "default" | "secondary" | "destructive" | "outline"
 > = {
   pending: "secondary",
@@ -34,13 +41,6 @@ const paymentVariants: Record<
   failed: "destructive",
   refunded: "outline",
 };
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "SAR",
-  }).format(amount);
-}
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-US", {
@@ -50,7 +50,7 @@ function formatDate(date: Date) {
   }).format(date);
 }
 
-export const columns: ColumnDef<RecentOrder>[] = [
+export const columns: ColumnDef<RecentOrderDTO>[] = [
   {
     accessorKey: "orderNumber",
     header: "Order",
@@ -67,12 +67,40 @@ export const columns: ColumnDef<RecentOrder>[] = [
     accessorKey: "customerName",
     header: "Customer",
     cell: ({ row }) => (
-      <div>
-        <p className="font-medium">{row.original.customerName}</p>
-        <p className="text-xs text-muted-foreground">
-          {row.original.customerEmail}
-        </p>
-      </div>
+      <HoverCard>
+        <HoverCardTrigger asChild>
+          <div className="cursor-pointer">
+            <p className="font-medium hover:underline">
+              {row.original.customerName}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {row.original.customerEmail}
+            </p>
+          </div>
+        </HoverCardTrigger>
+        <HoverCardContent className="w-64" align="start">
+          <div className="flex flex-col gap-1.5">
+            <h4 className="text-sm font-semibold">
+              {row.original.customerName}
+            </h4>
+            <p className="text-xs text-muted-foreground">
+              {row.original.customerEmail}
+            </p>
+            <div className="mt-2 flex items-center justify-between border-t pt-2 text-xs text-muted-foreground">
+              <span>Items in order:</span>
+              <span className="font-medium text-foreground">
+                {row.original.itemsCount}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>Order total:</span>
+              <span className="font-medium text-foreground">
+                {formatPrice(row.original.total)}
+              </span>
+            </div>
+          </div>
+        </HoverCardContent>
+      </HoverCard>
     ),
   },
   {
@@ -122,7 +150,7 @@ export const columns: ColumnDef<RecentOrder>[] = [
     header: () => <div className="text-right">Total</div>,
     cell: ({ row }) => (
       <div className="text-right font-medium">
-        {formatCurrency(row.original.total)}
+        {formatPrice(row.original.total)}
       </div>
     ),
   },
@@ -131,17 +159,19 @@ export const columns: ColumnDef<RecentOrder>[] = [
     cell: ({ row }) => (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8">
-            <MoreHorizontal className="h-4 w-4" />
+          <Button variant="ghost" size="icon" className="size-8">
+            <MoreHorizontal />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem asChild>
-            <Link href={`/admin/orders/${row.original.id}`}>
-              <Eye className="h-4 w-4 mr-2" />
-              View Details
-            </Link>
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuItem asChild>
+              <Link href={`/admin/orders/${row.original.id}`}>
+                <Eye />
+                View Details
+              </Link>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
     ),

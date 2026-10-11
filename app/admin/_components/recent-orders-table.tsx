@@ -13,11 +13,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { ShoppingBag } from "lucide-react";
 import { columns } from "./columns";
-import type { RecentOrder } from "../_lib/data";
+import type { RecentOrderDTO } from "../_lib/dto";
 
 interface RecentOrdersTableProps {
-  orders: RecentOrder[];
+  orders: RecentOrderDTO[];
 }
 
 export function RecentOrdersTable({ orders }: RecentOrdersTableProps) {
@@ -59,8 +67,18 @@ export function RecentOrdersTable({ orders }: RecentOrdersTableProps) {
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
-                No orders yet.
+              <TableCell colSpan={columns.length} className="p-0">
+                <Empty className="border-0 py-8">
+                  <EmptyMedia variant="icon">
+                    <ShoppingBag className="size-5" />
+                  </EmptyMedia>
+                  <EmptyHeader>
+                    <EmptyTitle>No orders yet</EmptyTitle>
+                    <EmptyDescription>
+                      When customers place orders, they will appear here.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
               </TableCell>
             </TableRow>
           )}
