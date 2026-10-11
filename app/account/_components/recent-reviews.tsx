@@ -16,7 +16,7 @@ export async function RecentReviews({ userId }: { userId: string }) {
 
   if (reviews.length === 0) {
     return (
-      <Empty className="min-h-[180px] py-8">
+      <Empty className="min-h-45 py-8">
         <EmptyMedia variant="icon">
           <MessageSquare className="h-5 w-5" />
         </EmptyMedia>
