@@ -12,22 +12,14 @@ import {
 } from "@/database/schemas";
 import { eq, sql, count, desc } from "drizzle-orm";
 import { headers } from "next/headers";
-
-export interface Customer {
-  id: string;
-  name: string;
-  email: string;
-  image: string | null;
-  phone: string | null;
-  role: string;
-  banned: boolean;
-  banReason: string | null;
-  banExpires: Date | null;
-  emailVerified: boolean;
-  createdAt: Date;
-  ordersCount: number;
-  totalSpent: number;
-}
+import {
+  serializeCustomerItems,
+  serializeCustomerStats,
+  serializeCustomerDetail,
+  type CustomerItemDTO,
+  type CustomerStatsDTO,
+  type CustomerDetailDTO,
+} from "./dto";
 
 export interface CustomersFilters {
   search?: string;
@@ -39,47 +31,13 @@ export interface CustomersFilters {
   sortDirection?: "asc" | "desc";
 }
 
-export interface CustomerDetail {
-  id: string;
-  name: string;
-  email: string;
-  image: string | null;
-  phone: string | null;
-  role: string;
-  banned: boolean;
-  banReason: string | null;
-  banExpires: Date | null;
-  emailVerified: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-  ordersCount: number;
-  totalSpent: number;
-  addresses: {
-    id: string;
-    label: string;
-    fullName: string;
-    phone: string;
-    street: string;
-    city: string;
-    state: string;
-    postalCode: string;
-    country: string;
-    isDefault: boolean;
-  }[];
-  recentOrders: {
-    id: string;
-    orderNumber: string;
-    status: string;
-    paymentStatus: string;
-    total: number;
-    itemsCount: number;
-    createdAt: Date;
-  }[];
-  reviewsCount: number;
-  wishlistCount: number;
-}
-
-export async function getCustomers(filters: CustomersFilters = {}) {
+export async function getCustomers(filters: CustomersFilters = {}): Promise<{
+  customers: CustomerItemDTO[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}> {
   const {
     search = "",
     status = "all",
@@ -90,7 +48,6 @@ export async function getCustomers(filters: CustomersFilters = {}) {
     sortDirection = "desc",
   } = filters;
 
-  // Use better-auth listUsers API
   const response = await auth.api.listUsers({
     headers: await headers(),
     query: {
@@ -121,7 +78,6 @@ export async function getCustomers(filters: CustomersFilters = {}) {
     },
   });
 
-  // Get order stats for each user
   const userIds = response.users.map((u) => u.id);
 
   const orderStats =
@@ -142,14 +98,14 @@ export async function getCustomers(filters: CustomersFilters = {}) {
 
   const statsMap = new Map(orderStats.map((s) => [s.userId, s]));
 
-  const customers: Customer[] = response.users.map((u) => {
+  const rawCustomers = response.users.map((u) => {
     const stats = statsMap.get(u.id);
     return {
       id: u.id,
       name: u.name,
       email: u.email,
       image: u.image ?? null,
-      phone: (u as any).phone ?? null,
+      phone: (u as { phone?: string | null }).phone ?? null,
       role: u.role ?? "customer",
       banned: u.banned ?? false,
       banReason: u.banReason ?? null,
@@ -162,7 +118,7 @@ export async function getCustomers(filters: CustomersFilters = {}) {
   });
 
   return {
-    customers,
+    customers: serializeCustomerItems(rawCustomers),
     total: response.total,
     page,
     pageSize,
@@ -170,7 +126,7 @@ export async function getCustomers(filters: CustomersFilters = {}) {
   };
 }
 
-export async function getCustomerStats() {
+export async function getCustomerStats(): Promise<CustomerStatsDTO> {
   const [stats] = await db
     .select({
       total: count(),
@@ -181,13 +137,13 @@ export async function getCustomerStats() {
     })
     .from(user);
 
-  return {
-    total: stats.total,
-    active: Number(stats.active),
-    banned: Number(stats.banned),
-    verified: Number(stats.verified),
-    admins: Number(stats.admins),
-  };
+  return serializeCustomerStats({
+    total: stats?.total ?? 0,
+    active: Number(stats?.active ?? 0),
+    banned: Number(stats?.banned ?? 0),
+    verified: Number(stats?.verified ?? 0),
+    admins: Number(stats?.admins ?? 0),
+  });
 }
 
 export async function getCustomerById(id: string) {
@@ -198,7 +154,6 @@ export async function getCustomerById(id: string) {
 
   if (!response) return null;
 
-  // Get order stats
   const [orderStats] = await db
     .select({
       ordersCount: count().as("ordersCount"),
@@ -212,7 +167,7 @@ export async function getCustomerById(id: string) {
 
   return {
     ...response,
-    phone: (response as any).phone ?? null,
+    phone: (response as { phone?: string | null }).phone ?? null,
     ordersCount: Number(orderStats?.ordersCount ?? 0),
     totalSpent: Number(orderStats?.totalSpent ?? 0),
   };
@@ -220,7 +175,7 @@ export async function getCustomerById(id: string) {
 
 export async function getCustomerDetail(
   id: string,
-): Promise<CustomerDetail | null> {
+): Promise<CustomerDetailDTO | null> {
   const [userData] = await db
     .select()
     .from(user)
@@ -274,7 +229,8 @@ export async function getCustomerDetail(
     ...order,
     total: Number(order.total),
   }));
-  return {
+
+  return serializeCustomerDetail({
     id: userData.id,
     name: userData.name,
     email: userData.email,
@@ -304,5 +260,5 @@ export async function getCustomerDetail(
     recentOrders: ordersWithItems,
     reviewsCount: reviewsResult[0]?.count ?? 0,
     wishlistCount: wishlistResult[0]?.count ?? 0,
-  };
+  });
 }

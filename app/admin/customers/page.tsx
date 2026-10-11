@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { getCustomers, getCustomerStats } from "./_lib/data";
+import { getCustomers, getCustomerStats } from "./_lib/queries";
 import { CustomersTable } from "./_components/customers-table";
 import { StatsCards } from "./_components/stats-cards";
 

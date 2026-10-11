@@ -13,7 +13,7 @@ import {
   Star,
   Ban,
 } from "lucide-react";
-import type { CustomerDetail } from "../../_lib/data";
+import type { CustomerDetailDTO } from "../../_lib/dto";
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-US", {
@@ -41,7 +41,7 @@ function getInitials(name: string, email: string) {
   return email.substring(0, 2).toUpperCase();
 }
 
-export function CustomerInfo({ customer }: { customer: CustomerDetail }) {
+export function CustomerInfo({ customer }: { customer: CustomerDetailDTO }) {
   return (
     <div className="space-y-6">
       {/* Profile Card */}

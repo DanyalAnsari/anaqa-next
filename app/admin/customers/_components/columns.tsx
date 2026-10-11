@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ShieldCheck, Clock, ShoppingBag } from "lucide-react";
 import { UserActions } from "./user-actions";
-import type { Customer } from "../_lib/data";
+import type { CustomerItemDTO } from "../_lib/dto";
 
 function getInitials(name: string, email: string) {
   if (name) {
@@ -33,7 +33,7 @@ function formatCurrency(amount: number) {
   }).format(amount);
 }
 
-export const columns: ColumnDef<Customer>[] = [
+export const columns: ColumnDef<CustomerItemDTO>[] = [
   {
     accessorKey: "name",
     header: "Customer",

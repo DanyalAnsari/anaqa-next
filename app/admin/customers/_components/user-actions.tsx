@@ -51,11 +51,11 @@ import {
   LogOut,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { updateCustomerRole } from "../_actions/customers";
-import type { Customer } from "../_lib/data";
+import { updateCustomerRole } from "../_lib/actions";
+import type { CustomerItemDTO } from "../_lib/dto";
 
 interface UserActionsProps {
-  customer: Customer;
+  customer: CustomerItemDTO;
 }
 
 export function UserActions({ customer }: UserActionsProps) {
@@ -68,7 +68,9 @@ export function UserActions({ customer }: UserActionsProps) {
 
   const [banReason, setBanReason] = useState("");
   const [banDuration, setBanDuration] = useState("permanent");
-  const [newRole, setNewRole] = useState(customer.role);
+  const [newRole, setNewRole] = useState<"customer" | "admin">(
+    customer.role === "admin" ? "admin" : "customer",
+  );
   const [newPassword, setNewPassword] = useState("");
 
   async function handleAction(action: () => Promise<void>, successMsg: string) {
@@ -288,7 +290,10 @@ export function UserActions({ customer }: UserActionsProps) {
           </DialogHeader>
           <div className="py-4">
             <Label>Role</Label>
-            <Select value={newRole} onValueChange={setNewRole}>
+            <Select
+              value={newRole}
+              onValueChange={(val) => setNewRole(val as "customer" | "admin")}
+            >
               <SelectTrigger className="mt-2">
                 <SelectValue />
               </SelectTrigger>

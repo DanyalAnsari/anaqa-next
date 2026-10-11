@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { getCustomerDetail } from "../_lib/data";
+import { getCustomerDetail } from "../_lib/queries";
 import { CustomerInfo } from "./_components/customer-info";
 import { CustomerOrders } from "./_components/customer-orders";
 import { CustomerActions } from "./_components/customer-actions";

@@ -26,10 +26,10 @@ import {
 } from "@/components/ui/select";
 import { ChevronLeft, ChevronRight, Search, Users, X } from "lucide-react";
 import { columns } from "./columns";
-import type { Customer } from "../_lib/data";
+import type { CustomerItemDTO } from "../_lib/dto";
 
 interface CustomersTableProps {
-  customers: Customer[];
+  customers: CustomerItemDTO[];
   total: number;
   page: number;
   pageSize: number;
