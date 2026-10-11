@@ -54,11 +54,11 @@ import {
 } from "lucide-react";
 import { columns } from "./columns";
 import { CouponFormDialog } from "./coupon-form-dialog";
-import { deleteCoupon, toggleCouponActive } from "../_actions/coupons";
-import type { CouponItem } from "../_lib/data";
+import { deleteCoupon, toggleCouponActive } from "../_lib/actions";
+import type { CouponItemDTO } from "../_lib/dto";
 
 interface Props {
-  coupons: CouponItem[];
+  coupons: CouponItemDTO[];
   total: number;
   page: number;
   pageSize: number;
@@ -75,8 +75,8 @@ export function CouponsTable({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
-  const [editItem, setEditItem] = useState<CouponItem | null>(null);
-  const [deleteItem, setDeleteItem] = useState<CouponItem | null>(null);
+  const [editItem, setEditItem] = useState<CouponItemDTO | null>(null);
+  const [deleteItem, setDeleteItem] = useState<CouponItemDTO | null>(null);
   const [loading, setLoading] = useState(false);
 
   function updateParams(updates: Record<string, string | undefined>) {

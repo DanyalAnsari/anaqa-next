@@ -23,13 +23,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
-import { createCoupon, updateCoupon } from "../_actions/coupons";
-import type { CouponItem } from "../_lib/data";
+import { createCoupon, updateCoupon } from "../_lib/actions";
+import type { CouponItemDTO } from "../_lib/dto";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  coupon?: CouponItem | null;
+  coupon?: CouponItemDTO | null;
 }
 
 function formatDateForInput(date: Date) {

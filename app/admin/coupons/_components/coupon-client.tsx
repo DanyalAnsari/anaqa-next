@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { CouponsTable } from "./coupons-table";
 import { CouponFormDialog } from "./coupon-form-dialog";
-import type { CouponItem } from "../_lib/data";
+import type { CouponItemDTO } from "../_lib/dto";
 
 interface Props {
-  coupons: CouponItem[];
+  coupons: CouponItemDTO[];
   total: number;
   page: number;
   pageSize: number;

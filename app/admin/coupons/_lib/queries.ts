@@ -3,31 +3,13 @@ import "server-only";
 import { db } from "@/database";
 import { coupon, couponUsage, user } from "@/database/schemas";
 import { eq, desc, count, ilike, and, gte, lte } from "drizzle-orm";
-import { couponSelectSchema } from "@/lib/validations/select";
-
-export interface CouponItem {
-  id: string;
-  code: string;
-  description: string | null;
-  discountType: "percentage" | "fixed";
-  discountValue: number;
-  minimumPurchase: number | null;
-  maximumDiscount: number | null;
-  usageLimit: number;
-  usedCount: number;
-  perUserLimit: number;
-  validFrom: Date;
-  validUntil: Date;
-  isActive: boolean;
-  createdAt: Date;
-}
-
-export interface CouponUsageItem {
-  id: string;
-  userName: string;
-  userEmail: string;
-  usedAt: Date;
-}
+import {
+  couponSelectSchema,
+  serializeCouponItems,
+  serializeCouponUsages,
+  type CouponItemDTO,
+  type CouponUsageItemDTO,
+} from "./dto";
 
 export interface CouponsFilters {
   search?: string;
@@ -36,7 +18,13 @@ export interface CouponsFilters {
   pageSize?: number;
 }
 
-export async function getCoupons(filters: CouponsFilters = {}) {
+export async function getCoupons(filters: CouponsFilters = {}): Promise<{
+  coupons: CouponItemDTO[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}> {
   const { search = "", status = "all", page = 1, pageSize = 10 } = filters;
 
   const conditions = [];
@@ -56,7 +44,7 @@ export async function getCoupons(filters: CouponsFilters = {}) {
     .from(coupon)
     .where(whereClause);
 
-  const coupons = await db
+  const rows = await db
     .select()
     .from(coupon)
     .where(whereClause)
@@ -64,23 +52,25 @@ export async function getCoupons(filters: CouponsFilters = {}) {
     .limit(pageSize)
     .offset((page - 1) * pageSize);
 
+  const formattedRows = rows.map((c) => ({
+    id: c.id,
+    code: c.code,
+    description: c.description,
+    discountType: c.discountType,
+    discountValue: Number(c.discountValue),
+    minimumPurchase: c.minimumPurchase ? Number(c.minimumPurchase) : null,
+    maximumDiscount: c.maximumDiscount ? Number(c.maximumDiscount) : null,
+    usageLimit: c.usageLimit,
+    usedCount: c.usedCount,
+    perUserLimit: c.perUserLimit,
+    validFrom: c.validFrom,
+    validUntil: c.validUntil,
+    isActive: c.isActive,
+    createdAt: c.createdAt,
+  }));
+
   return {
-    coupons: coupons.map((c) => ({
-      id: c.id,
-      code: c.code,
-      description: c.description,
-      discountType: c.discountType,
-      discountValue: Number(c.discountValue),
-      minimumPurchase: c.minimumPurchase ? Number(c.minimumPurchase) : null,
-      maximumDiscount: c.maximumDiscount ? Number(c.maximumDiscount) : null,
-      usageLimit: c.usageLimit,
-      usedCount: c.usedCount,
-      perUserLimit: c.perUserLimit,
-      validFrom: c.validFrom,
-      validUntil: c.validUntil,
-      isActive: c.isActive,
-      createdAt: c.createdAt,
-    })),
+    coupons: serializeCouponItems(formattedRows),
     total,
     page,
     pageSize,
@@ -94,12 +84,13 @@ export async function getCouponById(id: string) {
     .from(coupon)
     .where(eq(coupon.id, id))
     .limit(1);
+
   return row ? couponSelectSchema.parse(row) : null;
 }
 
 export async function getCouponUsage(
   couponId: string,
-): Promise<CouponUsageItem[]> {
+): Promise<CouponUsageItemDTO[]> {
   const usages = await db
     .select({
       id: couponUsage.id,
@@ -111,10 +102,13 @@ export async function getCouponUsage(
     .leftJoin(user, eq(user.id, couponUsage.userId))
     .where(eq(couponUsage.couponId, couponId))
     .orderBy(desc(couponUsage.usedAt));
-  return usages.map((item) => ({
+
+  const formattedUsages = usages.map((item) => ({
     id: item.id,
     userName: item.userName ?? "Unknown",
     userEmail: item.userEmail ?? "",
     usedAt: item.usedAt,
   }));
+
+  return serializeCouponUsages(formattedUsages);
 }

@@ -2,7 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
-import type { CouponItem } from "../_lib/data";
+import type { CouponItemDTO } from "../_lib/dto";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("en-US", {
@@ -20,7 +20,7 @@ function formatDate(date: Date) {
   }).format(date);
 }
 
-export const columns: ColumnDef<CouponItem>[] = [
+export const columns: ColumnDef<CouponItemDTO>[] = [
   {
     accessorKey: "code",
     header: "Code",

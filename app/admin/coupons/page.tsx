@@ -1,4 +1,4 @@
-import { getCoupons } from "./_lib/data";
+import { getCoupons } from "./_lib/queries";
 import { CouponsClient } from "./_components/coupon-client";
 
 interface PageProps {
