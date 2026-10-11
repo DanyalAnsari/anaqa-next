@@ -112,13 +112,13 @@ export function ShopContent({
           />
 
           {/* View Toggle */}
-          <div className="hidden sm:flex items-center border rounded-md">
+          <div className="hidden sm:flex items-center border border-border/80 rounded-full p-0.5 bg-secondary/20">
             <Button
               variant="ghost"
               size="icon"
               className={cn(
-                "rounded-none rounded-l-md",
-                viewMode === "grid" && "bg-secondary",
+                "rounded-full h-8 w-8",
+                viewMode === "grid" && "bg-background text-foreground shadow-xs",
               )}
               onClick={() => setViewMode("grid")}
               aria-label="Grid view"
@@ -129,8 +129,8 @@ export function ShopContent({
               variant="ghost"
               size="icon"
               className={cn(
-                "rounded-none rounded-r-md",
-                viewMode === "list" && "bg-secondary",
+                "rounded-full h-8 w-8",
+                viewMode === "list" && "bg-background text-foreground shadow-xs",
               )}
               onClick={() => setViewMode("list")}
               aria-label="List view"
@@ -144,7 +144,7 @@ export function ShopContent({
             value={currentParams.sort || "newest"}
             onValueChange={handleSortChange}
           >
-            <SelectTrigger className="w-[180px] bg-background/50">
+            <SelectTrigger className="w-[180px] bg-background/50 rounded-full">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>

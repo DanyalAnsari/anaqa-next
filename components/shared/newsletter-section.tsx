@@ -5,6 +5,9 @@ import { eq } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { revalidatePath } from "next/cache";
 
+import Waves from "@/components/ui/waves";
+import ShinyText from "@/components/ui/shiny-text";
+
 const newsletterInsertSchema = createInsertSchema(newsletter, {
   email: (schema) => schema.email("Enter a valid email address."),
 }).pick({ email: true });
@@ -55,8 +58,20 @@ export function NewsletterSection() {
   }
 
   return (
-    <section className="relative overflow-hidden">
-      <div className="absolute inset-0 surface-2" />
+    <section className="relative overflow-hidden bg-background">
+      <div className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-30">
+        <Waves
+          lineColor="rgba(212, 175, 55, 0.22)"
+          accentColor="rgba(212, 175, 55, 0.45)"
+          backgroundColor="transparent"
+          speed={0.8}
+          amplitude={28}
+          spacing={16}
+          mouseInteraction={true}
+          mouseRadius={120}
+          mouseStrength={0.5}
+        />
+      </div>
       <div
         className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
         aria-hidden
@@ -83,7 +98,12 @@ export function NewsletterSection() {
             className="text-2xl md:text-3xl lg:text-4xl font-medium leading-[1.15] tracking-tight mb-4"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            Stay in the Loop
+            <ShinyText
+              text="Stay in the Loop"
+              className="font-serif font-medium"
+              shineColor="rgba(212, 175, 55, 0.95)"
+              speed={3}
+            />
           </h2>
 
           <p className="text-sm md:text-base text-muted-foreground leading-[1.75] mb-10 max-w-sm mx-auto">

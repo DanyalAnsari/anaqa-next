@@ -44,7 +44,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
 
       {/* Name */}
       <div>
-        <h1 className="text-2xl md:text-3xl font-medium">{product.name}</h1>
+        <h1 className="text-2xl md:text-3xl font-medium font-serif">{product.name}</h1>
         {product.shortDescription && (
           <p className="text-muted-foreground mt-1">
             {product.shortDescription}
@@ -86,7 +86,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
       </div>
 
       {/* Trust Badges */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-2">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-secondary/30 border border-border/40">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Truck className="h-4 w-4 shrink-0" />
           <span>Free shipping over 200 SAR</span>

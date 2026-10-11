@@ -178,14 +178,14 @@ export function ProductGallery({
       )}
 
       {displayedImages.length === 0 ? (
-        <div className="aspect-[3/4] bg-secondary rounded-lg flex items-center justify-center">
+        <div className="aspect-[3/4] bg-secondary rounded-2xl flex items-center justify-center">
           <Package className="h-16 w-16 text-muted-foreground/20" />
         </div>
       ) : (
         <>
           {/* Main Image */}
           <div
-            className="relative aspect-[3/4] bg-secondary rounded-lg overflow-hidden group"
+            className="relative aspect-[3/4] bg-secondary rounded-2xl overflow-hidden group shadow-xs"
             onKeyDown={handleKeyDown}
             tabIndex={0}
             role="region"
@@ -231,7 +231,7 @@ export function ProductGallery({
                     alt={selectedImage.altText || productTitle}
                     width={1200}
                     height={1600}
-                    className="w-full h-auto rounded-lg"
+                    className="w-full h-auto rounded-2xl"
                   />
                 )}
               </DialogContent>
@@ -274,7 +274,7 @@ export function ProductGallery({
                   key={image.id}
                   onClick={() => setSelectedIndex(index)}
                   className={cn(
-                    "relative shrink-0 w-20 h-20 rounded-md overflow-hidden border-2 transition-all",
+                    "relative shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all",
                     selectedIndex === index
                       ? "border-foreground"
                       : "border-transparent hover:border-foreground/50",

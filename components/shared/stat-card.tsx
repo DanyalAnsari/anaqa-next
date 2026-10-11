@@ -1,14 +1,8 @@
 import { type LucideIcon, TrendingDown, TrendingUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import SpotlightCard from "@/components/ui/spotlight-card";
 
 export interface StatCardProps {
   label: string;
@@ -89,13 +83,18 @@ export function StatCard({
   const isPositive = typeof change === "number" && change >= 0;
 
   return (
-    <Card
+    <SpotlightCard
       className={cn(
-        "@container/card bg-linear-to-t from-primary/5 to-card shadow-xs dark:bg-card",
+        "relative rounded-xl border border-border/60 bg-card p-0 transition-shadow hover:shadow-md",
         className
       )}
+      spotlightColor="rgba(212, 175, 55, 0.18)"
     >
-      <CardHeader>
+      <div
+        className={cn(
+          "@container/card bg-linear-to-t from-primary/5 to-card p-6 shadow-xs dark:bg-card rounded-[inherit]"
+        )}
+      >
         <div className="flex items-center justify-between gap-2">
           <CardDescription className="flex items-center gap-1.5 font-medium">
             {Icon && <Icon className="size-4 text-muted-foreground" />}
@@ -105,11 +104,11 @@ export function StatCard({
             <Sparkline data={sparkline} />
           )}
         </div>
-        <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+        <div className="mt-2 text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
           {value}
-        </CardTitle>
+        </div>
         {typeof change === "number" && (
-          <CardAction>
+          <div className="mt-1">
             {hasChange ? (
               <Badge variant="outline" className="gap-1 font-mono text-xs">
                 {isPositive ? (
@@ -124,29 +123,29 @@ export function StatCard({
                 0%
               </Badge>
             )}
-          </CardAction>
+          </div>
         )}
-      </CardHeader>
-      {(description || changeLabel) && (
-        <CardFooter className="flex-col items-start gap-1 pt-0 text-sm">
-          {changeLabel ? (
-            <div className="line-clamp-1 flex items-center gap-1.5 font-medium text-xs">
-              {changeLabel}
-              {typeof change === "number" && hasChange && (
-                isPositive ? (
-                  <TrendingUp className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                ) : (
-                  <TrendingDown className="size-3.5 text-rose-600 dark:text-rose-400" />
-                )
-              )}
-            </div>
-          ) : null}
-          {description && (
-            <div className="text-muted-foreground text-xs">{description}</div>
-          )}
-        </CardFooter>
-      )}
-    </Card>
+        {(description || changeLabel) && (
+          <div className="mt-4 flex flex-col items-start gap-1 text-sm border-t border-border/40 pt-3">
+            {changeLabel ? (
+              <div className="line-clamp-1 flex items-center gap-1.5 font-medium text-xs">
+                {changeLabel}
+                {typeof change === "number" && hasChange && (
+                  isPositive ? (
+                    <TrendingUp className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                  ) : (
+                    <TrendingDown className="size-3.5 text-rose-600 dark:text-rose-400" />
+                  )
+                )}
+              </div>
+            ) : null}
+            {description && (
+              <div className="text-muted-foreground text-xs">{description}</div>
+            )}
+          </div>
+        )}
+      </div>
+    </SpotlightCard>
   );
 }
 

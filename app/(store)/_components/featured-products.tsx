@@ -87,7 +87,7 @@ export async function FeaturedProducts() {
           <Button
             variant="outline"
             size="lg"
-            className="h-13 rounded-none px-14 text-[11px] tracking-widest uppercase group"
+            className="h-13 rounded-full px-14 text-[11px] tracking-widest uppercase group border-border/60 hover:border-foreground/40 hover:bg-background/80 shadow-xs transition-all"
             asChild
           >
             <Link href="/shop">

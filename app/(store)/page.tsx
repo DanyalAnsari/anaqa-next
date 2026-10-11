@@ -14,6 +14,17 @@ import { NewsletterSection } from "@/components/shared/newsletter-section";
 import { CategoryGrid } from "./_components/category-grid";
 import { FeaturedCollections } from "./_components/featured-collections";
 import { FeaturedProducts } from "./_components/featured-products";
+import ShinyText from "@/components/ui/shiny-text";
+import SpotlightCard from "@/components/ui/spotlight-card";
+import Magnet from "@/components/ui/magnet";
+import BlurText from "@/components/ui/blur-text";
+import Aurora from "@/components/ui/aurora";
+import { CountUp } from "@/components/ui/count-up";
+import { ScrollVelocity } from "@/components/ui/scroll-velocity";
+import { RotatingText } from "@/components/ui/rotating-text";
+import { StarBorder } from "@/components/ui/star-border";
+import { CardSwap, Card } from "@/components/ui/card-swap";
+import { BorderGlow } from "@/components/ui/border-glow";
 
 const valueProps = [
   {
@@ -52,39 +63,80 @@ export default function HomePage() {
             {/* Season label */}
             <div className="flex items-center gap-3 mb-10 animate-fade-up">
               <span className="block w-8 h-px bg-gold" />
-              <span className="overline">Spring Â· Summer 2024</span>
+              <ShinyText
+                text="Spring · Summer 2024"
+                className="overline text-foreground/80 tracking-[0.2em]"
+                shineColor="rgba(212, 175, 55, 0.9)"
+                speed={4}
+              />
             </div>
 
             {/* Headline — fluid type, no breakpoint jumps */}
             <h1 className="text-[clamp(2.6rem,5.8vw,5.2rem)] leading-[1.05] tracking-[-0.035em] font-medium text-foreground mb-8 animate-fade-up delay-150 font-serif">
               Elegance{" "}
-              <em className="not-italic text-gradient-editorial">Refined</em>
+              <ShinyText
+                text="Refined"
+                className="font-serif italic font-normal"
+                shineColor="rgba(212, 175, 55, 0.95)"
+                speed={3}
+              />
               <br />
-              for the Modern
-              <br className="hidden xl:block" /> Woman
+              for the{" "}
+              <RotatingText
+                texts={[
+                  "Modern Woman",
+                  "Timeless Muse",
+                  "Discerning Spirit",
+                  "Refined Soul",
+                ]}
+                mainClassName="text-gold inline-flex overflow-hidden py-0.5 justify-start font-serif font-normal"
+                staggerFrom="last"
+                initial={{ y: "100%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: "-120%", opacity: 0 }}
+                staggerDuration={0.02}
+                splitLevelClassName="overflow-hidden"
+                transition={{ type: "spring", damping: 28, stiffness: 350 }}
+                rotationInterval={3600}
+              />
             </h1>
 
-            {/* Subhead */}
-            <p className="text-base md:text-lg text-muted-foreground leading-[1.8] max-w-[36ch] mb-10 animate-fade-up delay-225">
-              A curated wardrobe of premium modest fashion — each piece
-              conceived with intention, worn with grace.
-            </p>
+            {/* Subhead with smooth BlurText reveal */}
+            <div className="max-w-[36ch] mb-10">
+              <BlurText
+                text="A curated wardrobe of premium modest fashion — each piece conceived with intention, worn with grace."
+                delay={80}
+                animateBy="words"
+                direction="bottom"
+                className="text-base md:text-lg text-muted-foreground leading-[1.8]"
+              />
+            </div>
 
             {/* CTAs */}
             <div className="flex flex-wrap items-center gap-5 animate-fade-up delay-300">
-              <Button
-                asChild
-                size="lg"
-                className="h-13 px-10 text-[11px] tracking-widest uppercase font-medium rounded-none group"
-              >
-                <Link href="/shop">
-                  Shop Collection
-                  <ArrowRight className="ml-2.5 h-4 w-4 group-hover:translate-x-1.5 transition-transform duration-300" />
-                </Link>
-              </Button>
+              <Magnet padding={50} magnetStrength={3}>
+                <StarBorder
+                  as="div"
+                  color="rgba(212, 175, 55, 0.85)"
+                  trailColor="rgba(212, 175, 55, 0.25)"
+                  duration={4000}
+                  className="rounded-full p-0 inline-block overflow-hidden shadow-luxury-sm"
+                >
+                  <Button
+                    asChild
+                    size="lg"
+                    className="h-13 px-10 text-[11px] tracking-widest uppercase font-medium rounded-full group bg-foreground text-background hover:bg-foreground/90 transition-all"
+                  >
+                    <Link href="/shop">
+                      Shop Collection
+                      <ArrowRight className="ml-2.5 h-4 w-4 group-hover:translate-x-1.5 transition-transform duration-300" />
+                    </Link>
+                  </Button>
+                </StarBorder>
+              </Magnet>
               <Link
                 href="/collections"
-                className="inline-flex items-center gap-2 text-[11px] tracking-widest uppercase text-muted-foreground hover:text-foreground transition-colors duration-300 group"
+                className="inline-flex items-center gap-2 text-[11px] tracking-widest uppercase text-muted-foreground hover:text-foreground transition-all duration-300 group px-6 py-3.5 rounded-full border border-border/50 hover:border-foreground/30 hover:bg-secondary/40"
               >
                 View Lookbook
                 <ArrowUpRight className="h-3 w-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
@@ -94,20 +146,30 @@ export default function HomePage() {
 
           {/* Bottom stats strip */}
           <div className="hidden lg:flex items-center gap-10 pt-8 border-t border-border/50 animate-fade-up delay-450">
-            {[
-              ["200+", "Styles"],
-              ["98%", "Satisfaction"],
-              ["50K+", "Happy Customers"],
-            ].map(([stat, label]) => (
-              <div key={label}>
-                <p className="text-2xl font-medium tracking-[-0.02em] font-serif">
-                  {stat}
-                </p>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mt-1">
-                  {label}
-                </p>
-              </div>
-            ))}
+            <div>
+              <p className="text-2xl font-medium tracking-[-0.02em] font-serif">
+                <CountUp to={200} duration={2} />+
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mt-1">
+                Styles
+              </p>
+            </div>
+            <div>
+              <p className="text-2xl font-medium tracking-[-0.02em] font-serif">
+                <CountUp to={98} duration={2} />%
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mt-1">
+                Satisfaction
+              </p>
+            </div>
+            <div>
+              <p className="text-2xl font-medium tracking-[-0.02em] font-serif">
+                <CountUp to={50} duration={2} />K+
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground mt-1">
+                Happy Customers
+              </p>
+            </div>
           </div>
         </div>
 
@@ -117,61 +179,54 @@ export default function HomePage() {
           {/* Bleed edge into left column */}
           <div className="absolute inset-y-0 left-0 w-24 bg-linear-to-r from-background to-transparent" />
 
-          {/* Floating detail card — editorial touch */}
-          <div className="absolute bottom-14 left-14 glass px-5 py-4 max-w-50 animate-fade-up delay-600">
-            <p className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground mb-1">
-              New Arrival
-            </p>
+          {/* Floating detail card — editorial touch with BorderGlow */}
+          <BorderGlow
+            className="absolute bottom-14 left-14 glass-luxury px-6 py-5 max-w-56 animate-fade-up delay-600 rounded-2xl border border-gold/30 shadow-luxury-md"
+            glowColor="40 90% 70%"
+            glowIntensity={1.2}
+            glowRadius={30}
+            backgroundColor="transparent"
+          >
+            <ShinyText
+              text="New Arrival"
+              className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground mb-1 block"
+              shineColor="rgba(212, 175, 55, 0.9)"
+              speed={3}
+            />
             <p className="text-sm font-medium leading-snug font-serif">
               Linen Abaya Collection
             </p>
             <p className="text-xs text-muted-foreground mt-1">From 349 SAR</p>
-          </div>
+          </BorderGlow>
         </div>
 
         {/* ── Mobile hero image ── */}
-        <div className="lg:hidden h-[55vw] min-h-65 bg-cover bg-center bg-[url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=900&q=80')]">
+        <div className="lg:hidden h-[55vw] min-h-65 mx-4 my-2 rounded-2xl overflow-hidden bg-cover bg-center bg-[url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=900&q=80')]">
           <div className="h-full bg-linear-to-t from-background/60 to-transparent" />
         </div>
       </section>
 
-      {/* 02 Â· MARQUEE Thin, animated, luxurious motion.*/}
-
+      {/* 02 · MARQUEE ScrollVelocity dynamic velocity marquee */}
       <div className="border-y border-border/40 surface-2 overflow-hidden py-3">
-        <div className="flex animate-marquee whitespace-nowrap">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-12 px-12">
-              {[
-                "Free Shipping Over 200 SAR",
-                "Premium Modest Fashion",
-                "30-Day Easy Returns",
-                "Ethically Sourced",
-                "Secure Payment",
-                "New Arrivals Weekly",
-              ].map((text) => (
-                <span
-                  key={text}
-                  className="flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70"
-                >
-                  <span className="w-1 h-1 rounded-full bg-gold/60 shrink-0" />
-                  {text}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
+        <ScrollVelocity
+          texts={[
+            "Free Shipping Over 200 SAR • Premium Modest Fashion • 30-Day Easy Returns • Ethically Sourced • New Arrivals Weekly •",
+          ]}
+          velocity={22}
+          className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground/80 font-medium py-1"
+        />
       </div>
 
       <Suspense
         fallback={
-          <section className="editorial-spacing">
+          <section className="py-12 md:py-16 lg:py-20">
             <div className="container-wide">
               <Skeleton className="mb-12 h-10 w-56" />
-              <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-                <Skeleton className="h-120 lg:h-165" />
-                <div className="grid gap-4">
-                  <Skeleton className="h-57.5 lg:h-80" />
-                  <Skeleton className="h-57.5 lg:h-80" />
+              <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr] lg:h-[560px]">
+                <Skeleton className="h-full min-h-[360px]" />
+                <div className="grid grid-rows-2 gap-4 h-full">
+                  <Skeleton className="h-full min-h-[220px]" />
+                  <Skeleton className="h-full min-h-[220px]" />
                 </div>
               </div>
             </div>
@@ -207,12 +262,15 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Right â€” large quote */}
+            {/* Right — large quote */}
             <blockquote className="text-[clamp(1.5rem,3.2vw,2.5rem)] leading-tight tracking-[-0.015em] font-medium font-serif italic">
               &ldquo;Every woman deserves clothing that{" "}
-              <span className="not-italic text-gradient-editorial">
-                honours her grace
-              </span>{" "}
+              <ShinyText
+                text="honours her grace"
+                className="not-italic font-serif font-normal"
+                shineColor="rgba(212, 175, 55, 0.95)"
+                speed={3.5}
+              />{" "}
               without asking her to choose between faith and fashion.&rdquo;
             </blockquote>
           </div>
@@ -237,18 +295,25 @@ export default function HomePage() {
       </Suspense>
 
       {/* 
-          06 Â· EDITORIAL BANNER
-          Full-bleed. Split: image left, dark panel right.
+          06 · EDITORIAL BANNER
+          Full-bleed. Split: image left, dark panel right with rounded-3xl.
        */}
-      <section className="relative min-h-140 lg:min-h-160 grid lg:grid-cols-2 overflow-hidden">
+      <section className="relative min-h-140 lg:min-h-160 grid lg:grid-cols-2 overflow-hidden mx-4 sm:mx-6 lg:mx-8 my-8 md:my-14 rounded-3xl border border-border/40 shadow-luxury-md">
         {/* Image half */}
         <div className="relative min-h-75 lg:min-h-0">
           <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[2s] ease-luxury hover:scale-[1.03] bg-[url('https://images.unsplash.com/photo-1558171813-4c088753af8f?w=1200&q=85')]" />
         </div>
 
-        {/* Dark content half */}
-        <div className="relative flex items-center bg-foreground px-8 md:px-14 lg:px-20 py-16 lg:py-20">
-          <div className="max-w-md space-y-6">
+        {/* Dark content half with subtle Aurora ambient lighting */}
+        <div className="relative flex items-center bg-foreground px-8 md:px-14 lg:px-20 py-16 lg:py-20 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none opacity-20">
+            <Aurora
+              colorStops={["#d4af37", "#f59e0b", "#3b82f6"]}
+              amplitude={1.2}
+              speed={0.6}
+            />
+          </div>
+          <div className="relative z-10 max-w-md space-y-6">
             <div className="flex items-center gap-3">
               <span className="h-px w-8 bg-gold" />
               <span className="text-[11px] uppercase tracking-[0.18em] text-background/40 font-medium">
@@ -265,27 +330,27 @@ export default function HomePage() {
               Versatile, elegant, designed to last.
             </p>
 
-            <Link
-              href="/collections/essentials"
-              className="inline-flex items-center gap-3 text-[11px] tracking-[0.12em] uppercase text-background group pt-2"
-            >
-              <span className="border-b border-background/25 pb-0.5 group-hover:border-background/60 transition-colors duration-300">
-                Shop Essentials
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1.5 transition-transform duration-300" />
-            </Link>
+            <Magnet padding={40} magnetStrength={3}>
+              <Link
+                href="/collections/essentials"
+                className="inline-flex items-center gap-3 text-[11px] tracking-[0.12em] uppercase text-background group px-6 py-3 rounded-full border border-background/25 hover:border-background/60 hover:bg-background/10 transition-all"
+              >
+                <span>Shop Essentials</span>
+                <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1.5 transition-transform duration-300" />
+              </Link>
+            </Magnet>
           </div>
         </div>
       </section>
 
       <Suspense
         fallback={
-          <section className="editorial-spacing">
+          <section className="py-12 md:py-16">
             <div className="container-wide">
               <Skeleton className="mb-12 h-10 w-56" />
               <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                 {Array.from({ length: 4 }).map((_, index) => (
-                  <Skeleton key={index} className="aspect-3/4" />
+                  <Skeleton key={index} className="aspect-3/4 rounded-2xl" />
                 ))}
               </div>
             </div>
@@ -300,13 +365,14 @@ export default function HomePage() {
        */}
       <section className="py-14 md:py-18 border-y border-border/40 surface-2">
         <div className="container-wide">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-6 lg:gap-14">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {valueProps.map((prop) => {
               const Icon = prop.icon;
               return (
-                <div
+                <SpotlightCard
                   key={prop.title}
-                  className="group flex flex-col items-center text-center gap-3.5 animate-fade-up"
+                  className="group flex flex-col items-center text-center gap-3.5 p-6 rounded-2xl border border-border/50 bg-background/50 hover:border-gold/30 transition-all shadow-xs hover:shadow-sm"
+                  spotlightColor="rgba(212, 175, 55, 0.25)"
                 >
                   <div className="relative">
                     <Icon className="h-5 w-5 text-muted-foreground group-hover:text-gold transition-colors duration-300" />
@@ -316,11 +382,11 @@ export default function HomePage() {
                     <h3 className="text-[13px] font-medium tracking-wide mb-1">
                       {prop.title}
                     </h3>
-                    <p className="text-[11px] text-muted-foreground leading-[1.6] hidden sm:block">
+                    <p className="text-[11px] text-muted-foreground leading-[1.6]">
                       {prop.description}
                     </p>
                   </div>
-                </div>
+                </SpotlightCard>
               );
             })}
           </div>
@@ -328,50 +394,129 @@ export default function HomePage() {
       </section>
 
       {/* 
-          09 · TESTIMONIAL
+          09 · TESTIMONIALS (Interactive CardSwap Deck)
        */}
-      <section className="editorial-spacing-lg">
+      <section className="editorial-spacing-lg border-t border-border/40">
         <div className="container-wide">
-          <div className="grid md:grid-cols-[220px_1fr] gap-10 md:gap-16 items-start">
-            {/* Left — attribution */}
+          <div className="grid lg:grid-cols-[340px_1fr] gap-12 lg:gap-16 items-center">
+            {/* Left — attribution & rating */}
             <div className="space-y-5">
               <div className="flex items-center gap-3">
                 <span className="hairline-gold" />
-                <span className="overline">Testimonial</span>
+                <span className="overline">Client Voices</span>
               </div>
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-full bg-linear-to-br from-gold-muted to-secondary border border-border/50 shadow-luxury-sm shrink-0" />
-                <div>
-                  <p className="text-sm font-medium">Sarah M.</p>
-                  <p className="text-[10px] text-muted-foreground tracking-[0.14em] uppercase mt-0.5">
-                    Verified Customer
-                  </p>
+              <h2 className="text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.15] font-medium font-serif tracking-tight">
+                Worn & Loved{" "}
+                <ShinyText
+                  text="Worldwide"
+                  className="font-serif italic font-normal"
+                  shineColor="rgba(212, 175, 55, 0.95)"
+                  speed={3}
+                />
+              </h2>
+              <p className="text-sm text-muted-foreground leading-[1.8] max-w-[34ch]">
+                Reflections from patrons who embrace our commitment to modest silhouettes, couture tailoring, and enduring grace.
+              </p>
+              <div className="flex items-center gap-3 pt-2">
+                <div className="flex gap-0.5">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <span key={i} className="text-gold text-sm">
+                      ★
+                    </span>
+                  ))}
                 </div>
-              </div>
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <span key={i} className="text-gold text-xs">
-                    ★
-                  </span>
-                ))}
+                <span className="text-xs text-muted-foreground font-medium">
+                  4.9 / 5 Rating (3,200+ Patrons)
+                </span>
               </div>
             </div>
 
-            {/* Right — quote */}
-            <div className="relative">
-              <div
-                className="absolute -top-10 -left-6 text-[7rem] leading-none text-gold/8 pointer-events-none select-none font-serif"
-                aria-hidden
+            {/* Right — Interactive CardSwap deck */}
+            <div className="flex justify-center lg:justify-end min-h-[300px]">
+              <CardSwap
+                width={480}
+                height={230}
+                cardDistance={36}
+                verticalDistance={18}
+                delay={4500}
+                autoplay={true}
+                className="max-w-full"
               >
-                &ldquo;
-              </div>
-              <blockquote className="relative text-[clamp(1.4rem,2.8vw,2.3rem)] leading-[1.3] tracking-[-0.015em] font-medium font-serif italic">
-                Anāqa has completely transformed my wardrobe. The quality is
-                exceptional — I love how each piece makes me feel{" "}
-                <span className="not-italic text-gradient-editorial">
-                  elegant and confident.
-                </span>
-              </blockquote>
+                <Card className="p-6 md:p-7 flex flex-col justify-between border border-border/60 bg-card/90 backdrop-blur-sm shadow-luxury-md rounded-lg">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex gap-0.5">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <span key={i} className="text-gold text-xs">★</span>
+                        ))}
+                      </div>
+                      <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Riyadh</span>
+                    </div>
+                    <blockquote className="text-base md:text-lg font-serif italic text-foreground leading-snug">
+                      &ldquo;Anāqa has completely transformed my wardrobe. The drape of the silk abaya is exquisite — I feel empowered and dignified in every room.&rdquo;
+                    </blockquote>
+                  </div>
+                  <div className="flex items-center gap-3 pt-4 border-t border-border/40">
+                    <div className="w-7 h-7 rounded-full bg-gold/15 text-gold font-serif text-[11px] font-semibold flex items-center justify-center border border-gold/30">
+                      SM
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-foreground">Sarah M.</p>
+                      <p className="text-[9px] text-muted-foreground tracking-wider uppercase">Verified Patron</p>
+                    </div>
+                  </div>
+                </Card>
+
+                <Card className="p-6 md:p-7 flex flex-col justify-between border border-border/60 bg-card/90 backdrop-blur-sm shadow-luxury-md rounded-lg">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex gap-0.5">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <span key={i} className="text-gold text-xs">★</span>
+                        ))}
+                      </div>
+                      <span className="text-[10px] uppercase tracking-widest text-muted-foreground">London</span>
+                    </div>
+                    <blockquote className="text-base md:text-lg font-serif italic text-foreground leading-snug">
+                      &ldquo;Finally, haute modesty without compromise. The linen tailoring and fine gold stitching speak to genuine atelier mastery.&rdquo;
+                    </blockquote>
+                  </div>
+                  <div className="flex items-center gap-3 pt-4 border-t border-border/40">
+                    <div className="w-7 h-7 rounded-full bg-gold/15 text-gold font-serif text-[11px] font-semibold flex items-center justify-center border border-gold/30">
+                      FA
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-foreground">Fatima A.</p>
+                      <p className="text-[9px] text-muted-foreground tracking-wider uppercase">Verified Patron</p>
+                    </div>
+                  </div>
+                </Card>
+
+                <Card className="p-6 md:p-7 flex flex-col justify-between border border-border/60 bg-card/90 backdrop-blur-sm shadow-luxury-md rounded-lg">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex gap-0.5">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <span key={i} className="text-gold text-xs">★</span>
+                        ))}
+                      </div>
+                      <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Dubai</span>
+                    </div>
+                    <blockquote className="text-base md:text-lg font-serif italic text-foreground leading-snug">
+                      &ldquo;The unboxing experience alone is pure elegance. The weight of the fabric and precision in every seam is second to none.&rdquo;
+                    </blockquote>
+                  </div>
+                  <div className="flex items-center gap-3 pt-4 border-t border-border/40">
+                    <div className="w-7 h-7 rounded-full bg-gold/15 text-gold font-serif text-[11px] font-semibold flex items-center justify-center border border-gold/30">
+                      LH
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-foreground">Layla H.</p>
+                      <p className="text-[9px] text-muted-foreground tracking-wider uppercase">Verified Patron</p>
+                    </div>
+                  </div>
+                </Card>
+              </CardSwap>
             </div>
           </div>
         </div>

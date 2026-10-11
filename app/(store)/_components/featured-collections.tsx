@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { ArrowRight } from "lucide-react";
 import { CollectionCard } from "@/components/shared/collection-card";
 import { Button } from "@/components/ui/button";
@@ -15,15 +15,15 @@ export async function FeaturedCollections() {
       description: true,
       imageFilePath: true,
     },
-    where: and(eq(collection.isActive, true), eq(collection.isFeatured, true)),
-    orderBy: desc(collection.createdAt),
+    where: eq(collection.isActive, true),
+    orderBy: [desc(collection.isFeatured), desc(collection.createdAt)],
     limit: 3,
   });
 
   return (
-    <section className="editorial-spacing">
+    <section className="py-12 md:py-16 lg:py-20">
       <div className="container-wide">
-        <div className="grid items-end gap-6 md:grid-cols-[1fr_auto] md:mb-16 mb-12">
+        <div className="grid items-end gap-6 md:grid-cols-[1fr_auto] md:mb-12 mb-8">
           <div>
             <div className="mb-4 flex items-center gap-3">
               <span className="hairline-gold" />
@@ -42,26 +42,46 @@ export async function FeaturedCollections() {
           </Link>
         </div>
 
-        {featuredCollections.length ? (
-          <div className="grid gap-3 md:gap-4 lg:grid-cols-[1.4fr_1fr]">
-            <div className="animate-fade-up">
+        {featuredCollections.length >= 3 ? (
+          <div className="grid gap-3 md:gap-4 lg:grid-cols-[1.3fr_1fr] lg:h-[560px]">
+            <div className="animate-fade-up h-full">
               <CollectionCard
                 collection={featuredCollections[0]}
                 variant="overlay"
-                className="h-120 lg:h-165"
+                className="h-full min-h-[360px] lg:min-h-0 aspect-auto"
               />
             </div>
-            <div className="grid grid-rows-2 gap-3 md:gap-4">
-              {featuredCollections.slice(1).map((item) => (
-                <div key={item.id} className="animate-fade-up">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-3 md:gap-4 h-full">
+              {featuredCollections.slice(1, 3).map((item) => (
+                <div key={item.id} className="animate-fade-up h-full">
                   <CollectionCard
                     collection={item}
                     variant="overlay"
-                    className="h-57.5 lg:h-full"
+                    className="h-full min-h-[220px] lg:min-h-0 aspect-auto"
                   />
                 </div>
               ))}
             </div>
+          </div>
+        ) : featuredCollections.length === 2 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 lg:h-[480px]">
+            {featuredCollections.map((item) => (
+              <div key={item.id} className="animate-fade-up h-full">
+                <CollectionCard
+                  collection={item}
+                  variant="overlay"
+                  className="h-full min-h-[340px] lg:min-h-0 aspect-auto"
+                />
+              </div>
+            ))}
+          </div>
+        ) : featuredCollections.length === 1 ? (
+          <div className="animate-fade-up lg:h-[460px]">
+            <CollectionCard
+              collection={featuredCollections[0]}
+              variant="overlay"
+              className="h-full min-h-[340px] lg:min-h-0 aspect-auto"
+            />
           </div>
         ) : (
           <div className="flex h-64 items-center justify-center border border-border/40 surface-2">
@@ -72,7 +92,7 @@ export async function FeaturedCollections() {
         <div className="mt-8 md:hidden">
           <Button
             variant="outline"
-            className="h-12 w-full rounded-none text-[11px] tracking-widest uppercase"
+            className="h-12 w-full rounded-full text-[11px] tracking-widest uppercase shadow-xs"
             asChild
           >
             <Link href="/collections">

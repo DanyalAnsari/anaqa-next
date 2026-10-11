@@ -68,7 +68,7 @@ export function ForgotPasswordForm() {
   if (emailSent) {
     return (
       <div className="space-y-4">
-        <div className="rounded-lg bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-800 p-4 text-center">
+        <div className="rounded-2xl bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-800 p-4 text-center">
           <CheckCircle className="mx-auto h-8 w-8 text-green-600 dark:text-green-400 mb-2" />
           <p className="font-medium text-green-900 dark:text-green-100">
             Check your email
@@ -90,7 +90,7 @@ export function ForgotPasswordForm() {
           </button>
         </p>
 
-        <Button variant="outline" className="w-full" asChild>
+        <Button variant="outline" className="w-full rounded-full" asChild>
           <Link href="/auth/sign-in">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to sign in
@@ -103,7 +103,7 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -132,7 +132,7 @@ export function ForgotPasswordForm() {
       {/* Submit */}
       <Button
         type="submit"
-        className="w-full bg-foreground text-background hover:bg-foreground/90 cursor-pointer"
+        className="w-full bg-foreground text-background hover:bg-foreground/90 cursor-pointer rounded-full h-11"
         disabled={busy}
       >
         {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

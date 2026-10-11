@@ -50,7 +50,7 @@ export function AccountNav() {
             onClick={() => setIsOpen(false)}
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
-              "justify-start h-10",
+              "justify-start h-10 rounded-xl",
               active
                 ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary font-medium"
                 : "text-muted-foreground hover:text-foreground hover:bg-secondary/80",

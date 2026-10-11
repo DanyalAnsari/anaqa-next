@@ -164,7 +164,7 @@ export function ResetPasswordForm() {
       {/* Submit Button */}
       <Button
         type="submit"
-        className="w-full bg-foreground text-background hover:bg-foreground/90 cursor-pointer"
+        className="w-full bg-foreground text-background hover:bg-foreground/90 cursor-pointer rounded-full h-11"
         disabled={busy || !token}
       >
         {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

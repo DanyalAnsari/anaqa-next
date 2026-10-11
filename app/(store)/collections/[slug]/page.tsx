@@ -7,6 +7,7 @@ import { getProductsPrimaryImages } from "@/database/data/products";
 import { eq, and, desc } from "drizzle-orm";
 import { ProductCard } from "@/components/shared/product-card";
 import Image from "next/image";
+import ShinyText from "@/components/ui/shiny-text";
 
 interface CollectionDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -106,8 +107,13 @@ export default async function CollectionDetailPage({
           </nav>
 
           <div className="max-w-2xl">
-            <h1 className="text-4xl md:text-5xl font-medium mb-4">
-              {coll.name}
+            <h1 className="text-4xl md:text-5xl font-medium mb-4 font-serif">
+              <ShinyText
+                text={coll.name}
+                className="font-serif font-medium"
+                shineColor="rgba(212, 175, 55, 0.95)"
+                speed={3}
+              />
             </h1>
             {coll.description && (
               <p className="text-lg text-muted-foreground">

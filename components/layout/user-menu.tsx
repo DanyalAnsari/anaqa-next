@@ -13,11 +13,15 @@ import {
 import { User, Heart, Package, LayoutDashboard } from "lucide-react";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getInitials } from "@/lib/utils";
+
 interface UserMenuProps {
   user: {
     name: string;
     email: string;
     role?: string | null;
+    image?: string | null;
   };
   isAdmin: boolean;
 }
@@ -41,11 +45,25 @@ const userMenuItems = [
 ];
 
 export function UserMenu({ user, isAdmin }: UserMenuProps) {
+  const initials = getInitials(user.name || user.email);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Account menu">
-          <User className="h-5 w-5" />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Account menu"
+          className="relative size-9 rounded-full ring-1 ring-border/60 hover:ring-gold/60 transition-all p-0 overflow-hidden"
+        >
+          <Avatar size="sm" className="size-8">
+            {user.image && (
+              <AvatarImage src={user.image} alt={user.name || "User avatar"} />
+            )}
+            <AvatarFallback className="bg-primary/10 text-primary text-xs font-medium">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">

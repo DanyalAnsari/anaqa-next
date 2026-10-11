@@ -32,6 +32,9 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { addToWishlist, joinWaitlist } from "../_actions/product-actions";
 import { useCartStore } from "@/components/providers/cart-store-provider";
+import Magnet from "@/components/ui/magnet";
+import { ClickSpark } from "@/components/ui/click-spark";
+import { StarBorder } from "@/components/ui/star-border";
 
 interface Variant {
   id: string;
@@ -204,7 +207,7 @@ export function ProductActions({ product }: ProductActionsProps) {
                   onClick={() => isAvailable && setSelectedSize(variant.size)}
                   disabled={!isAvailable}
                   className={cn(
-                    "relative min-w-12 px-4 py-2 text-sm border rounded-md transition-all",
+                    "relative min-w-12 px-4 py-2 text-sm border rounded-full transition-all",
                     isSelected
                       ? "border-foreground bg-foreground text-background"
                       : isAvailable
@@ -248,17 +251,17 @@ export function ProductActions({ product }: ProductActionsProps) {
       {selectedVariant && selectedVariant.stock > 0 && (
         <div className="flex items-center">
           <span className="text-sm font-medium mr-4">Quantity</span>
-          <div className="flex items-center border rounded-md">
+          <div className="flex items-center border border-border/80 rounded-full p-0.5 bg-secondary/20">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               disabled={quantity <= 1}
-              className="h-10 w-10 rounded-none rounded-l-md"
+              className="h-9 w-9 rounded-full"
             >
               <Minus className="h-4 w-4" />
             </Button>
-            <div className="w-12 h-10 flex items-center justify-center border-x text-sm font-medium">
+            <div className="w-10 h-9 flex items-center justify-center text-sm font-medium">
               {quantity}
             </div>
             <Button
@@ -266,7 +269,7 @@ export function ProductActions({ product }: ProductActionsProps) {
               size="icon"
               onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
               disabled={quantity >= maxQuantity}
-              className="h-10 w-10 rounded-none rounded-r-md"
+              className="h-9 w-9 rounded-full"
             >
               <Plus className="h-4 w-4" />
             </Button>
@@ -286,7 +289,7 @@ export function ProductActions({ product }: ProductActionsProps) {
             <Button
               size="lg"
               variant="outline"
-              className="w-full h-14"
+              className="w-full h-14 rounded-full"
               disabled
             >
               <CheckCircle className="mr-2 h-5 w-5 text-green-600" />
@@ -298,7 +301,7 @@ export function ProductActions({ product }: ProductActionsProps) {
               variant="secondary"
               onClick={handleJoinWaitlist}
               disabled={isJoiningWaitlist}
-              className="w-full h-14 text-base"
+              className="w-full h-14 text-base rounded-full"
             >
               {isJoiningWaitlist ? (
                 <>
@@ -314,31 +317,49 @@ export function ProductActions({ product }: ProductActionsProps) {
             </Button>
           )
         ) : (
-          <Button
-            size="lg"
-            onClick={handleAddToCart}
-            className={cn(
-              "w-full h-14 text-base transition-all",
-              justAdded && "bg-green-600 hover:bg-green-600",
-            )}
+          <ClickSpark
+            sparkColor="rgba(212, 175, 55, 0.9)"
+            sparkSize={10}
+            sparkRadius={20}
+            sparkCount={9}
+            duration={450}
           >
-            {isAddingToCart ? (
-              <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Adding…
-              </>
-            ) : justAdded ? (
-              <>
-                <Check className="mr-2 h-5 w-5" />
-                Added to Cart!
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="mr-2 h-5 w-5" />
-                Add to Cart
-              </>
-            )}
-          </Button>
+            <Magnet padding={40} magnetStrength={3} wrapperClassName="w-full">
+              <StarBorder
+                as="div"
+                color="rgba(212, 175, 55, 0.85)"
+                trailColor="rgba(212, 175, 55, 0.25)"
+                duration={4000}
+                className="w-full rounded-full p-0 overflow-hidden"
+              >
+                <Button
+                  size="lg"
+                  onClick={handleAddToCart}
+                  className={cn(
+                    "w-full h-14 text-base rounded-full transition-all",
+                    justAdded && "bg-green-600 hover:bg-green-600",
+                  )}
+                >
+                  {isAddingToCart ? (
+                    <>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      Adding…
+                    </>
+                  ) : justAdded ? (
+                    <>
+                      <Check className="mr-2 h-5 w-5" />
+                      Added to Cart!
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="mr-2 h-5 w-5" />
+                      Add to Cart
+                    </>
+                  )}
+                </Button>
+              </StarBorder>
+            </Magnet>
+          </ClickSpark>
         )}
 
         {/* Secondary actions */}
@@ -346,7 +367,7 @@ export function ProductActions({ product }: ProductActionsProps) {
           <Button
             variant="outline"
             size="lg"
-            className="flex-1 h-12"
+            className="flex-1 h-12 rounded-full"
             onClick={handleAddToWishlist}
             disabled={isAddingToWishlist}
           >
@@ -360,7 +381,7 @@ export function ProductActions({ product }: ProductActionsProps) {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" className="h-12 w-12">
+              <Button variant="outline" size="icon" className="h-12 w-12 rounded-full">
                 <Share2 className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>

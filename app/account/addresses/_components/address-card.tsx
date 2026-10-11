@@ -80,7 +80,7 @@ export function AddressCard({ address: addr }: AddressCardProps) {
     <>
       <Card
         className={cn(
-          "relative group transition-all duration-200",
+          "relative group transition-all duration-200 rounded-2xl shadow-xs",
           "border-border/50 bg-background/50 backdrop-blur-sm",
           "hover:border-primary/30 hover:shadow-sm",
           addr.isDefault && "border-primary/40 ring-1 ring-primary/10",
@@ -92,7 +92,7 @@ export function AddressCard({ address: addr }: AddressCardProps) {
             <div className="flex items-center gap-2.5">
               <div
                 className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
                   addr.isDefault
                     ? "bg-primary/15 text-primary"
                     : "bg-secondary text-muted-foreground",
@@ -129,7 +129,7 @@ export function AddressCard({ address: addr }: AddressCardProps) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors rounded-full"
                       onClick={handleSetDefault}
                       disabled={isBusy}
                       aria-label="Set as default address"
@@ -151,7 +151,7 @@ export function AddressCard({ address: addr }: AddressCardProps) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-foreground transition-colors"
+                    className="h-8 w-8 text-muted-foreground hover:text-foreground transition-colors rounded-full"
                     disabled={isBusy}
                     asChild
                   >
@@ -172,7 +172,7 @@ export function AddressCard({ address: addr }: AddressCardProps) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors rounded-full"
                     onClick={() => setShowDeleteDialog(true)}
                     disabled={isBusy}
                     aria-label="Delete address"
@@ -236,6 +236,7 @@ export function AddressCard({ address: addr }: AddressCardProps) {
           <AlertDialogFooter>
             <Button
               variant="outline"
+              className="rounded-full"
               onClick={() => setShowDeleteDialog(false)}
               disabled={isDeleting}
             >
@@ -243,6 +244,7 @@ export function AddressCard({ address: addr }: AddressCardProps) {
             </Button>
             <Button
               variant="destructive"
+              className="rounded-full"
               onClick={handleDelete}
               disabled={isDeleting}
             >

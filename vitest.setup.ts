@@ -10,6 +10,19 @@ globalThis.ResizeObserver = class ResizeObserver {
   disconnect() {}
 };
 
+// Polyfill IntersectionObserver for jsdom / React Bits components
+globalThis.IntersectionObserver = class IntersectionObserver {
+  readonly root: Element | Document | null = null;
+  readonly rootMargin: string = "";
+  readonly thresholds: ReadonlyArray<number> = [];
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+} as unknown as typeof IntersectionObserver;
+
 // Polyfill document.elementFromPoint for input-otp in jsdom
 if (typeof document !== "undefined") {
   document.elementFromPoint = () => null;

@@ -47,7 +47,7 @@ export function ProductCard({
       )}
     >
       {/* ── Image ── */}
-      <div className="relative aspect-3/4 overflow-hidden bg-secondary mb-4">
+      <div className="relative aspect-3/4 overflow-hidden rounded-2xl bg-secondary mb-4 shadow-xs transition-shadow duration-300 group-hover:shadow-md">
         {product.image.filePath ? (
           <Image
             src={product.image.filePath}
@@ -69,12 +69,12 @@ export function ProductCard({
         {/* ── Badges — top left, minimal ── */}
         <div className="absolute top-0 left-0 flex flex-col items-start gap-1.5 p-3">
           {hasDiscount && (
-            <span className="badge-sale text-[10px] px-2 py-0.5">
+            <span className="badge-sale text-[10px] px-2.5 py-0.5 rounded-full">
               −{discountPercent}%
             </span>
           )}
           {isOutOfStock && (
-            <span className="inline-flex items-center px-2 py-0.5 text-[10px] uppercase tracking-widest font-medium bg-background/90 text-muted-foreground backdrop-blur-sm">
+            <span className="inline-flex items-center px-2.5 py-0.5 text-[10px] uppercase tracking-widest font-medium bg-background/90 text-muted-foreground backdrop-blur-sm rounded-full">
               Sold Out
             </span>
           )}
@@ -82,7 +82,7 @@ export function ProductCard({
 
         {/* ── Quick view hint — bottom, reveals on hover ── */}
         <div className="absolute inset-x-0 bottom-0 p-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-reveal pointer-events-none">
-          <div className="flex items-center justify-center py-2.5 bg-background/92 backdrop-blur-sm text-foreground">
+          <div className="flex items-center justify-center py-2.5 bg-background/92 backdrop-blur-sm text-foreground rounded-xl shadow-xs">
             <span className="text-[11px] uppercase tracking-[0.14em] font-medium">
               View Details
             </span>

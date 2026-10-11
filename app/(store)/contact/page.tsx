@@ -1,16 +1,34 @@
 // app/(store)/contact/page.tsx
 import { ContactForm } from "./_components/contact-form";
 import { Mail, MapPin, Phone } from "lucide-react";
+import Waves from "@/components/ui/waves";
+import ShinyText from "@/components/ui/shiny-text";
+import SpotlightCard from "@/components/ui/spotlight-card";
 
 export default function ContactPage() {
   return (
     <div className="animate-in fade-in duration-500">
-      {/* Hero */}
-      <section className="py-12 md:py-20 bg-secondary/30">
-        <div className="container-wide">
+      {/* Hero with interactive Waves backdrop */}
+      <section className="relative py-16 md:py-24 bg-background overflow-hidden border-b border-border/40">
+        <div className="absolute inset-0 pointer-events-none opacity-30 dark:opacity-20">
+          <Waves
+            lineColor="rgba(212, 175, 55, 0.2)"
+            accentColor="rgba(212, 175, 55, 0.4)"
+            backgroundColor="transparent"
+            speed={0.6}
+            amplitude={20}
+            mouseInteraction={true}
+          />
+        </div>
+        <div className="container-wide relative z-10">
           <div className="max-w-2xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl font-medium mb-4">
-              Contact Us
+            <h1 className="text-4xl md:text-5xl font-medium mb-4 font-serif">
+              <ShinyText
+                text="Contact Us"
+                className="font-serif font-medium"
+                shineColor="rgba(212, 175, 55, 0.95)"
+                speed={3}
+              />
             </h1>
             <p className="text-lg text-muted-foreground">
               Have a question or need assistance? We&apos;re here to help.
@@ -31,45 +49,54 @@ export default function ContactPage() {
                 or just want to say hello, we&apos;d love to hear from you.
               </p>
 
-              <div className="space-y-6">
-                <div className="flex items-start gap-4">
+              <div className="space-y-4">
+                <SpotlightCard
+                  className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-gold/30 shadow-xs"
+                  spotlightColor="rgba(212, 175, 55, 0.2)"
+                >
                   <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
                     <Mail className="h-5 w-5 text-muted-foreground" />
                   </div>
                   <div>
-                    <h3 className="font-medium mb-1">Email</h3>
-                    <p className="text-muted-foreground">hello@anaqa.com</p>
-                    <p className="text-sm text-muted-foreground">
+                    <h3 className="font-medium mb-0.5">Email</h3>
+                    <p className="text-muted-foreground text-sm">hello@anaqa.com</p>
+                    <p className="text-xs text-muted-foreground/80 mt-0.5">
                       We respond within 24 hours
                     </p>
                   </div>
-                </div>
+                </SpotlightCard>
 
-                <div className="flex items-start gap-4">
+                <SpotlightCard
+                  className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-gold/30 shadow-xs"
+                  spotlightColor="rgba(212, 175, 55, 0.2)"
+                >
                   <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
                     <Phone className="h-5 w-5 text-muted-foreground" />
                   </div>
                   <div>
-                    <h3 className="font-medium mb-1">Phone</h3>
-                    <p className="text-muted-foreground">+966 50 123 4567</p>
-                    <p className="text-sm text-muted-foreground">
+                    <h3 className="font-medium mb-0.5">Phone</h3>
+                    <p className="text-muted-foreground text-sm">+966 50 123 4567</p>
+                    <p className="text-xs text-muted-foreground/80 mt-0.5">
                       Sun–Thu, 9am–5pm AST
                     </p>
                   </div>
-                </div>
+                </SpotlightCard>
 
-                <div className="flex items-start gap-4">
+                <SpotlightCard
+                  className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-gold/30 shadow-xs"
+                  spotlightColor="rgba(212, 175, 55, 0.2)"
+                >
                   <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
                     <MapPin className="h-5 w-5 text-muted-foreground" />
                   </div>
                   <div>
-                    <h3 className="font-medium mb-1">Location</h3>
-                    <p className="text-muted-foreground">King Fahd Road</p>
-                    <p className="text-muted-foreground">
+                    <h3 className="font-medium mb-0.5">Location</h3>
+                    <p className="text-muted-foreground text-sm">King Fahd Road</p>
+                    <p className="text-xs text-muted-foreground/80 mt-0.5">
                       Riyadh, Saudi Arabia
                     </p>
                   </div>
-                </div>
+                </SpotlightCard>
               </div>
 
               <div className="mt-8 pt-8 border-t border-border">

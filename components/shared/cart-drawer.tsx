@@ -105,13 +105,13 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
               <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  className="flex-1"
+                  className="flex-1 rounded-full"
                   onClick={closeDrawer}
                   asChild
                 >
                   <Link href="/cart">View Cart</Link>
                 </Button>
-                <Button className="flex-1" onClick={closeDrawer} asChild>
+                <Button className="flex-1 rounded-full" onClick={closeDrawer} asChild>
                   <Link href="/checkout">
                     Checkout
                     <ArrowRight className="ml-2 h-4 w-4" />
@@ -148,7 +148,7 @@ const EmptyState = ({
       </div>
       <h3 className="text-lg font-medium mb-2">{title}</h3>
       <p className="text-muted-foreground text-center mb-6">{description}</p>
-      <Button onClick={action} asChild>
+      <Button onClick={action} asChild className="rounded-full">
         <Link href={actionHref}>
           {actionLabel}
           <ArrowRight className="ml-2 h-4 w-4" />

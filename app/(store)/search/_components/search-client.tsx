@@ -7,6 +7,8 @@ import { Search, X, ArrowRight, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProductCard } from "@/components/shared/product-card";
+import { ShinyText } from "@/components/ui/shiny-text";
+import { Waves } from "@/components/ui/waves";
 
 interface Product {
   id: string;
@@ -79,11 +81,24 @@ export function SearchClient({
   return (
     <div className="animate-in fade-in duration-500 min-h-[80vh]">
       {/* Search Header */}
-      <section className="bg-secondary/30 py-8 md:py-12">
-        <div className="container-wide">
+      <section className="relative overflow-hidden border-b bg-secondary/20 py-12 md:py-16">
+        <div className="absolute inset-0 pointer-events-none opacity-25">
+          <Waves
+            lineColor="rgba(212, 175, 55, 0.2)"
+            accentColor="rgba(212, 175, 55, 0.4)"
+            backgroundColor="transparent"
+            speed={0.6}
+            amplitude={20}
+            mouseInteraction={true}
+          />
+        </div>
+        <div className="container-wide relative z-10">
           <div className="max-w-2xl mx-auto">
-            <h1 className="text-3xl md:text-4xl font-medium text-center mb-6">
-              Search
+            <h1
+              className="text-3xl md:text-5xl font-normal text-center mb-6 tracking-tight"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              Search <ShinyText text="Anaqa" shineColor="rgba(212, 175, 55, 0.95)" />
             </h1>
 
             <form onSubmit={handleSubmit} className="relative">
@@ -127,6 +142,7 @@ export function SearchClient({
                       key={term}
                       variant="secondary"
                       size="sm"
+                      className="rounded-full"
                       onClick={() => handleQuickSearch(term)}
                     >
                       {term}
@@ -146,7 +162,7 @@ export function SearchClient({
                       <Link
                         key={cat.id}
                         href={`/shop?category=${cat.slug}`}
-                        className="group p-4 bg-secondary/50 rounded-lg hover:bg-secondary transition-colors text-center"
+                        className="group p-4 bg-secondary/50 rounded-2xl hover:bg-secondary/80 border border-border/40 transition-all text-center shadow-xs"
                       >
                         <span className="font-medium group-hover:text-foreground/80">
                           {cat.name}
@@ -170,7 +186,7 @@ export function SearchClient({
                   </strong>
                 </p>
                 {initialResults.length > 0 && (
-                  <Button variant="outline" asChild>
+                  <Button variant="outline" asChild className="rounded-full">
                     <Link
                       href={`/shop?search=${encodeURIComponent(initialQuery)}`}
                     >
@@ -197,7 +213,7 @@ export function SearchClient({
                     different search term.
                   </p>
 
-                  <div className="mt-8 p-6 bg-secondary/30 rounded-lg max-w-lg mx-auto text-left">
+                  <div className="mt-8 p-6 bg-secondary/30 rounded-2xl border border-border/40 max-w-lg mx-auto text-left shadow-xs">
                     <h4 className="font-medium mb-3">Search suggestions:</h4>
                     <ul className="list-disc list-inside text-muted-foreground space-y-1 text-sm">
                       <li>Check the spelling of your search term</li>
@@ -210,6 +226,7 @@ export function SearchClient({
                           key={term}
                           variant="outline"
                           size="sm"
+                          className="rounded-full"
                           onClick={() => handleQuickSearch(term)}
                         >
                           Try &ldquo;{term}&rdquo;

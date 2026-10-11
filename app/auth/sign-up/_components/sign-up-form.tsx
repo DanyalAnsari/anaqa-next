@@ -179,7 +179,7 @@ export function SignUpForm() {
       {/* Submit Button */}
       <Button
         type="submit"
-        className="w-full bg-foreground text-background hover:bg-foreground/90 cursor-pointer"
+        className="w-full bg-foreground text-background hover:bg-foreground/90 cursor-pointer rounded-full h-11"
         disabled={busy}
       >
         {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

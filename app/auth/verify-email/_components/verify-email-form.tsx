@@ -146,7 +146,7 @@ export function VerifyEmailForm() {
             <p className="text-muted-foreground mb-6">
               Your account is now fully activated.
             </p>
-            <Button className="w-full" onClick={() => router.push("/")}>
+            <Button className="w-full rounded-full" onClick={() => router.push("/")}>
               Continue to Anāqa
             </Button>
           </CardContent>
@@ -238,6 +238,7 @@ export function VerifyEmailForm() {
             <Button
               variant="outline"
               size="sm"
+              className="rounded-full"
               onClick={handleResend}
               disabled={cooldown > 0 || isResending || isVerifying}
             >

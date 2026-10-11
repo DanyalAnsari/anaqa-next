@@ -6,6 +6,7 @@ import { db } from "@/database";
 import { getCartData } from "@/database/data/cart";
 import { getServerSession } from "@/lib/actions";
 import { calculateOrderTotals } from "@/lib/checkout";
+import { ShinyText } from "@/components/ui/shiny-text";
 
 export default async function CheckoutPage() {
   const session = await getServerSession();
@@ -29,10 +30,15 @@ export default async function CheckoutPage() {
   const { shipping, tax, total } = calculateOrderTotals(subtotal);
 
   return (
-    <div className="container-wide py-8 md:py-12">
-      <div className="mb-8">
-        <h1 className="text-3xl font-medium">Checkout</h1>
-        <p className="mt-2 text-muted-foreground">
+    <div className="container-wide py-8 md:py-12 animate-in fade-in duration-500">
+      <div className="mb-8 border-b pb-6">
+        <h1
+          className="text-3xl font-normal tracking-tight"
+          style={{ fontFamily: "var(--font-serif)" }}
+        >
+          <ShinyText text="Checkout" shineColor="rgba(212, 175, 55, 0.95)" />
+        </h1>
+        <p className="mt-2 text-muted-foreground text-sm">
           Review your delivery details and place your order.
         </p>
       </div>

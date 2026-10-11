@@ -4,6 +4,8 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Magnet } from "@/components/ui/magnet";
+import { StarBorder } from "@/components/ui/star-border";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -56,7 +58,7 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
             ? "Add some items to your cart to get started."
             : "Sign in to view your cart."}
         </p>
-        <Button asChild>
+        <Button asChild className="rounded-full">
           <Link href={isAuthenticated ? "/shop" : "/auth/sign-in"}>
             {isAuthenticated ? "Start Shopping" : "Sign In"}
             <ArrowRight className="ml-2 h-4 w-4" />
@@ -83,7 +85,7 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       {/* Cart Items */}
       <div className="lg:col-span-2">
-        <div className="bg-card border rounded-lg p-4 md:p-6">
+        <div className="bg-card border rounded-2xl p-4 md:p-6 shadow-xs">
           {/* Clear cart button */}
           <div className="flex justify-end mb-4">
             <AlertDialog>
@@ -152,8 +154,13 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
 
       {/* Order Summary */}
       <div className="lg:col-span-1">
-        <div className="bg-card border rounded-lg p-6 lg:sticky lg:top-24 space-y-4">
-          <h2 className="text-lg font-medium">Order Summary</h2>
+        <div className="bg-card border rounded-2xl p-6 lg:sticky lg:top-24 space-y-4 shadow-xs">
+          <h2
+            className="text-lg font-medium tracking-tight"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            Order Summary
+          </h2>
 
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
@@ -192,12 +199,22 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
             </div>
           </div>
 
-          <Button asChild className="w-full h-12" size="lg">
-            <Link href="/checkout">
-              Proceed to Checkout
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
+          <Magnet padding={50} magnetStrength={3} className="w-full">
+            <StarBorder
+              as="div"
+              color="rgba(212, 175, 55, 0.85)"
+              trailColor="rgba(212, 175, 55, 0.25)"
+              duration={4000}
+              className="w-full rounded-full p-0 overflow-hidden"
+            >
+              <Button asChild className="w-full h-12 rounded-full" size="lg">
+                <Link href="/checkout">
+                  Proceed to Checkout
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </StarBorder>
+          </Magnet>
 
           <p className="text-xs text-center text-muted-foreground">
             Taxes and shipping calculated at checkout

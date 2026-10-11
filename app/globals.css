@@ -19,7 +19,7 @@
 	-moz-osx-font-smoothing: grayscale;
 	font-optical-sizing: auto;
 
-	--radius: 0.25rem; /* Sharper — more editorial, less bubbly */
+	--radius: 0.75rem; /* Soft, refined luxury curves */
 
 	--background: oklch(0.975 0.008 75);
 	--foreground: oklch(0.18 0.012 45); /* Slightly deeper graphite */
@@ -249,6 +249,9 @@
 			"liga" 1;
 		line-height: 1.7;
 		min-height: 100svh;
+		transition: background-color 300ms cubic-bezier(0.4, 0, 0.2, 1),
+			color 300ms cubic-bezier(0.4, 0, 0.2, 1),
+			border-color 300ms cubic-bezier(0.4, 0, 0.2, 1);
 	}
 
 	/* Force serif on all headings — this is the most important rule */
@@ -300,7 +303,7 @@
 	}
 
 	::selection {
-		background-color: oklch(from var(--gold) l c h / 22%);
+		background-color: oklch(from var(--gold) l c h / 25%);
 		color: var(--foreground);
 	}
 
@@ -308,7 +311,7 @@
 		outline: none;
 		box-shadow:
 			0 0 0 2px var(--background),
-			0 0 0 4px oklch(from var(--ring) l c h / 65%);
+			0 0 0 4px oklch(from var(--gold) l c h / 70%);
 	}
 
 	::placeholder {
@@ -324,18 +327,38 @@
 
 	/* Scrollbar */
 	::-webkit-scrollbar {
-		width: 5px;
-		height: 5px;
+		width: 6px;
+		height: 6px;
 	}
 	::-webkit-scrollbar-track {
 		background: transparent;
 	}
 	::-webkit-scrollbar-thumb {
-		background-color: oklch(from var(--muted-foreground) l c h / 20%);
+		background-color: oklch(from var(--muted-foreground) l c h / 24%);
 		border-radius: 99px;
+		transition: background-color 200ms ease;
 	}
 	::-webkit-scrollbar-thumb:hover {
-		background-color: oklch(from var(--muted-foreground) l c h / 40%);
+		background-color: oklch(from var(--gold) l c h / 55%);
+	}
+
+	/* View Transitions */
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+	::view-transition-old(root) {
+		z-index: 1;
+	}
+	::view-transition-new(root) {
+		z-index: 9999;
+	}
+	.dark::view-transition-old(root) {
+		z-index: 9999;
+	}
+	.dark::view-transition-new(root) {
+		z-index: 1;
 	}
 
 	.ease-luxury {
@@ -374,6 +397,28 @@
 		border: 1px solid oklch(from var(--border) l c h / 60%);
 	}
 
+	.glass-luxury {
+		background-color: oklch(from var(--background) l c h / 72%);
+		backdrop-filter: blur(24px) saturate(1.7);
+		-webkit-backdrop-filter: blur(24px) saturate(1.7);
+		border: 1px solid oklch(from var(--border) l c h / 45%);
+		box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.08), inset 0 1px 0 0 oklch(1 0 0 / 0.15);
+	}
+
+	.dark .glass-luxury {
+		background-color: oklch(from var(--surface-2) l c h / 70%);
+		border: 1px solid oklch(1 0 0 / 0.09);
+		box-shadow: 0 16px 40px -12px oklch(0 0 0 / 0.45), inset 0 1px 0 0 oklch(1 0 0 / 0.08);
+	}
+
+	.glass-gold {
+		background-color: oklch(from var(--surface-1) l c h / 80%);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		border: 1px solid oklch(from var(--gold) l c h / 30%);
+		box-shadow: 0 8px 24px -6px oklch(0.76 0.11 82 / 0.15);
+	}
+
 	/* Image zoom container */
 	.img-zoom {
 		overflow: hidden;
@@ -396,7 +441,7 @@
 
 	/* Badges */
 	.badge-luxury {
-		@apply inline-flex items-center gap-1.5 px-3 py-1;
+		@apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full;
 		font-family: var(--font-sans);
 		@apply text-[10px] font-medium uppercase;
 		letter-spacing: 0.14em;
@@ -406,14 +451,14 @@
 	}
 
 	.badge-new {
-		@apply inline-flex items-center px-2.5 py-0.5;
+		@apply inline-flex items-center px-2.5 py-0.5 rounded-full;
 		@apply text-[10px] font-medium uppercase;
 		letter-spacing: 0.12em;
 		@apply bg-primary text-primary-foreground;
 	}
 
 	.badge-sale {
-		@apply inline-flex items-center px-2.5 py-0.5;
+		@apply inline-flex items-center px-2.5 py-0.5 rounded-full;
 		@apply text-[10px] font-medium;
 		background-color: oklch(0.96 0.05 22);
 		color: oklch(0.44 0.21 22);
@@ -444,13 +489,13 @@
 
 	/* Spacing */
 	.editorial-spacing {
-		@apply py-16 md:py-24 lg:py-32 xl:py-40;
+		@apply py-12 md:py-16 lg:py-20 xl:py-24;
 	}
 	.editorial-spacing-sm {
-		@apply py-10 md:py-16 lg:py-20;
+		@apply py-8 md:py-12 lg:py-16;
 	}
 	.editorial-spacing-lg {
-		@apply py-20 md:py-32 lg:py-48;
+		@apply py-16 md:py-20 lg:py-28 xl:py-32;
 	}
 
 	/* Type */
@@ -513,6 +558,15 @@
 	}
 	.border-gold {
 		border-color: var(--gold);
+	}
+	.border-gold-subtle {
+		border-color: oklch(from var(--gold) l c h / 25%);
+	}
+	.border-gold-subtle:hover {
+		border-color: oklch(from var(--gold) l c h / 50%);
+	}
+	.glow-gold {
+		box-shadow: 0 0 24px oklch(0.76 0.11 82 / 0.22);
 	}
 
 	/* Hairlines */

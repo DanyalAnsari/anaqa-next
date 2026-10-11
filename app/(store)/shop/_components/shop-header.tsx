@@ -11,6 +11,8 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
+import ShinyText from "@/components/ui/shiny-text";
+
 interface Category {
   id: string;
   name: string;
@@ -25,7 +27,7 @@ export function ShopHeader({ categories }: { categories: Category[] }) {
   const categoryName = categories.find((c) => c.slug === categorySlug)?.name;
 
   return (
-    <section className="bg-secondary/30 py-8 md:py-12">
+    <section className="bg-secondary/30 py-8 md:py-12 border-b border-border/40">
       <div className="container-wide">
         <Breadcrumb>
           <BreadcrumbList>
@@ -56,8 +58,13 @@ export function ShopHeader({ categories }: { categories: Category[] }) {
         </Breadcrumb>
 
         <div className="max-w-2xl mt-4">
-          <h1 className="text-3xl md:text-4xl font-medium mb-2">
-            {categoryName ?? "All Products"}
+          <h1 className="text-3xl md:text-4xl font-medium mb-2 font-serif">
+            <ShinyText
+              text={categoryName ?? "All Products"}
+              className="font-serif font-medium"
+              shineColor="rgba(212, 175, 55, 0.95)"
+              speed={3}
+            />
           </h1>
           <p className="text-muted-foreground">
             {searchQuery

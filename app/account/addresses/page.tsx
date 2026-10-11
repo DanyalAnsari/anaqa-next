@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   description: "Manage your saved shipping addresses.",
 };
 
+import { ShinyText } from "@/components/ui/shiny-text";
+import { Magnet } from "@/components/ui/magnet";
+
 export default async function AddressesPage() {
   const session = await requireUserSession("/auth/sign-in");
   const addresses = await getUserAddresses(session.user.id);
@@ -26,23 +29,30 @@ export default async function AddressesPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">My Addresses</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1
+            className="text-2xl md:text-3xl font-normal tracking-tight"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            My <ShinyText text="Addresses" shineColor="rgba(212, 175, 55, 0.95)" />
+          </h1>
+          <p className="text-muted-foreground text-sm mt-1">
             Manage your shipping addresses for faster checkout.
           </p>
         </div>
-        <Button
-          asChild
-          size="sm"
-          className="gap-2 shrink-0 self-start sm:self-auto"
-        >
-          <Link href="/account/addresses/new">
-            <Plus className="h-4 w-4" />
-            Add Address
-          </Link>
-        </Button>
+        <Magnet padding={40} magnetStrength={3} className="shrink-0 self-start sm:self-auto">
+          <Button
+            asChild
+            size="sm"
+            className="gap-2"
+          >
+            <Link href="/account/addresses/new">
+              <Plus className="h-4 w-4" />
+              Add Address
+            </Link>
+          </Button>
+        </Magnet>
       </div>
 
       {/* Address Grid or Empty State */}

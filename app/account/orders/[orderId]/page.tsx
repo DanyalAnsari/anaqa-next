@@ -17,6 +17,7 @@ import {
 import { formatPrice, formatDate } from "@/lib/utils";
 import { OrderStatusBadge } from "../_components/order-status-badge";
 import { getOrderById } from "../_lib/queries";
+import { ShinyText } from "@/components/ui/shiny-text";
 import { Metadata } from "next";
 
 interface OrderDetailPageProps {
@@ -62,7 +63,12 @@ export default async function OrderDetailPage({
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">Order Details</h1>
+            <h1
+              className="text-2xl md:text-3xl font-normal tracking-tight"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              Order <ShinyText text="Details" shineColor="rgba(212, 175, 55, 0.95)" />
+            </h1>
             <OrderStatusBadge status={order.status} />
           </div>
           <Button variant="outline" size="sm" asChild className="gap-2">

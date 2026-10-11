@@ -20,6 +20,8 @@ export const metadata: Metadata = {
   description: "Get notified when out-of-stock items return.",
 };
 
+import { ShinyText } from "@/components/ui/shiny-text";
+
 export default async function WaitlistPage() {
   const session = await requireUserSession("/auth/sign-in");
   const waitlistItems = await getUserWaitlist(session.user.id);
@@ -30,9 +32,14 @@ export default async function WaitlistPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">My Waitlist</h1>
-        <p className="text-muted-foreground mt-1">
+      <div className="border-b pb-6">
+        <h1
+          className="text-2xl md:text-3xl font-normal tracking-tight"
+          style={{ fontFamily: "var(--font-serif)" }}
+        >
+          My <ShinyText text="Waitlist" shineColor="rgba(212, 175, 55, 0.95)" />
+        </h1>
+        <p className="text-muted-foreground text-sm mt-1">
           Get notified when your favorite out-of-stock items become available.
         </p>
       </div>

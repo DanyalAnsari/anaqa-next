@@ -36,12 +36,12 @@ export function NewsletterForm({ action }: { action: NewsletterAction }) {
           required
           aria-invalid={state.status === "error"}
           disabled={isPending}
-          className="h-13 flex-1 px-5 rounded-none border-border bg-background text-sm placeholder:text-muted-foreground/50 placeholder:italic focus-visible:ring-1 focus-visible:ring-gold focus-visible:border-gold transition-colors"
+          className="h-13 flex-1 px-6 rounded-full border-border bg-background text-sm placeholder:text-muted-foreground/50 placeholder:italic focus-visible:ring-1 focus-visible:ring-gold focus-visible:border-gold transition-colors shadow-xs"
         />
         <Button
           type="submit"
           disabled={isPending}
-          className="h-13 px-8 rounded-none text-[11px] uppercase tracking-[0.14em] font-medium shrink-0 group"
+          className="h-13 px-8 rounded-full text-[11px] uppercase tracking-[0.14em] font-medium shrink-0 group shadow-xs"
         >
           {isPending ? (
             <Loader2 className="animate-spin" data-icon="inline-start" />

@@ -59,7 +59,7 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
       <Link href={`/products/${item.productSlug}`} className="shrink-0">
         <div
           className={cn(
-            "bg-secondary rounded-lg overflow-hidden",
+            "bg-secondary rounded-xl overflow-hidden shadow-xs",
             isDrawer ? "w-16 h-20" : "w-24 h-32 md:w-28 md:h-36",
           )}
         >
@@ -106,12 +106,12 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
 
         {/* Quantity Controls */}
         <div className="flex items-center gap-2 mt-2">
-          <div className="flex items-center border rounded-md">
+          <div className="flex items-center border border-border/80 rounded-full p-0.5 bg-secondary/20">
             <Button
               variant="ghost"
               size="icon"
               className={cn(
-                "rounded-none rounded-l-md",
+                "rounded-full",
                 isDrawer ? "h-7 w-7" : "h-8 w-8",
               )}
               onClick={() => handleUpdateQuantity(item.quantity - 1)}
@@ -121,7 +121,7 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
             </Button>
             <div
               className={cn(
-                "flex items-center justify-center border-x",
+                "flex items-center justify-center font-medium",
                 isDrawer ? "w-8 h-7 text-xs" : "w-10 h-8 text-sm",
               )}
             >
@@ -135,7 +135,7 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
               variant="ghost"
               size="icon"
               className={cn(
-                "rounded-none rounded-r-md",
+                "rounded-full",
                 isDrawer ? "h-7 w-7" : "h-8 w-8",
               )}
               onClick={() => handleUpdateQuantity(item.quantity + 1)}
@@ -149,7 +149,7 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
             variant="ghost"
             size="icon"
             className={cn(
-              "text-muted-foreground hover:text-destructive",
+              "text-muted-foreground hover:text-destructive rounded-full",
               isDrawer ? "h-7 w-7" : "h-8 w-8",
             )}
             onClick={handleRemove}

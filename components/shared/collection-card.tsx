@@ -29,7 +29,7 @@ export function CollectionCard({
       <Link
         href={`/collections/${collection.slug}`}
         className={cn(
-          "group relative block overflow-hidden",
+          "group relative block overflow-hidden rounded-2xl shadow-xs hover:shadow-md transition-shadow duration-500",
           "aspect-[4/5]",
           className,
         )}
@@ -93,7 +93,7 @@ export function CollectionCard({
       <Link
         href={`/collections/${collection.slug}`}
         className={cn(
-          "group relative block aspect-video md:aspect-[21/9] overflow-hidden",
+          "group relative block aspect-video md:aspect-[21/9] overflow-hidden rounded-3xl shadow-sm hover:shadow-md transition-shadow duration-500",
           className,
         )}
       >
@@ -151,7 +151,7 @@ export function CollectionCard({
       className={cn("group block", className)}
     >
       {/* Image container */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-secondary mb-5">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-secondary mb-5 shadow-xs hover:shadow-sm transition-shadow">
         <Image
           src={collection.imageFilePath}
           alt={collection.name}

@@ -66,16 +66,17 @@ export async function StoreHeader() {
             {user ? (
               <UserMenu user={user} isAdmin={isAdmin} />
             ) : (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Sign in" asChild>
-                    <Link href="/auth/sign-in" className="hidden sm:inline-flex">
-                      <User className="h-5 w-5" />
-                    </Link>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Sign in</TooltipContent>
-              </Tooltip>
+              <Button
+                variant="ghost"
+                size="sm"
+                asChild
+                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider h-8 px-3 rounded-full hover:bg-secondary/80 hover:text-gold transition-colors"
+              >
+                <Link href="/auth/sign-in">
+                  <User className="h-3.5 w-3.5" />
+                  Sign In
+                </Link>
+              </Button>
             )}
 
             <CartButton />

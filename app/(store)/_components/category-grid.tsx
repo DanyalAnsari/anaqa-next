@@ -28,7 +28,7 @@ export async function CategoryGrid() {
             <Link
               key={item.id}
               href={`/shop?category=${item.slug}`}
-              className="group relative aspect-3/4 w-[65vw] shrink-0 overflow-hidden bg-secondary animate-fade-up sm:w-[42vw] md:w-auto"
+              className="group relative aspect-3/4 w-[65vw] shrink-0 overflow-hidden rounded-2xl bg-secondary animate-fade-up sm:w-[42vw] md:w-auto shadow-xs hover:shadow-md transition-shadow"
             >
               <div className="absolute inset-0 bg-linear-to-br from-muted via-secondary/80 to-accent/30 transition-transform duration-700 ease-luxury group-hover:scale-105" />
               <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/15 to-transparent" />

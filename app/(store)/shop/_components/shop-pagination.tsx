@@ -49,6 +49,7 @@ export function ShopPagination({
       <Button
         variant="outline"
         size="icon"
+        className="rounded-full"
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
         aria-label="Previous page"
@@ -70,6 +71,7 @@ export function ShopPagination({
               key={page}
               variant={currentPage === page ? "default" : "outline"}
               size="icon"
+              className="rounded-full"
               onClick={() => onPageChange(page)}
               aria-label={`Page ${page}`}
               aria-current={currentPage === page ? "page" : undefined}
@@ -83,6 +85,7 @@ export function ShopPagination({
       <Button
         variant="outline"
         size="icon"
+        className="rounded-full"
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
         aria-label="Next page"

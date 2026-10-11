@@ -4,6 +4,8 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Magnet } from "@/components/ui/magnet";
+import { StarBorder } from "@/components/ui/star-border";
 import {
   Card,
   CardContent,
@@ -90,7 +92,7 @@ export function CheckoutForm({
                   <Field
                     key={address.id}
                     orientation="horizontal"
-                    className="rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                    className="rounded-xl border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5 shadow-xs transition-all"
                   >
                     <input
                       id={address.id}
@@ -130,7 +132,7 @@ export function CheckoutForm({
               <FieldLegend className="sr-only">Payment method</FieldLegend>
               <Field
                 orientation="horizontal"
-                className="rounded-lg border border-primary bg-primary/5 p-4"
+                className="rounded-xl border border-primary bg-primary/5 p-4 shadow-xs"
               >
                 <input
                   id="cod"
@@ -163,6 +165,7 @@ export function CheckoutForm({
               name="note"
               maxLength={500}
               placeholder="e.g. Call when you arrive"
+              className="rounded-xl"
             />
           </CardContent>
         </Card>
@@ -214,17 +217,27 @@ export function CheckoutForm({
             </FieldContent>
           </Field>
           {state.error && <FieldError>{state.error}</FieldError>}
-          <Button type="submit" size="lg" disabled={pending} className="w-full">
-            {pending && (
-              <Loader2 data-icon="inline-start" className="animate-spin" />
-            )}
-            Place order
-          </Button>
+          <Magnet padding={50} magnetStrength={3} className="w-full">
+            <StarBorder
+              as="div"
+              color="rgba(212, 175, 55, 0.9)"
+              trailColor="rgba(212, 175, 55, 0.3)"
+              duration={3500}
+              className="w-full rounded-full p-0 overflow-hidden"
+            >
+              <Button type="submit" size="lg" disabled={pending} className="w-full rounded-full h-12">
+                {pending && (
+                  <Loader2 data-icon="inline-start" className="animate-spin" />
+                )}
+                Place order
+              </Button>
+            </StarBorder>
+          </Magnet>
           <FieldTitle className="justify-center text-muted-foreground">
             <ShieldCheck className="size-4" />
             Secure checkout
           </FieldTitle>
-          <Button variant="outline" asChild className="w-full">
+          <Button variant="outline" asChild className="w-full rounded-full">
             <Link href="/cart">Return to cart</Link>
           </Button>
         </CardContent>

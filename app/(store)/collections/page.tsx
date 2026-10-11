@@ -4,6 +4,8 @@ import { db } from "@/database";
 import { collection } from "@/database/schemas";
 import { eq, desc } from "drizzle-orm";
 import { CollectionCard } from "@/components/shared/collection-card";
+import Waves from "@/components/ui/waves";
+import ShinyText from "@/components/ui/shiny-text";
 
 export default async function CollectionsPage() {
   const collections = await db
@@ -20,9 +22,19 @@ export default async function CollectionsPage() {
 
   return (
     <div className="animate-in fade-in duration-500">
-      {/* Hero */}
-      <section className="bg-secondary/30 py-12 md:py-20">
-        <div className="container-wide">
+      {/* Hero with interactive Waves backdrop */}
+      <section className="relative bg-background py-16 md:py-24 overflow-hidden border-b border-border/40">
+        <div className="absolute inset-0 pointer-events-none opacity-25 dark:opacity-15">
+          <Waves
+            lineColor="rgba(212, 175, 55, 0.2)"
+            accentColor="rgba(212, 175, 55, 0.4)"
+            backgroundColor="transparent"
+            speed={0.6}
+            amplitude={22}
+            mouseInteraction={true}
+          />
+        </div>
+        <div className="container-wide relative z-10">
           <nav className="mb-6 flex items-center space-x-2 text-sm text-muted-foreground">
             <Link href="/" className="hover:text-foreground transition-colors">
               Home
@@ -32,8 +44,13 @@ export default async function CollectionsPage() {
           </nav>
 
           <div className="max-w-2xl">
-            <h1 className="text-4xl md:text-5xl font-medium mb-4">
-              Our Collections
+            <h1 className="text-4xl md:text-5xl font-medium mb-4 font-serif">
+              <ShinyText
+                text="Our Collections"
+                className="font-serif font-medium"
+                shineColor="rgba(212, 175, 55, 0.95)"
+                speed={3}
+              />
             </h1>
             <p className="text-lg text-muted-foreground">
               Explore our thoughtfully curated collections, each designed to
@@ -44,7 +61,7 @@ export default async function CollectionsPage() {
       </section>
 
       {/* Collections Grid */}
-      <section className="editorial-spacing">
+      <section className="py-12 md:py-16 lg:py-20">
         <div className="container-wide">
           {collections.length === 0 ? (
             <div className="text-center py-16">

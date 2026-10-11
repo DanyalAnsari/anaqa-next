@@ -27,6 +27,8 @@ import { RecentOrders } from "./_components/recent-orders";
 import { RecentReviews } from "./_components/recent-reviews";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { ShinyText } from "@/components/ui/shiny-text";
+
 export default async function AccountOverviewPage() {
   const session = await requireUserSession("/auth/sign-in");
   const user = session.user;
@@ -35,12 +37,19 @@ export default async function AccountOverviewPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header Section */}
-      <div className="flex items-start justify-between flex-wrap gap-4">
+      <div className="flex items-start justify-between flex-wrap gap-4 border-b pb-6">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">
-            Welcome back, {user.name ?? "there"}!
+          <h1
+            className="text-2xl md:text-3xl font-normal tracking-tight"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            Welcome back,{" "}
+            <ShinyText
+              text={`${user.name ?? "there"}!`}
+              shineColor="rgba(212, 175, 55, 0.95)"
+            />
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Manage your account settings and preferences.
           </p>
         </div>
@@ -67,13 +76,13 @@ export default async function AccountOverviewPage() {
       {!isVerified && (
         <Alert
           variant="destructive"
-          className="border-destructive/50 bg-destructive/5"
+          className="border-destructive/50 bg-destructive/5 rounded-2xl"
         >
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Verify your email</AlertTitle>
           <AlertDescription className="mt-2 space-y-2">
             <p>Please verify your email address to access all features.</p>
-            <Button variant="outline" size="sm" asChild className="mt-2">
+            <Button variant="outline" size="sm" asChild className="mt-2 rounded-full">
               <Link href="/auth/verify-email">Verify Now</Link>
             </Button>
           </AlertDescription>
@@ -81,9 +90,9 @@ export default async function AccountOverviewPage() {
       )}
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="bg-secondary/50">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="activity">Activity</TabsTrigger>
+        <TabsList className="bg-secondary/50 rounded-full p-1 h-11">
+          <TabsTrigger value="overview" className="rounded-full px-5">Overview</TabsTrigger>
+          <TabsTrigger value="activity" className="rounded-full px-5">Activity</TabsTrigger>
         </TabsList>
 
         <TabsContent
@@ -94,7 +103,7 @@ export default async function AccountOverviewPage() {
           <QuickLinks />
 
           {/* Account Information Card */}
-          <Card className="border-border/50 bg-background/50 backdrop-blur-sm">
+          <Card className="border-border/50 bg-background/50 backdrop-blur-sm rounded-2xl shadow-xs">
             <CardHeader className="pb-4">
               <CardTitle className="text-lg font-medium">
                 Account Information
@@ -176,7 +185,7 @@ export default async function AccountOverviewPage() {
           className="space-y-8 focus-visible:outline-none focus-visible:ring-0"
         >
           {/* Recent Orders */}
-          <Card className="border-border/50 bg-background/50 backdrop-blur-sm">
+          <Card className="border-border/50 bg-background/50 backdrop-blur-sm rounded-2xl shadow-xs">
             <CardHeader className="pb-4">
               <div className="flex flex-row items-center justify-between">
                 <div>
@@ -185,7 +194,7 @@ export default async function AccountOverviewPage() {
                   </CardTitle>
                   <CardDescription>Your latest order activity</CardDescription>
                 </div>
-                <Button variant="ghost" size="sm" asChild>
+                <Button variant="ghost" size="sm" asChild className="rounded-full">
                   <Link href="/account/orders">
                     View All <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
@@ -207,7 +216,7 @@ export default async function AccountOverviewPage() {
           </Card>
 
           {/* Recent Reviews */}
-          <Card className="border-border/50 bg-background/50 backdrop-blur-sm">
+          <Card className="border-border/50 bg-background/50 backdrop-blur-sm rounded-2xl shadow-xs">
             <CardHeader className="pb-4">
               <div className="flex flex-row items-center justify-between">
                 <div>
@@ -218,7 +227,7 @@ export default async function AccountOverviewPage() {
                     Your product reviews and ratings
                   </CardDescription>
                 </div>
-                <Button variant="ghost" size="sm" asChild>
+                <Button variant="ghost" size="sm" asChild className="rounded-full">
                   <Link href="/account/reviews">
                     View All <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>

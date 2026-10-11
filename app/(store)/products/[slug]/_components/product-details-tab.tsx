@@ -19,22 +19,22 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
       {/* Desktop Tabs */}
       <div className="hidden md:block">
         <Tabs defaultValue="description">
-          <TabsList className="w-full justify-start border-b rounded-none bg-transparent h-auto p-0">
+          <TabsList className="inline-flex items-center gap-1 rounded-full bg-secondary/60 p-1.5 border border-border/40">
             <TabsTrigger
               value="description"
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent px-6 py-3"
+              className="rounded-full px-5 py-2 text-xs font-medium tracking-wide data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
             >
               Description
             </TabsTrigger>
             <TabsTrigger
               value="details"
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent px-6 py-3"
+              className="rounded-full px-5 py-2 text-xs font-medium tracking-wide data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
             >
               Details & Care
             </TabsTrigger>
             <TabsTrigger
               value="shipping"
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent px-6 py-3"
+              className="rounded-full px-5 py-2 text-xs font-medium tracking-wide data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
             >
               Shipping & Returns
             </TabsTrigger>
