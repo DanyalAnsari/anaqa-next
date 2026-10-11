@@ -6,7 +6,6 @@ import {
   Package,
   Plus,
   ShoppingBag,
-  TrendingDown,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -17,7 +16,6 @@ import {
   CardAction,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -28,11 +26,13 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Progress } from "@/components/ui/progress";
+import { StatCard, StatCardGrid } from "@/components/shared/stat-card";
 import { formatPrice } from "@/lib/utils";
 import type {
   DashboardStatsDTO,
   LowStockProductDTO,
   TopProductDTO,
+  ChartDataPointDTO,
 } from "./_lib/dto";
 import {
   getDashboardStats,
@@ -79,61 +79,51 @@ const kpiConfig = [
   },
 ];
 
-function StatsCards({ stats }: { stats: DashboardStatsDTO }) {
+function StatsCards({
+  stats,
+  chartData,
+}: {
+  stats: DashboardStatsDTO;
+  chartData: ChartDataPointDTO[];
+}) {
+  const last14Days = chartData.slice(-14);
+  const revenueTrend = last14Days.map((d) => d.revenue);
+  const ordersTrend = last14Days.map((d) => d.orders);
+
   return (
-    <section
-      className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs sm:grid-cols-2 xl:grid-cols-4 dark:*:data-[slot=card]:bg-card"
-      aria-label="Store metrics"
-    >
+    <StatCardGrid>
       {kpiConfig.map(
         ({ key, changeKey, label, description, icon: Icon, format }) => {
           const change = stats[changeKey];
-          const isPositive = change >= 0;
           const hasChange = changeKey !== "productsChange" && change !== 0;
+          const sparkline =
+            key === "totalRevenue" && revenueTrend.length >= 2
+              ? revenueTrend
+              : key === "totalOrders" && ordersTrend.length >= 2
+                ? ordersTrend
+                : undefined;
 
           return (
-            <Card key={key} className="@container/card">
-              <CardHeader>
-                <CardDescription className="flex items-center gap-1.5 font-medium">
-                  <Icon className="size-4 text-muted-foreground" />
-                  {label}
-                </CardDescription>
-                <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-                  {format(stats[key])}
-                </CardTitle>
-                <CardAction>
-                  {hasChange ? (
-                    <Badge variant="outline" className="gap-1 font-mono text-xs">
-                      {isPositive ? (
-                        <TrendingUp className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                      ) : (
-                        <TrendingDown className="size-3.5 text-rose-600 dark:text-rose-400" />
-                      )}
-                      {isPositive ? `+${change}%` : `-${Math.abs(change)}%`}
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="text-muted-foreground">
-                      0%
-                    </Badge>
-                  )}
-                </CardAction>
-              </CardHeader>
-              <CardFooter className="flex-col items-start gap-1 pt-0 text-sm">
-                <div className="line-clamp-1 flex items-center gap-1.5 font-medium text-xs">
-                  {isPositive ? "Trending up this month" : "Down this period"}
-                  {isPositive ? (
-                    <TrendingUp className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                  ) : (
-                    <TrendingDown className="size-3.5 text-rose-600 dark:text-rose-400" />
-                  )}
-                </div>
-                <div className="text-muted-foreground text-xs">{description}</div>
-              </CardFooter>
-            </Card>
+            <StatCard
+              key={key}
+              label={label}
+              value={format(stats[key])}
+              icon={Icon}
+              change={hasChange ? change : undefined}
+              changeLabel={
+                hasChange
+                  ? change >= 0
+                    ? "Trending up this month"
+                    : "Down this period"
+                  : undefined
+              }
+              description={description}
+              sparkline={sparkline}
+            />
           );
         },
       )}
-    </section>
+    </StatCardGrid>
   );
 }
 
@@ -318,7 +308,7 @@ export default async function AdminDashboardPage() {
         </Button>
       </header>
 
-      <StatsCards stats={stats} />
+      <StatsCards stats={stats} chartData={chartData} />
 
       <ChartAreaInteractive data={chartData} />
 

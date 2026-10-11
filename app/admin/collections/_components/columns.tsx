@@ -1,6 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { ImageIcon, Package } from "lucide-react";
 import type { CollectionItem } from "../_lib/data";
@@ -11,11 +12,13 @@ export const columns: ColumnDef<CollectionItem>[] = [
     header: "Collection",
     cell: ({ row }) => (
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-md border bg-secondary overflow-hidden shrink-0 flex items-center justify-center">
+        <div className="relative w-12 h-12 rounded-md border bg-secondary overflow-hidden shrink-0 flex items-center justify-center">
           {row.original.imageFilePath ? (
-            <img
+            <Image
               src={row.original.imageFilePath}
-              alt=""
+              alt={row.original.name}
+              width={48}
+              height={48}
               className="w-full h-full object-cover"
             />
           ) : (

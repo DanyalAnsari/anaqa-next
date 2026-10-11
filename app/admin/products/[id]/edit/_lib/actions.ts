@@ -1,0 +1,94 @@
+"use server";
+
+import { db } from "@/database";
+import { product, productVariant } from "@/database/schemas";
+import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth/server";
+import { uuidSchema } from "@/lib/validations/common";
+import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  productInputSchema,
+  type ProductInput,
+} from "../../../_lib/validations";
+import type { ActionResult } from "@/types";
+
+function revalidateProducts(id: string) {
+  revalidatePath("/admin/products");
+  revalidatePath("/admin");
+  revalidatePath("/");
+  revalidatePath("/shop");
+  revalidatePath(`/admin/products/${id}/edit`);
+}
+
+export async function updateProduct(
+  id: string,
+  input: ProductInput,
+): Promise<ActionResult> {
+  try {
+    await requireAdmin();
+
+    const validId = uuidSchema.safeParse(id);
+    if (!validId.success) throw new ValidationError("Invalid product ID");
+
+    const parsed = productInputSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new ValidationError(
+        parsed.error.issues[0]?.message ?? "Invalid product input",
+      );
+    }
+    const data = parsed.data;
+
+    await db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(product)
+        .set({
+          name: data.name,
+          description: data.description ?? null,
+          shortDescription: data.shortDescription ?? null,
+          price: data.price.toString(),
+          comparePrice: data.comparePrice?.toString() ?? null,
+          categoryId: data.categoryId,
+          collectionId: data.collectionId ?? null,
+          tags: data.tags,
+          gender: data.gender,
+          totalStock: data.variants.reduce(
+            (sum, variant) => sum + variant.stock,
+            0,
+          ),
+          isActive: data.isActive,
+          isFeatured: data.isFeatured,
+          updatedAt: new Date(),
+        })
+        .where(eq(product.id, validId.data))
+        .returning({ id: product.id });
+
+      if (!updated) {
+        throw new NotFoundError("Product", validId.data);
+      }
+
+      await tx
+        .delete(productVariant)
+        .where(eq(productVariant.productId, validId.data));
+
+      await tx.insert(productVariant).values(
+        data.variants.map((variant) => ({
+          ...variant,
+          productId: validId.data,
+        })),
+      );
+    });
+
+    revalidateProducts(validId.data);
+    return { success: true };
+  } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Failed to update product",
+    };
+  }
+}

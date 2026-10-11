@@ -2,6 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
+import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Edit, Eye, Package } from "lucide-react";
-import type { ProductListItem } from "../_lib/data";
+import type { ProductListItemDTO } from "../_lib/dto";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("en-US", {
@@ -20,17 +21,19 @@ function formatCurrency(amount: number) {
   }).format(amount);
 }
 
-export const columns: ColumnDef<ProductListItem>[] = [
+export const columns: ColumnDef<ProductListItemDTO>[] = [
   {
     accessorKey: "name",
     header: "Product",
     cell: ({ row }) => (
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-md border bg-secondary shrink-0 flex items-center justify-center overflow-hidden">
+        <div className="relative w-10 h-10 rounded-md border bg-secondary shrink-0 flex items-center justify-center overflow-hidden">
           {row.original.primaryImage ? (
-            <img
+            <Image
               src={row.original.primaryImage}
-              alt=""
+              alt={row.original.name}
+              width={40}
+              height={40}
               className="w-full h-full object-cover"
             />
           ) : (

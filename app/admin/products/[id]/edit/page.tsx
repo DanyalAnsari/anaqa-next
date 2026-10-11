@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
-import { getProductById, getCategories } from "../../_lib/data";
+import { getProductById, getCategories } from "../../_lib/queries";
 import { ProductForm } from "../../_components/product-form";
+import { updateProduct } from "./_lib/actions";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -13,5 +14,14 @@ export default async function EditProductPage({ params }: PageProps) {
     getCategories(),
   ]);
   if (!product) notFound();
-  return <ProductForm product={product} categories={categories} />;
+
+  const handleUpdate = updateProduct.bind(null, id);
+
+  return (
+    <ProductForm
+      product={product}
+      categories={categories}
+      action={handleUpdate}
+    />
+  );
 }

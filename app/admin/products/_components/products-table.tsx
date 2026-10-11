@@ -24,12 +24,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { ChevronLeft, ChevronRight, Search, Package, X } from "lucide-react";
 import { columns } from "./columns";
-import type { ProductListItem } from "../_lib/data";
+import type { ProductListItemDTO } from "../_lib/dto";
 
 interface Props {
-  products: ProductListItem[];
+  products: ProductListItemDTO[];
   total: number;
   page: number;
   pageSize: number;
@@ -142,17 +150,32 @@ export function ProductsTable({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-32 text-center"
+                  className="p-0 text-center"
                 >
-                  <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                    <Package className="h-8 w-8 opacity-50" />
-                    <p>No products found</p>
+                  <Empty className="border-0 py-12">
+                    <EmptyMedia variant="icon">
+                      <Package className="size-5" />
+                    </EmptyMedia>
+                    <EmptyHeader>
+                      <EmptyTitle>No products found</EmptyTitle>
+                      <EmptyDescription>
+                        {hasFilters
+                          ? "Try adjusting your search or filters."
+                          : "No products added to the catalog yet."}
+                      </EmptyDescription>
+                    </EmptyHeader>
                     {hasFilters && (
-                      <Button variant="link" size="sm" onClick={clearFilters}>
-                        Clear filters
-                      </Button>
+                      <EmptyContent>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={clearFilters}
+                        >
+                          Clear filters
+                        </Button>
+                      </EmptyContent>
                     )}
-                  </div>
+                  </Empty>
                 </TableCell>
               </TableRow>
             )}

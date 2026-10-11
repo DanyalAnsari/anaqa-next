@@ -1,17 +1,32 @@
 "use client";
 
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import Link from "next/link";
+import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
+import {
+  ArrowLeft,
+  DollarSign,
+  Loader2,
+  Package,
+  Plus,
+  Save,
+} from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -19,50 +34,68 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Field,
+  FieldLabel,
+  FieldError,
+} from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
-import { Plus, Trash2, Loader2, ArrowLeft, Star } from "lucide-react";
-import { createProduct, updateProduct } from "../_actions/products";
-import type { ProductDetail } from "../_lib/data";
 
-const SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
-const GENDERS = ["men", "women", "unisex"] as const;
+import { SIZES, GENDERS, type ProductInput } from "../_lib/validations";
+import { ProductVariantsSection } from "./product-variants-section";
+import type { ProductDetailDTO, CategoryOptionDTO } from "../_lib/dto";
+import type { ActionResult } from "@/types";
 
-const variantSchema = z.object({
+const variantFormSchema = z.object({
   size: z.enum(SIZES),
-  stock: z.coerce.number().int().min(0),
-  sku: z.string().min(1, "SKU is required"),
+  stock: z.coerce.number().int().min(0, "Stock cannot be negative"),
+  sku: z.string().trim().min(1, "SKU is required"),
   isPrimary: z.boolean().default(false),
   imagesText: z.string().optional(),
 });
 
-const formSchema = z.object({
-  name: z.string().min(2),
-  description: z.string().optional(),
-  shortDescription: z.string().optional(),
-  price: z.coerce.number().min(0),
-  comparePrice: z.coerce.number().optional(),
-  categoryId: z.string().min(1, "Category is required"),
+const productFormSchema = z.object({
+  name: z.string().trim().min(2, "Product name must be at least 2 characters"),
+  description: z.string().trim().optional(),
+  shortDescription: z.string().trim().optional(),
+  price: z.coerce.number().min(0, "Price must be positive"),
+  comparePrice: z
+    .coerce
+    .number()
+    .min(0)
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  categoryId: z.string().min(1, "Please select a category"),
   collectionId: z.string().optional(),
   tags: z.string().optional(),
   gender: z.enum(GENDERS),
   isActive: z.boolean().default(true),
   isFeatured: z.boolean().default(false),
-  variants: z.array(variantSchema).min(1, "At least one variant is required"),
+  variants: z
+    .array(variantFormSchema)
+    .min(1, "At least one product variant is required"),
 });
 
-type FormValues = z.infer<typeof formSchema>;
+export type ProductFormValues = z.infer<typeof productFormSchema>;
+export type ProductFormInput = z.input<typeof productFormSchema>;
 
 interface ProductFormProps {
-  product?: ProductDetail | null;
-  categories: { id: string; name: string; slug: string }[];
+  product?: ProductDetailDTO | null;
+  categories: CategoryOptionDTO[];
+  action: (data: ProductInput) => Promise<ActionResult<any>>;
 }
 
-export function ProductForm({ product, categories }: ProductFormProps) {
+export function ProductForm({ product, categories, action }: ProductFormProps) {
   const router = useRouter();
-  const isEditing = !!product;
+  const [isPending, startTransition] = useTransition();
+  const isEditing = Boolean(product);
 
-  const form = useForm<z.input<typeof formSchema>, unknown, FormValues>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<
+    z.input<typeof productFormSchema>,
+    unknown,
+    ProductFormValues
+  >({
+    resolver: zodResolver(productFormSchema),
     defaultValues: product
       ? {
           name: product.name,
@@ -91,13 +124,14 @@ export function ProductForm({ product, categories }: ProductFormProps) {
           shortDescription: "",
           price: 0,
           categoryId: "",
+          collectionId: "",
           tags: "",
           gender: "women",
           isActive: true,
           isFeatured: false,
           variants: [
             {
-              size: "M" as const,
+              size: "M",
               stock: 0,
               sku: "",
               isPrimary: true,
@@ -107,380 +141,340 @@ export function ProductForm({ product, categories }: ProductFormProps) {
         },
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const fieldArray = useFieldArray({
     control: form.control,
     name: "variants",
   });
-  const { errors, isSubmitting } = form.formState;
 
-  const setPrimaryVariant = (selectedIndex: number) => {
-    const currentVariants = form.getValues("variants");
-    currentVariants.forEach((_, idx) => {
-      form.setValue(`variants.${idx}.isPrimary`, idx === selectedIndex);
-    });
-  };
+  const { errors } = form.formState;
 
-  async function onSubmit(values: FormValues) {
-    const hasPrimary = values.variants.some((v) => v.isPrimary);
+  function onSubmit(values: ProductFormValues) {
+    startTransition(async () => {
+      const hasPrimary = values.variants.some((v) => v.isPrimary);
 
-    const formattedVariants = values.variants.map((v, idx) => {
-      const isPrimary = hasPrimary ? v.isPrimary : idx === 0;
-      const paths =
-        v.imagesText
-          ?.split(",")
-          .map((p) => p.trim())
-          .filter(Boolean) ?? [];
+      const formattedVariants = values.variants.map((v, idx) => {
+        const isPrimary = hasPrimary ? v.isPrimary : idx === 0;
+        const paths =
+          v.imagesText
+            ?.split(",")
+            .map((p) => p.trim())
+            .filter(Boolean) ?? [];
 
-      const variantImages = paths.map((path, pIdx) => ({
-        image_path: path,
-        primary: pIdx === 0,
-      }));
+        const variantImages = paths.map((path, pIdx) => ({
+          image_path: path,
+          primary: pIdx === 0,
+        }));
 
-      return {
-        size: v.size,
-        stock: v.stock,
-        sku: v.sku,
-        isPrimary,
-        variantImages,
+        return {
+          size: v.size,
+          stock: v.stock,
+          sku: v.sku,
+          isPrimary,
+          variantImages,
+        };
+      });
+
+      const payload: ProductInput = {
+        name: values.name,
+        description: values.description || undefined,
+        shortDescription: values.shortDescription || undefined,
+        price: values.price,
+        comparePrice:
+          typeof values.comparePrice === "number" && !isNaN(values.comparePrice)
+            ? values.comparePrice
+            : undefined,
+        categoryId: values.categoryId,
+        collectionId: values.collectionId || undefined,
+        tags:
+          values.tags
+            ?.split(",")
+            .map((t) => t.trim())
+            .filter(Boolean) ?? [],
+        gender: values.gender,
+        isActive: values.isActive,
+        isFeatured: values.isFeatured,
+        variants: formattedVariants,
       };
+
+      const result = await action(payload);
+
+      if (result.success) {
+        toast.success(
+          isEditing
+            ? "Product updated successfully"
+            : "Product created successfully",
+        );
+        router.push("/admin/products");
+      } else {
+        toast.error(result.error);
+      }
     });
-
-    const payload = {
-      name: values.name,
-      description: values.description || undefined,
-      shortDescription: values.shortDescription || undefined,
-      price: values.price,
-      comparePrice: values.comparePrice || undefined,
-      categoryId: values.categoryId,
-      collectionId: values.collectionId || undefined,
-      tags:
-        values.tags
-          ?.split(",")
-          .map((t) => t.trim())
-          .filter(Boolean) ?? [],
-      gender: values.gender,
-      isActive: values.isActive,
-      isFeatured: values.isFeatured,
-      variants: formattedVariants,
-    };
-
-    const result = isEditing
-      ? await updateProduct(product!.id, payload)
-      : await createProduct(payload);
-
-    if (result.success) {
-      toast.success(isEditing ? "Product updated" : "Product created");
-      router.push("/admin/products");
-    } else {
-      toast.error(result.error);
-    }
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div className="flex items-center gap-4">
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div className="flex items-center gap-3">
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => router.push("/admin/products")}
+          asChild
+          className="h-9 w-9 text-muted-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <Link href="/admin/products" aria-label="Back to products">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-2xl font-bold tracking-tight">
             {isEditing ? "Edit Product" : "New Product"}
           </h1>
           <p className="text-sm text-muted-foreground">
             {isEditing
-              ? "Update product details."
-              : "Fill in the details to create a new product."}
+              ? "Update details, pricing, and variants for this product."
+              : "Create a new product with pricing, categorization, and inventory variants."}
           </p>
         </div>
       </div>
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        {/* Basic Info */}
+        {/* General Information */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Basic Information</CardTitle>
+            <div className="flex items-center gap-2">
+              <Package className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-base font-semibold">
+                General Information
+              </CardTitle>
+            </div>
+            <CardDescription>
+              Basic details about how the product appears to customers.
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label>Name *</Label>
-              <Input {...form.register("name")} placeholder="Product name" />
-              {errors.name && (
-                <p className="text-sm text-destructive">
-                  {errors.name.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Short Description</Label>
+            <Field>
+              <FieldLabel htmlFor="product-name">Product Name *</FieldLabel>
               <Input
-                {...form.register("shortDescription")}
-                placeholder="Brief tagline"
+                id="product-name"
+                {...form.register("name")}
+                placeholder="e.g. Pure Silk Embroidered Abaya"
               />
-            </div>
-            <div className="space-y-2">
-              <Label>Description</Label>
+              {errors.name && <FieldError>{errors.name.message}</FieldError>}
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="product-short-description">
+                Tagline / Short Summary
+              </FieldLabel>
+              <Input
+                id="product-short-description"
+                {...form.register("shortDescription")}
+                placeholder="Brief summary for listings and product previews"
+              />
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="product-description">
+                Full Description
+              </FieldLabel>
               <Textarea
+                id="product-description"
                 {...form.register("description")}
-                placeholder="Full product description..."
+                placeholder="Detailed garment material, craftsmanship, and styling details..."
                 rows={4}
               />
-            </div>
+            </Field>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label>Category *</Label>
-                <Select
-                  value={form.watch("categoryId")}
-                  onValueChange={(v) => form.setValue("categoryId", v)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <Field>
+                <FieldLabel>Category *</FieldLabel>
+                <Controller
+                  control={form.control}
+                  name="categoryId"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select category..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map((c) => (
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
                 {errors.categoryId && (
-                  <p className="text-sm text-destructive">
-                    {errors.categoryId.message}
-                  </p>
+                  <FieldError>{errors.categoryId.message}</FieldError>
                 )}
-              </div>
-              <div className="space-y-2">
-                <Label>Gender *</Label>
-                <Select
-                  value={form.watch("gender")}
-                  onValueChange={(v) =>
-                    form.setValue("gender", v as (typeof GENDERS)[number])
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {GENDERS.map((g) => (
-                      <SelectItem key={g} value={g} className="capitalize">
-                        {g}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Tags (comma-separated)</Label>
+              </Field>
+
+              <Field>
+                <FieldLabel>Target Audience *</FieldLabel>
+                <Controller
+                  control={form.control}
+                  name="gender"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {GENDERS.map((g) => (
+                          <SelectItem key={g} value={g} className="capitalize">
+                            {g}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="product-tags">
+                  Tags (comma-separated)
+                </FieldLabel>
                 <Input
+                  id="product-tags"
                   {...form.register("tags")}
-                  placeholder="modest, summer"
+                  placeholder="modest, summer, silk"
                 />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Price (SAR) *</Label>
-                <Input type="number" step="0.01" {...form.register("price")} />
-                {errors.price && (
-                  <p className="text-sm text-destructive">
-                    {errors.price.message}
-                  </p>
-                )}
-              </div>
-              <div className="space-y-2">
-                <Label>Compare Price (SAR)</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  {...form.register("comparePrice")}
-                  placeholder="Original price"
-                />
-              </div>
+              </Field>
             </div>
           </CardContent>
         </Card>
 
-        {/* Visibility */}
+        {/* Pricing */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Visibility</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col sm:flex-row gap-6">
-            <div className="flex items-center justify-between gap-4 flex-1 p-4 rounded-lg border">
-              <div>
-                <p className="font-medium">Active</p>
-                <p className="text-xs text-muted-foreground">
-                  Visible to customers
-                </p>
-              </div>
-              <Switch
-                checked={form.watch("isActive")}
-                onCheckedChange={(v) => form.setValue("isActive", v)}
-              />
+            <div className="flex items-center gap-2">
+              <DollarSign className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-base font-semibold">Pricing</CardTitle>
             </div>
-            <div className="flex items-center justify-between gap-4 flex-1 p-4 rounded-lg border">
-              <div>
-                <p className="font-medium">Featured</p>
-                <p className="text-xs text-muted-foreground">
-                  Show on homepage
-                </p>
-              </div>
-              <Switch
-                checked={form.watch("isFeatured")}
-                onCheckedChange={(v) => form.setValue("isFeatured", v)}
-              />
+            <CardDescription>
+              Set selling and comparison price points in SAR.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field>
+                <FieldLabel htmlFor="product-price">
+                  Retail Price (SAR) *
+                </FieldLabel>
+                <Input
+                  id="product-price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  {...form.register("price")}
+                  placeholder="0.00"
+                />
+                {errors.price && <FieldError>{errors.price.message}</FieldError>}
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="product-compare-price">
+                  Compare-at Price (SAR)
+                </FieldLabel>
+                <Input
+                  id="product-compare-price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  {...form.register("comparePrice")}
+                  placeholder="Original price for showing discounts"
+                />
+              </Field>
             </div>
           </CardContent>
         </Card>
 
-        {/* Variants */}
+        {/* Status & Visibility */}
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-base">Variants & Images</CardTitle>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                append({
-                  size: "M",
-                  stock: 0,
-                  sku: "",
-                  isPrimary: fields.length === 0,
-                  imagesText: "",
-                })
-              }
-            >
-              <Plus className="h-3 w-3 mr-1" /> Add Variant
-            </Button>
+          <CardHeader>
+            <CardTitle className="text-base font-semibold">
+              Visibility & Status
+            </CardTitle>
+            <CardDescription>
+              Control catalog discoverability and storefront promotion.
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            {errors.variants?.root && (
-              <p className="text-sm text-destructive">
-                {errors.variants.root.message}
-              </p>
-            )}
-            {fields.map((field, idx) => {
-              const isPrimary = form.watch(`variants.${idx}.isPrimary`);
-
-              return (
-                <div key={field.id} className="p-4 rounded-lg border space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-muted-foreground">
-                        Variant {idx + 1}
-                      </span>
-                      {isPrimary ? (
-                        <Badge className="gap-1 bg-amber-500/15 text-amber-700 border-amber-500/30">
-                          <Star className="h-3 w-3 fill-amber-500" /> Base
-                          Variant
-                        </Badge>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-6 text-xs text-muted-foreground hover:text-foreground"
-                          onClick={() => setPrimaryVariant(idx)}
-                        >
-                          Set as Base
-                        </Button>
-                      )}
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-destructive"
-                      onClick={() => remove(idx)}
-                      disabled={fields.length === 1}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="space-y-1">
-                      <Label className="text-xs">Size *</Label>
-                      <Select
-                        value={form.watch(`variants.${idx}.size`)}
-                        onValueChange={(v) =>
-                          form.setValue(
-                            `variants.${idx}.size`,
-                            v as (typeof SIZES)[number],
-                          )
-                        }
-                      >
-                        <SelectTrigger className="h-8">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {SIZES.map((s) => (
-                            <SelectItem key={s} value={s}>
-                              {s}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs">SKU *</Label>
-                      <Input
-                        {...form.register(`variants.${idx}.sku`)}
-                        className="h-8 text-sm"
-                        placeholder="SKU-001"
-                      />
-                      {errors.variants?.[idx]?.sku && (
-                        <p className="text-xs text-destructive">
-                          {errors.variants[idx]?.sku?.message}
-                        </p>
-                      )}
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs">Stock *</Label>
-                      <Input
-                        type="number"
-                        {...form.register(`variants.${idx}.stock`)}
-                        className="h-8 text-sm"
-                        placeholder="0"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-1 pt-1">
-                    <Label className="text-xs">
-                      Image Paths (comma-separated)
-                    </Label>
-                    <Input
-                      {...form.register(`variants.${idx}.imagesText`)}
-                      className="h-8 text-sm"
-                      placeholder="/products/silk-abaya-1.jpg, /products/silk-abaya-2.jpg"
-                    />
-                    <p className="text-[11px] text-muted-foreground">
-                      First image in the list will be treated as the primary
-                      image for this variant.
+          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Controller
+              control={form.control}
+              name="isActive"
+              render={({ field }) => (
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                  <div className="space-y-0.5">
+                    <p className="font-medium text-sm">Active</p>
+                    <p className="text-xs text-muted-foreground">
+                      Visible in shop listings and search results.
                     </p>
                   </div>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
                 </div>
-              );
-            })}
+              )}
+            />
+
+            <Controller
+              control={form.control}
+              name="isFeatured"
+              render={({ field }) => (
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                  <div className="space-y-0.5">
+                    <p className="font-medium text-sm">Featured</p>
+                    <p className="text-xs text-muted-foreground">
+                      Highlighted on homepage collections.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </div>
+              )}
+            />
           </CardContent>
         </Card>
 
+        {/* Variants & Inventory */}
+        <ProductVariantsSection
+          form={form}
+          fieldArray={fieldArray}
+        />
+
         <Separator />
-        <div className="flex justify-end gap-3 pb-6">
+
+        <div className="flex items-center justify-end gap-3 pb-8">
           <Button
             type="button"
             variant="outline"
-            onClick={() => router.push("/admin/products")}
+            asChild
+            disabled={isPending}
           >
-            Cancel
+            <Link href="/admin/products">Cancel</Link>
           </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isEditing ? "Update Product" : "Create Product"}
+          <Button type="submit" disabled={isPending}>
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                {isEditing ? "Saving Changes..." : "Creating Product..."}
+              </>
+            ) : (
+              <>
+                {isEditing ? (
+                  <Save className="mr-2 h-4 w-4" />
+                ) : (
+                  <Plus className="mr-2 h-4 w-4" />
+                )}
+                {isEditing ? "Update Product" : "Create Product"}
+              </>
+            )}
           </Button>
         </div>
       </form>

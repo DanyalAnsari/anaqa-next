@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -78,11 +79,13 @@ export default async function OrderDetailPage({ params }: PageProps) {
               <div className="space-y-4">
                 {order.items.map((item) => (
                   <div key={item.id} className="flex gap-4">
-                    <div className="h-16 w-16 bg-secondary rounded-md overflow-hidden shrink-0">
+                    <div className="relative h-16 w-16 bg-secondary rounded-md overflow-hidden shrink-0">
                       {item.imageUrl ? (
-                        <img
+                        <Image
                           src={item.imageUrl}
                           alt={item.title}
+                          width={64}
+                          height={64}
                           className="w-full h-full object-cover"
                         />
                       ) : (
