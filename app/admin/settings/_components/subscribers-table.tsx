@@ -48,8 +48,8 @@ import {
   unsubscribeUser,
   resubscribeUser,
   deleteSubscriber,
-} from "../_actions/settings";
-import type { SubscriberItem } from "../_lib/data";
+} from "../_lib/actions";
+import type { SubscriberItemDTO } from "../_lib/dto";
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-US", {
@@ -59,7 +59,7 @@ function formatDate(date: Date) {
   }).format(date);
 }
 
-const baseColumns: ColumnDef<SubscriberItem>[] = [
+const baseColumns: ColumnDef<SubscriberItemDTO>[] = [
   {
     accessorKey: "email",
     header: "Email",
@@ -88,7 +88,7 @@ const baseColumns: ColumnDef<SubscriberItem>[] = [
 ];
 
 interface Props {
-  subscribers: SubscriberItem[];
+  subscribers: SubscriberItemDTO[];
   total: number;
   page: number;
   pageSize: number;

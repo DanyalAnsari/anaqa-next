@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Send, Loader2 } from "lucide-react";
-import { sendNewsletter } from "../_actions/settings";
+import { sendNewsletter } from "../_lib/actions";
 
 export function NewsletterForm() {
   const [loading, setLoading] = useState(false);
@@ -23,7 +23,7 @@ export function NewsletterForm() {
 
     setLoading(true);
     try {
-      const result = await sendNewsletter(subject, content);
+      const result = await sendNewsletter({ subject, content });
       if (result.success) {
         toast.success(`Newsletter sent to ${result.data?.sent} subscribers`);
         setSubject("");

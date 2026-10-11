@@ -3,18 +3,12 @@ import "server-only";
 import { db } from "@/database";
 import { waitlist, product, user } from "@/database/schemas";
 import { eq, desc, count, and } from "drizzle-orm";
-
-export interface WaitlistItem {
-  id: string;
-  email: string;
-  userName: string | null;
-  productName: string;
-  productId: string;
-  variantSize: string;
-  notified: boolean;
-  notifiedAt: Date | null;
-  createdAt: Date;
-}
+import {
+  serializeWaitlistItems,
+  serializeWaitlistStats,
+  type WaitlistItemDTO,
+  type WaitlistStatsDTO,
+} from "./dto";
 
 export interface WaitlistFilters {
   status?: "all" | "pending" | "notified";
@@ -22,17 +16,25 @@ export interface WaitlistFilters {
   pageSize?: number;
 }
 
-export async function getWaitlist(filters: WaitlistFilters = {}) {
+export async function getWaitlist(filters: WaitlistFilters = {}): Promise<{
+  items: WaitlistItemDTO[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}> {
   const { status = "all", page = 1, pageSize = 20 } = filters;
   const conditions = [];
   if (status === "pending") conditions.push(eq(waitlist.notified, false));
   if (status === "notified") conditions.push(eq(waitlist.notified, true));
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
   const [{ total }] = await db
     .select({ total: count() })
     .from(waitlist)
     .where(whereClause);
-  const items = await db
+
+  const rawItems = await db
     .select({
       id: waitlist.id,
       email: waitlist.email,
@@ -51,18 +53,22 @@ export async function getWaitlist(filters: WaitlistFilters = {}) {
     .orderBy(desc(waitlist.createdAt))
     .limit(pageSize)
     .offset((page - 1) * pageSize);
+
+  const formattedItems = rawItems.map((item) => ({
+    ...item,
+    productName: item.productName ?? "Unknown",
+  }));
+
   return {
-    items: items.map((item) => ({
-      ...item,
-      productName: item.productName ?? "Unknown",
-    })),
+    items: serializeWaitlistItems(formattedItems),
     total,
     page,
     pageSize,
     totalPages: Math.ceil(total / pageSize),
   };
 }
-export async function getWaitlistStats() {
+
+export async function getWaitlistStats(): Promise<WaitlistStatsDTO> {
   const [stats] = await db
     .select({
       total: count(),
@@ -71,9 +77,9 @@ export async function getWaitlistStats() {
     })
     .from(waitlist);
 
-  return {
-    total: stats.total,
-    pending: Number(stats.pending),
-    notified: Number(stats.notified),
-  };
+  return serializeWaitlistStats({
+    total: stats?.total ?? 0,
+    pending: Number(stats?.pending ?? 0),
+    notified: Number(stats?.notified ?? 0),
+  });
 }

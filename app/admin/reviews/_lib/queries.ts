@@ -3,20 +3,12 @@ import "server-only";
 import { db } from "@/database";
 import { review, user, product } from "@/database/schemas";
 import { eq, desc, count, and } from "drizzle-orm";
-
-export interface ReviewItem {
-  id: string;
-  userName: string;
-  userEmail: string;
-  productName: string;
-  productId: string;
-  rating: number;
-  title: string;
-  comment: string;
-  isVerifiedPurchase: boolean;
-  isApproved: boolean;
-  createdAt: Date;
-}
+import {
+  serializeReviewItems,
+  serializeReviewStats,
+  type ReviewItemDTO,
+  type ReviewStatsDTO,
+} from "./dto";
 
 export interface ReviewsFilters {
   status?: "all" | "pending" | "approved";
@@ -24,17 +16,25 @@ export interface ReviewsFilters {
   pageSize?: number;
 }
 
-export async function getReviews(filters: ReviewsFilters = {}) {
+export async function getReviews(filters: ReviewsFilters = {}): Promise<{
+  reviews: ReviewItemDTO[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}> {
   const { status = "all", page = 1, pageSize = 10 } = filters;
   const conditions = [];
   if (status === "pending") conditions.push(eq(review.isApproved, false));
   if (status === "approved") conditions.push(eq(review.isApproved, true));
   const whereClause = conditions.length ? and(...conditions) : undefined;
+
   const [{ total }] = await db
     .select({ total: count() })
     .from(review)
     .where(whereClause);
-  const reviews = await db
+
+  const rawReviews = await db
     .select({
       id: review.id,
       userName: user.name,
@@ -55,20 +55,24 @@ export async function getReviews(filters: ReviewsFilters = {}) {
     .orderBy(desc(review.createdAt))
     .limit(pageSize)
     .offset((page - 1) * pageSize);
+
+  const formattedReviews = rawReviews.map((item) => ({
+    ...item,
+    userName: item.userName ?? "Unknown",
+    userEmail: item.userEmail ?? "",
+    productName: item.productName ?? "Unknown Product",
+  }));
+
   return {
-    reviews: reviews.map((item) => ({
-      ...item,
-      userName: item.userName ?? "Unknown",
-      userEmail: item.userEmail ?? "",
-      productName: item.productName ?? "Unknown Product",
-    })),
+    reviews: serializeReviewItems(formattedReviews),
     total,
     page,
     pageSize,
     totalPages: Math.ceil(total / pageSize),
   };
 }
-export async function getReviewStats() {
+
+export async function getReviewStats(): Promise<ReviewStatsDTO> {
   const [stats] = await db
     .select({
       total: count(),
@@ -77,9 +81,9 @@ export async function getReviewStats() {
     })
     .from(review);
 
-  return {
-    total: stats.total,
-    pending: Number(stats.pending),
-    approved: Number(stats.approved),
-  };
+  return serializeReviewStats({
+    total: stats?.total ?? 0,
+    pending: Number(stats?.pending ?? 0),
+    approved: Number(stats?.approved ?? 0),
+  });
 }

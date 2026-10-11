@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Clock, Bell, Users } from "lucide-react";
-import { getWaitlist, getWaitlistStats } from "./_lib/data";
+import { getWaitlist, getWaitlistStats } from "./_lib/queries";
 import { WaitlistTable } from "./_components/waitlist-table";
 
 interface PageProps {

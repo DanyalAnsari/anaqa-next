@@ -3,14 +3,12 @@ import "server-only";
 import { db } from "@/database";
 import { newsletter } from "@/database/schemas";
 import { eq, desc, count, ilike, and } from "drizzle-orm";
-
-export interface SubscriberItem {
-  id: string;
-  email: string;
-  isActive: boolean;
-  subscribedAt: Date;
-  unsubscribedAt: Date | null;
-}
+import {
+  serializeSubscriberItems,
+  serializeSubscriberStats,
+  type SubscriberItemDTO,
+  type SubscriberStatsDTO,
+} from "./dto";
 
 export interface SubscribersFilters {
   search?: string;
@@ -19,7 +17,13 @@ export interface SubscribersFilters {
   pageSize?: number;
 }
 
-export async function getSubscribers(filters: SubscribersFilters = {}) {
+export async function getSubscribers(filters: SubscribersFilters = {}): Promise<{
+  subscribers: SubscriberItemDTO[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}> {
   const { search = "", status = "all", page = 1, pageSize = 20 } = filters;
 
   const conditions = [];
@@ -34,7 +38,7 @@ export async function getSubscribers(filters: SubscribersFilters = {}) {
     .from(newsletter)
     .where(whereClause);
 
-  const subscribers = await db
+  const rawSubscribers = await db
     .select()
     .from(newsletter)
     .where(whereClause)
@@ -43,13 +47,7 @@ export async function getSubscribers(filters: SubscribersFilters = {}) {
     .offset((page - 1) * pageSize);
 
   return {
-    subscribers: subscribers.map((s) => ({
-      id: s.id,
-      email: s.email,
-      isActive: s.isActive,
-      subscribedAt: s.subscribedAt,
-      unsubscribedAt: s.unsubscribedAt,
-    })),
+    subscribers: serializeSubscriberItems(rawSubscribers),
     total,
     page,
     pageSize,
@@ -57,7 +55,7 @@ export async function getSubscribers(filters: SubscribersFilters = {}) {
   };
 }
 
-export async function getSubscriberStats() {
+export async function getSubscriberStats(): Promise<SubscriberStatsDTO> {
   const [stats] = await db
     .select({
       total: count(),
@@ -65,9 +63,12 @@ export async function getSubscriberStats() {
     })
     .from(newsletter);
 
-  return {
-    total: stats.total,
-    active: Number(stats.active),
-    unsubscribed: stats.total - Number(stats.active),
-  };
+  const totalCount = stats?.total ?? 0;
+  const activeCount = Number(stats?.active ?? 0);
+
+  return serializeSubscriberStats({
+    total: totalCount,
+    active: activeCount,
+    unsubscribed: Math.max(0, totalCount - activeCount),
+  });
 }

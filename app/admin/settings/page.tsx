@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Mail, Users, UserCheck } from "lucide-react";
-import { getSubscribers, getSubscriberStats } from "./_lib/data";
+import { getSubscribers, getSubscriberStats } from "./_lib/queries";
 import { NewsletterForm } from "./_components/newsletter-form";
 import { SubscribersTable } from "./_components/subscribers-table";
 

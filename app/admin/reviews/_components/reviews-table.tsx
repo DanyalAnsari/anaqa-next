@@ -33,11 +33,11 @@ import {
   MessageSquare,
   Loader2,
 } from "lucide-react";
-import { approveReview, rejectReview, deleteReview } from "../_actions/reviews";
-import type { ReviewItem } from "../_lib/data";
+import { approveReview, rejectReview, deleteReview } from "../_lib/actions";
+import type { ReviewItemDTO } from "../_lib/dto";
 
 interface Props {
-  reviews: ReviewItem[];
+  reviews: ReviewItemDTO[];
   total: number;
   page: number;
   pageSize: number;

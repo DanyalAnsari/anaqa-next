@@ -41,8 +41,8 @@ import {
   Clock,
   Loader2,
 } from "lucide-react";
-import { markNotified, deleteWaitlistEntry } from "../_actions/waitlist";
-import type { WaitlistItem } from "../_lib/data";
+import { markNotified, deleteWaitlistEntry } from "../_lib/actions";
+import type { WaitlistItemDTO } from "../_lib/dto";
 import type { ColumnDef } from "@tanstack/react-table";
 
 function formatDate(date: Date) {
@@ -53,7 +53,7 @@ function formatDate(date: Date) {
   }).format(date);
 }
 
-const columns: ColumnDef<WaitlistItem>[] = [
+const columns: ColumnDef<WaitlistItemDTO>[] = [
   {
     accessorKey: "email",
     header: "Customer",
@@ -102,7 +102,7 @@ const columns: ColumnDef<WaitlistItem>[] = [
 ];
 
 interface Props {
-  items: WaitlistItem[];
+  items: WaitlistItemDTO[];
   total: number;
   page: number;
   pageSize: number;

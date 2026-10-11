@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare, Clock, CheckCircle2 } from "lucide-react";
-import { getReviews, getReviewStats } from "./_lib/data";
+import { getReviews, getReviewStats } from "./_lib/queries";
 import { ReviewsTable } from "./_components/reviews-table";
 
 interface PageProps {
