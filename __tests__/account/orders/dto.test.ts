@@ -122,5 +122,6 @@ describe("Order DTO & Serialization", () => {
     expect(result).toHaveLength(1);
     expect(result[0].total).toBe(258.75);
     expect(result[0].itemCount).toBe(2);
+    expect(recentOrderDtoSchema.safeParse(result[0]).success).toBe(true);
   });
 });

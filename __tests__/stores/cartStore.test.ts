@@ -12,16 +12,19 @@ vi.mock("@/app/(store)/cart/actions", () => ({
 import {
   addToCart,
   removeCartItem,
-  updateCartItemQuantity,
   clearCart,
 } from "@/app/(store)/cart/actions";
 
 const mockItem: CartItemData = {
   id: "cart-item-1",
   productId: "prod-1",
-  name: "Silk Abaya",
+  productName: "Silk Abaya",
+  productSlug: "silk-abaya",
+  productIsActive: true,
   price: 250,
-  image: "/images/abaya.jpg",
+  currentStock: 10,
+  imageFilePath: "/images/abaya.jpg",
+  imageAlt: "Silk Abaya",
   size: "M",
   quantity: 1,
 };

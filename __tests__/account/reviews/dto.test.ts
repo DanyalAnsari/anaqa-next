@@ -73,5 +73,6 @@ describe("Reviews DTO Schemas", () => {
     expect(result).toHaveLength(1);
     expect(result[0].productName).toBe("Silk Abaya");
     expect(result[0].rating).toBe(5);
+    expect(recentReviewDtoSchema.safeParse(result[0]).success).toBe(true);
   });
 });
