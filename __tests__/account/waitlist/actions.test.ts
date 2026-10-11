@@ -39,7 +39,9 @@ describe("Waitlist Server Actions", () => {
     it("returns error for invalid waitlist ID", async () => {
       const result = await removeFromWaitlist("invalid-id");
       expect(result.success).toBe(false);
-      expect(result.error).toBe("Invalid waitlist ID");
+      if (!result.success) {
+        expect(result.error).toBe("Invalid waitlist ID");
+      }
     });
 
     it("returns error if waitlist entry is not found", async () => {
@@ -50,7 +52,9 @@ describe("Waitlist Server Actions", () => {
 
       const result = await removeFromWaitlist(waitlistId);
       expect(result.success).toBe(false);
-      expect(result.error).toBe("Waitlist entry not found");
+      if (!result.success) {
+        expect(result.error).toBe("Waitlist entry not found");
+      }
     });
 
     it("removes waitlist entry and revalidates paths on success", async () => {

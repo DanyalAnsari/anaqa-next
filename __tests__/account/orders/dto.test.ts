@@ -2,9 +2,11 @@ import { describe, it, expect } from "vitest";
 import {
   orderDtoSchema,
   orderDetailDtoSchema,
+  recentOrderDtoSchema,
   serializeOrder,
   serializeOrders,
   serializeOrderDetail,
+  serializeRecentOrders,
 } from "@/app/account/orders/_lib/dto";
 
 describe("Order DTO & Serialization", () => {
@@ -102,5 +104,23 @@ describe("Order DTO & Serialization", () => {
     const result = serializeOrderDetail(rawOrderDetail);
     expect(result.statusHistory).toHaveLength(1);
     expect(result.statusHistory[0].status).toBe("pending");
+  });
+
+  it("serializes recent orders via serializeRecentOrders", () => {
+    const rawRecent = [
+      {
+        id: "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+        orderNumber: "ORD-2026-0001",
+        status: "confirmed" as const,
+        total: "258.75",
+        createdAt: new Date("2026-01-01T11:55:00Z"),
+        itemCount: 2,
+      },
+    ];
+
+    const result = serializeRecentOrders(rawRecent);
+    expect(result).toHaveLength(1);
+    expect(result[0].total).toBe(258.75);
+    expect(result[0].itemCount).toBe(2);
   });
 });

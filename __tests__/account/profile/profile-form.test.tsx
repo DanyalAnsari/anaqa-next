@@ -117,8 +117,8 @@ describe("ProfileForm Component", () => {
 
   it("submits updated profile and calls authClient.updateUser successfully", async () => {
     const user = userEvent.setup();
-    vi.mocked(authClient.updateUser).mockImplementation(async ({ fetchOptions }) => {
-      fetchOptions?.onSuccess?.({} as any);
+    vi.mocked(authClient.updateUser).mockImplementation(async (options: any) => {
+      options?.fetchOptions?.onSuccess?.({} as any);
       return {} as any;
     });
 
@@ -161,8 +161,8 @@ describe("ProfileForm Component", () => {
     };
 
     const user = userEvent.setup();
-    vi.mocked(authClient.updateUser).mockImplementation(async ({ fetchOptions }) => {
-      fetchOptions?.onSuccess?.({} as any);
+    vi.mocked(authClient.updateUser).mockImplementation(async (options: any) => {
+      options?.fetchOptions?.onSuccess?.({} as any);
       return {} as any;
     });
 
@@ -187,8 +187,8 @@ describe("ProfileForm Component", () => {
 
   it("displays error toast if profile update fails", async () => {
     const user = userEvent.setup();
-    vi.mocked(authClient.updateUser).mockImplementation(async ({ fetchOptions }) => {
-      fetchOptions?.onError?.({
+    vi.mocked(authClient.updateUser).mockImplementation(async (options: any) => {
+      options?.fetchOptions?.onError?.({
         error: { message: "Server error occurred" },
       } as any);
       return {} as any;

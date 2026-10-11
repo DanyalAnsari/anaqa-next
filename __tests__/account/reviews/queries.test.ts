@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   getUserReviews,
   getReviewById,
+  getRecentReviews,
 } from "@/app/account/reviews/_lib/queries";
 import { db } from "@/database";
 
@@ -93,5 +94,41 @@ describe("Reviews Relational Queries", () => {
       "b1b2c3d4-e5f6-4a8b-8c0d-1e2f3a4b5c6d",
     );
     expect(result).toBeNull();
+  });
+
+  describe("getRecentReviews", () => {
+    it("fetches recent reviews with limit and returns mapped DTOs", async () => {
+      vi.mocked(db.query.review.findMany).mockResolvedValue([
+        {
+          id: "r1",
+          rating: 5,
+          title: "Superb",
+          comment: "Love it",
+          isApproved: true,
+          isVerifiedPurchase: true,
+          createdAt: new Date("2026-01-01T00:00:00Z"),
+          product: {
+            name: "Silk Abaya",
+            slug: "silk-abaya",
+          },
+        } as any,
+      ]);
+
+      const result = await getRecentReviews("user-1", 3);
+
+      expect(result).toHaveLength(1);
+      expect(result[0]).toEqual({
+        id: "r1",
+        rating: 5,
+        title: "Superb",
+        comment: "Love it",
+        isApproved: true,
+        isVerifiedPurchase: true,
+        createdAt: expect.any(Date),
+        productName: "Silk Abaya",
+        productSlug: "silk-abaya",
+      });
+      expect(db.query.review.findMany).toHaveBeenCalled();
+    });
   });
 });

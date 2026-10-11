@@ -51,7 +51,9 @@ describe("Profile Server Actions", () => {
       // No file attached
       const result = await uploadAvatar(formData);
       expect(result.success).toBe(false);
-      expect(result.error).toBeDefined();
+      if (!result.success) {
+        expect(result.error).toBeDefined();
+      }
     });
 
     it("returns error if uploaded file exceeds 5MB limit", async () => {
@@ -63,7 +65,9 @@ describe("Profile Server Actions", () => {
 
       const result = await uploadAvatar(formData);
       expect(result.success).toBe(false);
-      expect(result.error).toContain("less than 5MB");
+      if (!result.success) {
+        expect(result.error).toContain("less than 5MB");
+      }
     });
 
     it("returns error if uploaded file has invalid MIME type", async () => {
@@ -75,7 +79,9 @@ describe("Profile Server Actions", () => {
 
       const result = await uploadAvatar(formData);
       expect(result.success).toBe(false);
-      expect(result.error).toContain("Invalid file type");
+      if (!result.success) {
+        expect(result.error).toContain("Invalid file type");
+      }
     });
 
     it("successfully uploads avatar, cleans old avatar, updates user, and revalidates path", async () => {
@@ -85,6 +91,7 @@ describe("Profile Server Actions", () => {
       });
       vi.mocked(savePublicFile).mockResolvedValue({
         url: "/avatars/user-123-123456789.jpg",
+        absolutePath: "/public/avatars/user-123-123456789.jpg",
       });
       vi.mocked(auth.api.updateUser).mockResolvedValue({} as any);
 
@@ -120,6 +127,7 @@ describe("Profile Server Actions", () => {
       });
       vi.mocked(savePublicFile).mockResolvedValue({
         url: "/avatars/newly-saved.jpg",
+        absolutePath: "/public/avatars/newly-saved.jpg",
       });
       vi.mocked(auth.api.updateUser).mockRejectedValue(
         new Error("Database connection error"),
@@ -135,7 +143,9 @@ describe("Profile Server Actions", () => {
 
       expect(result.success).toBe(false);
       expect(deletePublicFile).toHaveBeenCalledWith("/avatars/newly-saved.jpg");
-      expect(result.error).toBe("Failed to update user avatar");
+      if (!result.success) {
+        expect(result.error).toBe("Failed to update user avatar");
+      }
     });
   });
 
@@ -169,7 +179,9 @@ describe("Profile Server Actions", () => {
       const result = await deleteAvatar();
 
       expect(result.success).toBe(false);
-      expect(result.error).toBe("Unauthorized access");
+      if (!result.success) {
+        expect(result.error).toBe("Unauthorized access");
+      }
     });
   });
 });

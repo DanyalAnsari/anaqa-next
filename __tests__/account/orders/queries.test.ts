@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   getUserOrders,
   getOrderById,
+  getRecentOrders,
 } from "@/app/account/orders/_lib/queries";
 import { db } from "@/database";
 
@@ -107,6 +108,34 @@ describe("Orders DAL Queries", () => {
 
       const result = await getOrderById(orderId, userId);
       expect(result).toBeNull();
+    });
+  });
+
+  describe("getRecentOrders", () => {
+    it("fetches recent orders with limit and maps to RecentOrderDTO", async () => {
+      vi.mocked(db.query.shopOrder.findMany).mockResolvedValue([
+        {
+          id: orderId,
+          orderNumber: "ORD-2026-0001",
+          status: "confirmed" as const,
+          total: "258.75",
+          createdAt: new Date("2026-01-01T12:00:00Z"),
+          items: [{ id: "item-1" }],
+        } as any,
+      ]);
+
+      const result = await getRecentOrders(userId, 3);
+
+      expect(result).toHaveLength(1);
+      expect(result[0]).toEqual({
+        id: orderId,
+        orderNumber: "ORD-2026-0001",
+        status: "confirmed",
+        total: 258.75,
+        createdAt: expect.any(Date),
+        itemCount: 1,
+      });
+      expect(db.query.shopOrder.findMany).toHaveBeenCalled();
     });
   });
 });

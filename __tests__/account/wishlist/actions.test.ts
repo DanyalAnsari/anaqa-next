@@ -40,7 +40,9 @@ describe("Wishlist Server Actions", () => {
     it("returns error for invalid product ID", async () => {
       const result = await removeFromWishlist("invalid-id");
       expect(result.success).toBe(false);
-      expect(result.error).toBe("Invalid product ID");
+      if (!result.success) {
+        expect(result.error).toBe("Invalid product ID");
+      }
     });
 
     it("removes product from wishlist and revalidates paths", async () => {

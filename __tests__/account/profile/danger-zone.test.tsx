@@ -82,8 +82,8 @@ describe("DangerZone Component", () => {
 
   it("executes account deletion, redirects to sign-in, and triggers toast on success", async () => {
     const user = userEvent.setup();
-    vi.mocked(authClient.deleteUser).mockImplementation(async ({ fetchOptions }) => {
-      fetchOptions?.onSuccess?.({} as any);
+    vi.mocked(authClient.deleteUser).mockImplementation(async (options: any) => {
+      options?.fetchOptions?.onSuccess?.({} as any);
       return {} as any;
     });
 
@@ -114,8 +114,8 @@ describe("DangerZone Component", () => {
 
   it("handles deletion error from authClient", async () => {
     const user = userEvent.setup();
-    vi.mocked(authClient.deleteUser).mockImplementation(async ({ fetchOptions }) => {
-      fetchOptions?.onError?.({
+    vi.mocked(authClient.deleteUser).mockImplementation(async (options: any) => {
+      options?.fetchOptions?.onError?.({
         error: { message: "Cannot delete account with pending orders" },
       } as any);
       return {} as any;

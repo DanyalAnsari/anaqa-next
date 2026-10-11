@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   serializeReviews,
   serializeReview,
+  serializeRecentReviews,
+  recentReviewDtoSchema,
 } from "@/app/account/reviews/_lib/dto";
 
 describe("Reviews DTO Schemas", () => {
@@ -50,5 +52,26 @@ describe("Reviews DTO Schemas", () => {
     const parsed = serializeReview(withoutImages);
     expect(parsed.imageUrl).toBeNull();
     expect(parsed.imageAlt).toBe("");
+  });
+
+  it("serializes recent reviews via serializeRecentReviews", () => {
+    const rawRecent = [
+      {
+        id: "r1",
+        rating: 5,
+        title: "Lovely",
+        comment: "Great quality",
+        isApproved: true,
+        isVerifiedPurchase: true,
+        createdAt: new Date("2026-01-01T00:00:00.000Z"),
+        productName: "Silk Abaya",
+        productSlug: "silk-abaya",
+      },
+    ];
+
+    const result = serializeRecentReviews(rawRecent);
+    expect(result).toHaveLength(1);
+    expect(result[0].productName).toBe("Silk Abaya");
+    expect(result[0].rating).toBe(5);
   });
 });

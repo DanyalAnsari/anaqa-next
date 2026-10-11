@@ -26,7 +26,7 @@ describe("Waitlist Components", () => {
       id: "w-1",
       email: "user@example.com",
       productId: "p-1",
-      variantSize: "L",
+      variantSize: "L" as const,
       notified: false,
       notifiedAt: null,
       createdAt: new Date("2026-01-01"),

@@ -1,8 +1,15 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import OrderDetailPage from "@/app/account/orders/[orderId]/page";
+import OrderDetailPage, { generateMetadata } from "@/app/account/orders/[orderId]/page";
 import { requireUserSession } from "@/lib/auth/server";
 import { getOrderById } from "@/app/account/orders/_lib/queries";
+import { notFound } from "next/navigation";
+
+vi.mock("next/navigation", () => ({
+  notFound: vi.fn(() => {
+    throw new Error("NEXT_NOT_FOUND");
+  }),
+}));
 
 vi.mock("@/lib/auth/server", () => ({
   requireUserSession: vi.fn(),
@@ -78,5 +85,30 @@ describe("OrderDetailPage Server Component", () => {
     expect(screen.getByText("123 King Fahd Rd")).toBeInTheDocument();
     expect(screen.getByText("Order Timeline")).toBeInTheDocument();
     expect(screen.getByText("Please deliver carefully")).toBeInTheDocument();
+  });
+
+  it("calls notFound when order does not exist", async () => {
+    vi.mocked(requireUserSession).mockResolvedValue({
+      user: { id: "user-123" } as any,
+      session: {} as any,
+    });
+    vi.mocked(getOrderById).mockResolvedValue(null);
+
+    await expect(
+      OrderDetailPage({
+        params: Promise.resolve({ orderId: "non-existent" }),
+      }),
+    ).rejects.toThrow("NEXT_NOT_FOUND");
+
+    expect(notFound).toHaveBeenCalled();
+  });
+
+  it("generates page metadata with order ID prefix", async () => {
+    const meta = await generateMetadata({
+      params: Promise.resolve({ orderId: "123456789abc" }),
+    });
+
+    expect(meta.title).toBe("Order Details #12345678 | Anaqa");
+    expect(meta.description).toBe("Detailed view of your order and status tracking.");
   });
 });
