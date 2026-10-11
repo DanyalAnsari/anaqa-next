@@ -10,15 +10,22 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
-      <AdminSidebar />
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": "calc(var(--spacing) * 64)",
+          "--header-height": "calc(var(--spacing) * 14)",
+        } as React.CSSProperties
+      }
+    >
+      <AdminSidebar variant="inset" />
       <SidebarInset>
         <Suspense fallback={<AdminHeaderSkeleton />}>
           <AsyncAdminHeader />
         </Suspense>
-        <main className="flex-1 overflow-auto bg-secondary/20 p-4 lg:p-6">
-          {children}
-        </main>
+        <div className="flex flex-1 flex-col">
+          <main className="flex-1 overflow-auto p-4 lg:p-6">{children}</main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );

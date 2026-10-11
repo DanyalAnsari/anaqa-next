@@ -14,24 +14,27 @@ import {
   getRecentOrders,
   getLowStockProducts,
   getTopSellingProducts,
+  getRevenueChartData,
 } from "./_lib/data";
 import { StatsCards } from "./_components/stats-card";
+import { ChartAreaInteractive } from "./_components/chart-area-interactive";
 import { RecentOrdersTable } from "./_components/recent-orders-table";
 import { QuickActions } from "./_components/quick-actions";
 import { LowStockAlert } from "./_components/low-stock-alert";
 import { TopProducts } from "./_components/top-products";
 
 export default async function AdminDashboardPage() {
-  const [stats, recentOrders, lowStockProducts, topProducts] =
+  const [stats, recentOrders, lowStockProducts, topProducts, chartData] =
     await Promise.all([
       getDashboardStats(),
       getRecentOrders(6),
       getLowStockProducts(10, 5),
       getTopSellingProducts(5),
+      getRevenueChartData(),
     ]);
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <div className="@container/main mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-semibold tracking-tight">Overview</h1>
@@ -41,7 +44,7 @@ export default async function AdminDashboardPage() {
         </div>
         <Button asChild>
           <Link href="/admin/products/new">
-            <Plus data-icon="inline-start" />
+            <Plus className="size-4" data-icon="inline-start" />
             Add product
           </Link>
         </Button>
@@ -49,8 +52,10 @@ export default async function AdminDashboardPage() {
 
       <StatsCards stats={stats} />
 
+      <ChartAreaInteractive data={chartData} />
+
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <Card>
+        <Card className="@container/card">
           <CardHeader>
             <CardTitle>Recent orders</CardTitle>
             <CardDescription>
@@ -60,7 +65,7 @@ export default async function AdminDashboardPage() {
               <Button asChild variant="outline" size="sm">
                 <Link href="/admin/orders">
                   View all
-                  <ArrowRight data-icon="inline-end" />
+                  <ArrowRight className="size-4" data-icon="inline-end" />
                 </Link>
               </Button>
             </CardAction>

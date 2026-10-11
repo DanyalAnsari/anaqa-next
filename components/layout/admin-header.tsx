@@ -14,23 +14,26 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { getInitials } from "@/lib/utils";
-import { User } from "@/lib/auth-client";
+import type { UserDTO } from "@/lib/auth/dto";
 
-export function AdminHeader({ user }: { user: User }) {
+export function AdminHeader({ user }: { user: UserDTO }) {
   const pathname = usePathname();
 
   const pageTitle = (() => {
-    if (pathname === "/admin") return "Dashboard";
+    if (pathname === "/admin") return "Overview";
     const segment = pathname.split("/")[2];
-    if (!segment) return "Dashboard";
+    if (!segment) return "Overview";
     return segment.charAt(0).toUpperCase() + segment.slice(1);
   })();
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between border-b px-4 gap-4">
-      <div className="flex items-center gap-2">
+    <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
+      <div className="flex w-full items-center gap-2 px-4 lg:gap-3 lg:px-6">
         <SidebarTrigger className="-ml-1" />
-        <Separator orientation="vertical" className="h-6" />
+        <Separator
+          orientation="vertical"
+          className="mx-1 data-[orientation=vertical]:h-4"
+        />
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -42,16 +45,15 @@ export function AdminHeader({ user }: { user: User }) {
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <ThemeToggle />
-        <Avatar className="h-8 w-8">
-          <AvatarImage src={user.image ?? undefined} alt={user.name} />
-          <AvatarFallback className="text-xs">
-            {getInitials(user.name)}
-          </AvatarFallback>
-        </Avatar>
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
+          <Avatar className="size-8">
+            <AvatarImage src={user.image ?? undefined} alt={user.name} />
+            <AvatarFallback className="text-xs">
+              {getInitials(user.name)}
+            </AvatarFallback>
+          </Avatar>
+        </div>
       </div>
     </header>
   );

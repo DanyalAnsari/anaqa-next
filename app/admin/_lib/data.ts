@@ -235,3 +235,56 @@ export async function getTopSellingProducts(limit = 5) {
 
   return topProducts;
 }
+
+export interface ChartDataPoint {
+  date: string;
+  revenue: number;
+  orders: number;
+}
+
+export async function getRevenueChartData(): Promise<ChartDataPoint[]> {
+  const ninetyDaysAgo = new Date();
+  ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+
+  try {
+    const raw = await db
+      .select({
+        date: sql<string>`TO_CHAR(${shopOrder.createdAt}, 'YYYY-MM-DD')`,
+        revenue: sql<number>`COALESCE(SUM(CASE WHEN ${shopOrder.paymentStatus} = 'paid' THEN ${shopOrder.total} ELSE 0 END), 0)`,
+        orders: count(),
+      })
+      .from(shopOrder)
+      .where(gte(shopOrder.createdAt, ninetyDaysAgo))
+      .groupBy(sql`TO_CHAR(${shopOrder.createdAt}, 'YYYY-MM-DD')`)
+      .orderBy(sql`TO_CHAR(${shopOrder.createdAt}, 'YYYY-MM-DD')`);
+
+    const map = new Map<string, { revenue: number; orders: number }>();
+    for (const r of raw) {
+      if (r.date) {
+        map.set(r.date, {
+          revenue: Number(r.revenue),
+          orders: Number(r.orders),
+        });
+      }
+    }
+
+    const result: ChartDataPoint[] = [];
+    const today = new Date();
+    for (let i = 90; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const existing = map.get(key);
+      result.push({
+        date: key,
+        revenue: existing?.revenue ?? 0,
+        orders: existing?.orders ?? 0,
+      });
+    }
+    return result;
+  } catch (error) {
+    console.error("Failed to fetch revenue chart data:", error);
+    return [];
+  }
+}
+
