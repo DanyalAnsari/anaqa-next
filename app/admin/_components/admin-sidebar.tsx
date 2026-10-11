@@ -43,6 +43,7 @@ import {
   MessageSquare,
   Ticket,
   Clock,
+  BarChart3,
   ChevronsUpDown,
   User,
   Plus,
@@ -69,6 +70,7 @@ const navigationGroups = [
     items: [
       { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
       { name: "Customers", href: "/admin/customers", icon: Users },
+      { name: "Reports", href: "/admin/reports", icon: BarChart3 },
       { name: "Waitlist", href: "/admin/waitlist", icon: Clock },
     ],
   },

@@ -92,9 +92,58 @@ export function serializeChartData(data: unknown[]): ChartDataPointDTO[] {
   return z.array(chartDataPointDtoSchema).parse(data);
 }
 
+export const reportStatsDtoSchema = z.object({
+  inventory: z.object({
+    totalProducts: z.number().int().min(0),
+    totalVariants: z.number().int().min(0),
+    totalUnitsInStock: z.number().int().min(0),
+    lowStockCount: z.number().int().min(0),
+    outOfStockCount: z.number().int().min(0),
+    stockValuation: z.number().min(0),
+  }),
+  payments: z.object({
+    paidTotal: z.number().min(0),
+    paidCount: z.number().int().min(0),
+    pendingTotal: z.number().min(0),
+    pendingCount: z.number().int().min(0),
+    failedTotal: z.number().min(0),
+    failedCount: z.number().int().min(0),
+    refundedTotal: z.number().min(0),
+    refundedCount: z.number().int().min(0),
+  }),
+  revenueByPaymentMethod: z.array(
+    z.object({
+      method: z.string(),
+      revenue: z.number().min(0),
+      orders: z.number().int().min(0),
+    }),
+  ),
+  ordersByStatus: z.array(
+    z.object({
+      status: z.string(),
+      count: z.number().int().min(0),
+      percentage: z.number().min(0).max(100),
+    }),
+  ),
+  revenueByCategory: z.array(
+    z.object({
+      categoryName: z.string(),
+      revenue: z.number().min(0),
+      itemsSold: z.number().int().min(0),
+    }),
+  ),
+});
+
+export type ReportStatsDTO = z.infer<typeof reportStatsDtoSchema>;
+
+export function serializeReportStats(data: unknown): ReportStatsDTO {
+  return reportStatsDtoSchema.parse(data);
+}
+
 // Backwards compatibility aliases
 export type DashboardStats = DashboardStatsDTO;
 export type RecentOrder = RecentOrderDTO;
 export type LowStockProduct = LowStockProductDTO;
 export type TopProduct = TopProductDTO;
 export type ChartDataPoint = ChartDataPointDTO;
+
