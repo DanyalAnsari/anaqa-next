@@ -38,17 +38,17 @@ import { CollectionFormDialog } from "./collection-form-dialog";
 import {
   deleteCollection,
   toggleCollectionActive,
-} from "../_actions/collections";
-import type { CollectionItem } from "../_lib/data";
+} from "../_lib/actions";
+import type { CollectionItemDTO } from "../_lib/dto";
 
 export function CollectionsTable({
   collections,
 }: {
-  collections: CollectionItem[];
+  collections: CollectionItemDTO[];
 }) {
   const router = useRouter();
-  const [editItem, setEditItem] = useState<CollectionItem | null>(null);
-  const [deleteItem, setDeleteItem] = useState<CollectionItem | null>(null);
+  const [editItem, setEditItem] = useState<CollectionItemDTO | null>(null);
+  const [deleteItem, setDeleteItem] = useState<CollectionItemDTO | null>(null);
   const [loading, setLoading] = useState(false);
 
   const table = useReactTable({

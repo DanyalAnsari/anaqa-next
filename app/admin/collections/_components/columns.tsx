@@ -4,9 +4,9 @@ import { ColumnDef } from "@tanstack/react-table";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { ImageIcon, Package } from "lucide-react";
-import type { CollectionItem } from "../_lib/data";
+import type { CollectionItemDTO } from "../_lib/dto";
 
-export const columns: ColumnDef<CollectionItem>[] = [
+export const columns: ColumnDef<CollectionItemDTO>[] = [
   {
     accessorKey: "name",
     header: "Collection",

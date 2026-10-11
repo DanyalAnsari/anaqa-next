@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { CollectionsTable } from "./collections-table";
 import { CollectionFormDialog } from "./collection-form-dialog";
-import type { CollectionItem } from "../_lib/data";
+import type { CollectionItemDTO } from "../_lib/dto";
 
 export function CollectionsClient({
   collections,
 }: {
-  collections: CollectionItem[];
+  collections: CollectionItemDTO[];
 }) {
   const [showCreate, setShowCreate] = useState(false);
 

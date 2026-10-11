@@ -1,4 +1,4 @@
-import { getCollections } from "./_lib/data";
+import { getCollections } from "./_lib/queries";
 import { CollectionsClient } from "./_components/collections-client";
 
 export default async function CollectionsPage() {

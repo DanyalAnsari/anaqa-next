@@ -16,20 +16,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, ImageIcon } from "lucide-react";
-import { createCollection, updateCollection } from "../_actions/collections";
-import type { CollectionItem } from "../_lib/data";
+import { slugify } from "@/lib/utils";
+import { createCollection, updateCollection } from "../_lib/actions";
+import type { CollectionItemDTO } from "../_lib/dto";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  collection?: CollectionItem | null;
-}
-
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
+  collection?: CollectionItemDTO | null;
 }
 
 export function CollectionFormDialog({
