@@ -3,23 +3,14 @@
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { submitContactForm } from "../actions";
-
-const contactSchema = z.object({
-  name: z.string().min(2, "Name is required"),
-  email: z.string().email("Valid email is required"),
-  subject: z.string().min(2, "Subject is required"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
-});
-
-type ContactFormValues = z.infer<typeof contactSchema>;
+import { submitContactForm } from "../_lib/actions";
+import { contactFormSchema, type ContactFormInput } from "../_lib/validations";
 
 export function ContactForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -30,11 +21,11 @@ export function ContactForm() {
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm<ContactFormValues>({
-    resolver: zodResolver(contactSchema),
+  } = useForm<ContactFormInput>({
+    resolver: zodResolver(contactFormSchema),
   });
 
-  const onSubmit = (data: ContactFormValues) => {
+  const onSubmit = (data: ContactFormInput) => {
     startTransition(async () => {
       const result = await submitContactForm(data);
       if (result.success) {

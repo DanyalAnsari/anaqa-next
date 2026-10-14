@@ -110,19 +110,20 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
             <Button
               variant="ghost"
               size="icon"
+              aria-label={`Decrease quantity for ${item.productName}`}
               className={cn(
-                "rounded-full",
-                isDrawer ? "h-7 w-7" : "h-8 w-8",
+                "rounded-full touch-manipulation",
+                isDrawer ? "h-8 w-8" : "h-8 w-8",
               )}
               onClick={() => handleUpdateQuantity(item.quantity - 1)}
               disabled={isBusy || item.quantity <= 1}
             >
-              <Minus className="h-3 w-3" />
+              <Minus className="h-3.5 w-3.5" />
             </Button>
             <div
               className={cn(
                 "flex items-center justify-center font-medium",
-                isDrawer ? "w-8 h-7 text-xs" : "w-10 h-8 text-sm",
+                isDrawer ? "w-8 h-8 text-xs" : "w-10 h-8 text-sm",
               )}
             >
               {isUpdating ? (
@@ -134,23 +135,25 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
             <Button
               variant="ghost"
               size="icon"
+              aria-label={`Increase quantity for ${item.productName}`}
               className={cn(
-                "rounded-full",
-                isDrawer ? "h-7 w-7" : "h-8 w-8",
+                "rounded-full touch-manipulation",
+                isDrawer ? "h-8 w-8" : "h-8 w-8",
               )}
               onClick={() => handleUpdateQuantity(item.quantity + 1)}
               disabled={isBusy || item.quantity >= item.currentStock}
             >
-              <Plus className="h-3 w-3" />
+              <Plus className="h-3.5 w-3.5" />
             </Button>
           </div>
 
           <Button
             variant="ghost"
             size="icon"
+            aria-label={`Remove ${item.productName} from cart`}
             className={cn(
-              "text-muted-foreground hover:text-destructive rounded-full",
-              isDrawer ? "h-7 w-7" : "h-8 w-8",
+              "text-muted-foreground hover:text-destructive rounded-full touch-manipulation",
+              isDrawer ? "h-8 w-8" : "h-8 w-8",
             )}
             onClick={handleRemove}
             disabled={isBusy}

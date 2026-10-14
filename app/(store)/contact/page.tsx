@@ -1,9 +1,9 @@
-// app/(store)/contact/page.tsx
 import { ContactForm } from "./_components/contact-form";
 import { Mail, MapPin, Phone } from "lucide-react";
 import Waves from "@/components/ui/waves";
 import ShinyText from "@/components/ui/shiny-text";
 import SpotlightCard from "@/components/ui/spotlight-card";
+import { GsapReveal } from "@/components/ui/gsap-reveal";
 
 export default function ContactPage() {
   return (
@@ -40,7 +40,11 @@ export default function ContactPage() {
       {/* Content */}
       <section className="editorial-spacing">
         <div className="container-wide">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+          <GsapReveal
+            direction="up"
+            duration={0.8}
+            className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16"
+          >
             {/* Contact Info */}
             <div>
               <h2 className="text-2xl font-medium mb-6">Get in Touch</h2>
@@ -117,7 +121,7 @@ export default function ContactPage() {
 
             {/* Form */}
             <ContactForm />
-          </div>
+          </GsapReveal>
         </div>
       </section>
     </div>

@@ -1,15 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { db } from "@/database";
-import { shopOrder, orderItem } from "@/database/schemas";
-import { eq, and } from "drizzle-orm";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CheckCircle, Package, Truck, Mail, ArrowRight } from "lucide-react";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { getServerSession } from "@/lib/auth/server";
 import { CopyOrderNumber } from "./_components/copy-order-number";
+
+import { getOrderConfirmation } from "../_lib/queries";
+import { GsapReveal } from "@/components/ui/gsap-reveal";
 
 interface OrderConfirmationProps {
   params: Promise<{ orderId: string }>;
@@ -23,23 +23,13 @@ export default async function OrderConfirmationPage({
   const session = await getServerSession();
   if (!session?.user) return notFound();
 
-  const [order] = await db
-    .select()
-    .from(shopOrder)
-    .where(
-      and(eq(shopOrder.id, orderId), eq(shopOrder.userId, session.user.id)),
-    )
-    .limit(1);
-
+  const order = await getOrderConfirmation(orderId, session.user.id);
   if (!order) return notFound();
 
-  const items = await db
-    .select()
-    .from(orderItem)
-    .where(eq(orderItem.orderId, orderId));
+  const items = order.items;
 
   return (
-    <div className="animate-in fade-in duration-500">
+    <GsapReveal direction="up" duration={0.8} className="animate-in fade-in duration-500">
       <div className="container-narrow py-12 md:py-16">
         {/* Success Header */}
         <div className="text-center mb-12">
@@ -210,6 +200,6 @@ export default async function OrderConfirmationPage({
           </Link>
         </p>
       </div>
-    </div>
+    </GsapReveal>
   );
 }

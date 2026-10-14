@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { CartClient } from "./_components/cart-client";
 import { ProductCard } from "@/components/shared/product-card";
-import { getCartData, getRecommendedProducts } from "@/database/data/cart";
-import { getServerSession } from "@/lib/actions";
+import { getCartData, getRecommendedProducts } from "./_lib/queries";
+import { getServerSession } from "@/lib/auth/server";
 
 import { ShinyText } from "@/components/ui/shiny-text";
 

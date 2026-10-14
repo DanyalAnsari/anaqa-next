@@ -1,10 +1,7 @@
 import { redirect } from "next/navigation";
-import { asc, desc, eq } from "drizzle-orm";
 import { CheckoutForm } from "./_components/checkout-form";
-import { address } from "@/database/schemas";
-import { db } from "@/database";
-import { getCartData } from "@/database/data/cart";
-import { getServerSession } from "@/lib/actions";
+import { getCheckoutData } from "./_lib/queries";
+import { getServerSession } from "@/lib/auth/server";
 import { calculateOrderTotals } from "@/lib/checkout";
 import { ShinyText } from "@/components/ui/shiny-text";
 
@@ -12,14 +9,7 @@ export default async function CheckoutPage() {
   const session = await getServerSession();
   if (!session?.user) redirect("/auth/sign-in?callbackUrl=/checkout");
 
-  const [cartData, addresses] = await Promise.all([
-    getCartData(session.user.id),
-    db
-      .select()
-      .from(address)
-      .where(eq(address.userId, session.user.id))
-      .orderBy(desc(address.isDefault), asc(address.createdAt)),
-  ]);
+  const { cartData, addresses } = await getCheckoutData(session.user.id);
   if (!cartData.items.length) redirect("/cart");
   if (!addresses.length) redirect("/account/addresses");
 
