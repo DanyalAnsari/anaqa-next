@@ -5,11 +5,11 @@ import { category } from "@/database/schemas";
 export const categorySelectSchema = createSelectSchema(category);
 
 export const categoryItemDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   name: z.string().min(1),
   slug: z.string().min(1),
   description: z.string().nullable(),
-  parentCategoryId: z.string().uuid().nullable(),
+  parentCategoryId: z.uuid().nullable(),
   parentName: z.string().nullable(),
   level: z.number().int().min(0),
   sortOrder: z.number().int(),
@@ -19,7 +19,7 @@ export const categoryItemDtoSchema = z.object({
 });
 
 export const categoryOptionDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   name: z.string().min(1),
   level: z.number().int().min(0),
 });

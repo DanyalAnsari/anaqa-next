@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 export const waitlistItemDtoSchema = z.object({
-  id: z.string().uuid(),
-  email: z.string().email(),
+  id: z.uuid(),
+  email: z.email(),
   userName: z.string().nullable(),
   productName: z.string(),
-  productId: z.string().uuid(),
+  productId: z.uuid(),
   variantSize: z.string(),
   notified: z.boolean(),
   notifiedAt: z.date().nullable(),

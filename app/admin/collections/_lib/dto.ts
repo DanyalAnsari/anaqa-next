@@ -5,7 +5,7 @@ import { collection } from "@/database/schemas";
 export const collectionSelectSchema = createSelectSchema(collection);
 
 export const collectionItemDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   name: z.string().min(1),
   slug: z.string().min(1),
   description: z.string().nullable(),

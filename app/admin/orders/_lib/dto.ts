@@ -29,10 +29,10 @@ export const VALID_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
 };
 
 export const orderListItemDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   orderNumber: z.string(),
   customerName: z.string(),
-  customerEmail: z.string().email(),
+  customerEmail: z.email(),
   status: orderStatusSchema,
   paymentStatus: paymentStatusSchema,
   paymentMethod: z.string(),
@@ -42,7 +42,7 @@ export const orderListItemDtoSchema = z.object({
 });
 
 export const orderItemDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   title: z.string(),
   sizeLabel: z.string(),
   imageUrl: z.string().nullable(),
@@ -52,14 +52,14 @@ export const orderItemDtoSchema = z.object({
 });
 
 export const orderStatusHistoryDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   status: orderStatusSchema,
   note: z.string().nullable(),
   occurredAt: z.date(),
 });
 
 export const orderDetailDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   orderNumber: z.string(),
   status: orderStatusSchema,
   paymentStatus: paymentStatusSchema,
@@ -85,7 +85,7 @@ export const orderDetailDtoSchema = z.object({
     .object({
       id: z.string(),
       name: z.string(),
-      email: z.string().email(),
+      email: z.email(),
       phone: z.string().nullable(),
     })
     .nullable(),

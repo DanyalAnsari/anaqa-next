@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 export const reviewItemDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   userName: z.string(),
   userEmail: z.string(),
   productName: z.string(),
-  productId: z.string().uuid(),
+  productId: z.uuid(),
   rating: z.number().int().min(1).max(5),
   title: z.string(),
   comment: z.string(),

@@ -3,7 +3,7 @@ import { z } from "zod";
 export const customerItemDtoSchema = z.object({
   id: z.string(),
   name: z.string(),
-  email: z.string().email(),
+  email: z.email(),
   image: z.string().nullable(),
   phone: z.string().nullable(),
   role: z.string(),
@@ -25,7 +25,7 @@ export const customerStatsDtoSchema = z.object({
 });
 
 export const customerAddressDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   label: z.string(),
   fullName: z.string(),
   phone: z.string(),
@@ -38,7 +38,7 @@ export const customerAddressDtoSchema = z.object({
 });
 
 export const customerRecentOrderDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   orderNumber: z.string(),
   status: z.string(),
   paymentStatus: z.string(),
@@ -50,7 +50,7 @@ export const customerRecentOrderDtoSchema = z.object({
 export const customerDetailDtoSchema = z.object({
   id: z.string(),
   name: z.string(),
-  email: z.string().email(),
+  email: z.email(),
   image: z.string().nullable(),
   phone: z.string().nullable(),
   role: z.string(),

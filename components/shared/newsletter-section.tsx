@@ -5,11 +5,12 @@ import { eq } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { revalidatePath } from "next/cache";
 
+import { z } from "zod";
 import Waves from "@/components/ui/waves";
 import ShinyText from "@/components/ui/shiny-text";
 
 const newsletterInsertSchema = createInsertSchema(newsletter, {
-  email: (schema) => schema.email("Enter a valid email address."),
+  email: z.email("Enter a valid email address."),
 }).pick({ email: true });
 
 export function NewsletterSection() {

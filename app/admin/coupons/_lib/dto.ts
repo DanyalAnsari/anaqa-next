@@ -5,7 +5,7 @@ import { coupon } from "@/database/schemas";
 export const couponSelectSchema = createSelectSchema(coupon);
 
 export const couponItemDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   code: z.string().min(1),
   description: z.string().nullable(),
   discountType: z.enum(["percentage", "fixed"]),
@@ -22,7 +22,7 @@ export const couponItemDtoSchema = z.object({
 });
 
 export const couponUsageItemDtoSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   userName: z.string(),
   userEmail: z.string(),
   usedAt: z.date(),

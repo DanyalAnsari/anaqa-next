@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export const subscriberItemDtoSchema = z.object({
-  id: z.string().uuid(),
-  email: z.string().email(),
+  id: z.uuid(),
+  email: z.email(),
   isActive: z.boolean(),
   subscribedAt: z.date(),
   unsubscribedAt: z.date().nullable(),
