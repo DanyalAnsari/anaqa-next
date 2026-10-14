@@ -40,7 +40,7 @@ export function CollectionCard({
           alt={collection.name}
           width={600}
           height={750}
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] ease-luxury will-change-transform group-hover:scale-[1.06]"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] ease-luxury group-hover:will-change-transform group-hover:scale-[1.06]"
         />
 
         {/* Multi-layer gradient — depth and readability */}

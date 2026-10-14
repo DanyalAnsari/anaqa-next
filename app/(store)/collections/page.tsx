@@ -1,24 +1,13 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { db } from "@/database";
-import { collection } from "@/database/schemas";
-import { eq, desc } from "drizzle-orm";
 import { CollectionCard } from "@/components/shared/collection-card";
 import Waves from "@/components/ui/waves";
 import ShinyText from "@/components/ui/shiny-text";
+import { getAllCollections } from "./[slug]/_lib/queries";
+import { GsapReveal } from "@/components/ui/gsap-reveal";
 
 export default async function CollectionsPage() {
-  const collections = await db
-    .select({
-      id: collection.id,
-      name: collection.name,
-      slug: collection.slug,
-      description: collection.description,
-      imageFilePath: collection.imageFilePath,
-    })
-    .from(collection)
-    .where(eq(collection.isActive, true))
-    .orderBy(desc(collection.createdAt));
+  const collections = await getAllCollections();
 
   return (
     <div className="animate-in fade-in duration-500">
@@ -83,7 +72,10 @@ export default async function CollectionsPage() {
 
               {/* Rest */}
               {collections.length > 1 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <GsapReveal
+                  stagger={0.08}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+                >
                   {collections.slice(1).map((coll) => (
                     <CollectionCard
                       key={coll.id}
@@ -91,7 +83,7 @@ export default async function CollectionsPage() {
                       variant="overlay"
                     />
                   ))}
-                </div>
+                </GsapReveal>
               )}
             </>
           )}

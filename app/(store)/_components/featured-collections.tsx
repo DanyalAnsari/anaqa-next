@@ -1,24 +1,12 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
 import { ArrowRight } from "lucide-react";
 import { CollectionCard } from "@/components/shared/collection-card";
 import { Button } from "@/components/ui/button";
-import { db } from "@/database";
-import { collection } from "@/database/schemas";
+import { GsapReveal } from "@/components/ui/gsap-reveal";
+import { getFeaturedCollections } from "../_lib/queries";
 
 export async function FeaturedCollections() {
-  const featuredCollections = await db.query.collection.findMany({
-    columns: {
-      id: true,
-      name: true,
-      slug: true,
-      description: true,
-      imageFilePath: true,
-    },
-    where: eq(collection.isActive, true),
-    orderBy: [desc(collection.isFeatured), desc(collection.createdAt)],
-    limit: 3,
-  });
+  const featuredCollections = await getFeaturedCollections(3);
 
   return (
     <section className="py-12 md:py-16 lg:py-20">
@@ -43,8 +31,12 @@ export async function FeaturedCollections() {
         </div>
 
         {featuredCollections.length >= 3 ? (
-          <div className="grid gap-3 md:gap-4 lg:grid-cols-[1.3fr_1fr] lg:h-[560px]">
-            <div className="animate-fade-up h-full">
+          <GsapReveal
+            direction="up"
+            duration={0.8}
+            className="grid gap-3 md:gap-4 lg:grid-cols-[1.3fr_1fr] lg:h-[560px]"
+          >
+            <div className="h-full">
               <CollectionCard
                 collection={featuredCollections[0]}
                 variant="overlay"
@@ -53,7 +45,7 @@ export async function FeaturedCollections() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-3 md:gap-4 h-full">
               {featuredCollections.slice(1, 3).map((item) => (
-                <div key={item.id} className="animate-fade-up h-full">
+                <div key={item.id} className="h-full">
                   <CollectionCard
                     collection={item}
                     variant="overlay"
@@ -62,11 +54,15 @@ export async function FeaturedCollections() {
                 </div>
               ))}
             </div>
-          </div>
+          </GsapReveal>
         ) : featuredCollections.length === 2 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 lg:h-[480px]">
+          <GsapReveal
+            direction="up"
+            duration={0.8}
+            className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 lg:h-[480px]"
+          >
             {featuredCollections.map((item) => (
-              <div key={item.id} className="animate-fade-up h-full">
+              <div key={item.id} className="h-full">
                 <CollectionCard
                   collection={item}
                   variant="overlay"
@@ -74,7 +70,7 @@ export async function FeaturedCollections() {
                 />
               </div>
             ))}
-          </div>
+          </GsapReveal>
         ) : featuredCollections.length === 1 ? (
           <div className="animate-fade-up lg:h-[460px]">
             <CollectionCard

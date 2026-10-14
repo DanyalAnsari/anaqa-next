@@ -1,34 +1,12 @@
 import Link from "next/link";
-import { and, desc, eq } from "drizzle-orm";
 import { ArrowRight, Package } from "lucide-react";
 import { ProductCard } from "@/components/shared/product-card";
 import { Button } from "@/components/ui/button";
-import { db } from "@/database";
-import { product } from "@/database/schemas";
-import { getProductsPrimaryImages } from "@/database/data/products";
+import { GsapReveal } from "@/components/ui/gsap-reveal";
+import { getFeaturedProducts } from "../_lib/queries";
 
 export async function FeaturedProducts() {
-  const featuredProducts = await db.query.product.findMany({
-    columns: {
-      id: true,
-      name: true,
-      slug: true,
-      price: true,
-      comparePrice: true,
-      averageRating: true,
-      reviewCount: true,
-      totalStock: true,
-    },
-    where: and(eq(product.isActive, true), eq(product.isFeatured, true)),
-    orderBy: desc(product.soldCount),
-    limit: 8,
-  });
-
-  const productIds = featuredProducts.map((p) => p.id);
-  const primaryImages = await getProductsPrimaryImages(productIds);
-  const imageMap = new Map(
-    primaryImages.map((img) => [img.productId, img.filePath]),
-  );
+  const featuredProducts = await getFeaturedProducts(8);
 
   return (
     <section className="editorial-spacing surface-2">
@@ -53,27 +31,18 @@ export async function FeaturedProducts() {
         </div>
 
         {featuredProducts.length ? (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-5 md:gap-y-10 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-4">
+          <GsapReveal
+            stagger={0.08}
+            className="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-5 md:gap-y-10 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-4"
+          >
             {featuredProducts.map((item, index) => (
-              <div key={item.id} className="animate-fade-up">
-                <ProductCard
-                  product={{
-                    ...item,
-                    price: Number(item.price),
-                    comparePrice: item.comparePrice
-                      ? Number(item.comparePrice)
-                      : null,
-                    averageRating: Number(item.averageRating),
-                    image: {
-                      filePath: imageMap.get(item.id) ?? "",
-                      altText: item.name,
-                    },
-                  }}
-                  priority={index < 4}
-                />
-              </div>
+              <ProductCard
+                key={item.id}
+                product={item}
+                priority={index < 4}
+              />
             ))}
-          </div>
+          </GsapReveal>
         ) : (
           <div className="border border-border/40 bg-background py-24 text-center">
             <Package className="mx-auto mb-4 h-10 w-10 text-muted-foreground/20" />

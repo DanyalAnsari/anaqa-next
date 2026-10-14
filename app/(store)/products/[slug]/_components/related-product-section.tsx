@@ -1,11 +1,10 @@
 import { ProductCard } from "@/components/shared/product-card";
-import { db } from "@/database";
-import { getProductBySlug } from "@/database/data/products";
-import { product } from "@/database/schemas";
-import { and, desc, eq, ne } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { getRelatedProducts } from "../_lib/queries";
+import { GsapReveal } from "@/components/ui/gsap-reveal";
+import type { ProductDetailDTO } from "../_lib/dto";
 
-type ProductPromise = ReturnType<typeof getProductBySlug>;
+type ProductPromise = Promise<ProductDetailDTO | null>;
 
 export default async function RelatedProductSection({
   productPromise,
@@ -16,57 +15,23 @@ export default async function RelatedProductSection({
 
   if (!prod) return notFound();
 
-  const relatedProducts = await db
-    .select({
-      id: product.id,
-      name: product.name,
-      slug: product.slug,
-      price: product.price,
-      comparePrice: product.comparePrice,
-      averageRating: product.averageRating,
-      reviewCount: product.reviewCount,
-      totalStock: product.totalStock,
-    })
-    .from(product)
-    .where(
-      and(
-        eq(product.isActive, true),
-        eq(product.categoryId, prod.categoryId),
-        ne(product.id, prod.id),
-      ),
-    )
-    .orderBy(desc(product.soldCount))
-    .limit(4);
+  const relatedProducts = await getRelatedProducts(prod.id, prod.categoryId, 4);
 
-  const serializedRelated = relatedProducts.map((p) => {
-    return {
-      id: p.id,
-      name: p.name,
-      slug: p.slug,
-      price: Number(p.price),
-      comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
-      averageRating: Number(p.averageRating),
-      reviewCount: p.reviewCount,
-      totalStock: p.totalStock,
-      image: {
-        filePath: "",
-        altText: p.name,
-      },
-    };
-  });
+  if (!relatedProducts.length) return null;
 
   return (
-    serializedRelated.length > 0 && (
-      <section className="py-12 md:py-16 bg-secondary/30">
-        <div className="container-wide">
-          <h2 className="text-2xl font-medium mb-8">You May Also Like</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {serializedRelated.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </div>
-      </section>
-    )
+    <section className="py-12 md:py-16 bg-secondary/30">
+      <div className="container-wide">
+        <h2 className="text-2xl font-medium mb-8 font-serif">You May Also Like</h2>
+        <GsapReveal
+          stagger={0.08}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+        >
+          {relatedProducts.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </GsapReveal>
+      </div>
+    </section>
   );
 }

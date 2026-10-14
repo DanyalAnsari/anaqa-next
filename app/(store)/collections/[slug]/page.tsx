@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { notFound } from "next/navigation";
-import { db } from "@/database";
-import { collection, product } from "@/database/schemas";
-import { getProductsPrimaryImages } from "@/database/data/products";
-import { eq, and, desc } from "drizzle-orm";
 import { ProductCard } from "@/components/shared/product-card";
 import Image from "next/image";
 import ShinyText from "@/components/ui/shiny-text";
+
+import { getCollectionDetail } from "./_lib/queries";
+import { GsapReveal } from "@/components/ui/gsap-reveal";
 
 interface CollectionDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -18,59 +17,12 @@ export default async function CollectionDetailPage({
 }: CollectionDetailPageProps) {
   const { slug } = await params;
 
-  // Fetch collection
-  const [coll] = await db
-    .select({
-      id: collection.id,
-      name: collection.name,
-      slug: collection.slug,
-      description: collection.description,
-      imageFilePath: collection.imageFilePath,
-    })
-    .from(collection)
-    .where(and(eq(collection.slug, slug), eq(collection.isActive, true)))
-    .limit(1);
-
+  const coll = await getCollectionDetail(slug);
   if (!coll) {
     notFound();
   }
 
-  // Fetch products in this collection
-  const products = await db
-    .select({
-      id: product.id,
-      name: product.name,
-      slug: product.slug,
-      price: product.price,
-      comparePrice: product.comparePrice,
-      averageRating: product.averageRating,
-      reviewCount: product.reviewCount,
-      totalStock: product.totalStock,
-    })
-    .from(product)
-    .where(and(eq(product.collectionId, coll.id), eq(product.isActive, true)))
-    .orderBy(desc(product.createdAt));
-
-  const productIds = products.map((p) => p.id);
-  const primaryImages = await getProductsPrimaryImages(productIds);
-  const imageMap = new Map(
-    primaryImages.map((img) => [img.productId, img.filePath]),
-  );
-
-  const serialized = products.map((p) => ({
-    id: p.id,
-    name: p.name,
-    slug: p.slug,
-    price: Number(p.price),
-    comparePrice: p.comparePrice ? Number(p.comparePrice) : null,
-    averageRating: Number(p.averageRating),
-    reviewCount: p.reviewCount,
-    totalStock: p.totalStock,
-    image: {
-      filePath: imageMap.get(p.id) ?? "",
-      altText: p.name,
-    },
-  }));
+  const serialized = coll.products;
 
   return (
     <div className="animate-in fade-in duration-500">
@@ -144,11 +96,14 @@ export default async function CollectionDetailPage({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <GsapReveal
+              stagger={0.07}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+            >
               {serialized.map((p, idx) => (
                 <ProductCard key={p.id} product={p} priority={idx < 4} />
               ))}
-            </div>
+            </GsapReveal>
           )}
         </div>
       </section>

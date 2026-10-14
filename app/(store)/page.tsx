@@ -175,7 +175,7 @@ export default function HomePage() {
 
         {/* ── Left/Right: Image ── */}
         <div className="relative hidden lg:block">
-          <div className="absolute inset-0 bg-cover bg-center bg-[url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1400&q=85')]" />
+          <div className="absolute inset-0 bg-cover bg-center bg-[url('/hero-banner.jpg')]" />
           {/* Bleed edge into left column */}
           <div className="absolute inset-y-0 left-0 w-24 bg-linear-to-r from-background to-transparent" />
 
@@ -201,7 +201,7 @@ export default function HomePage() {
         </div>
 
         {/* ── Mobile hero image ── */}
-        <div className="lg:hidden h-[55vw] min-h-65 mx-4 my-2 rounded-2xl overflow-hidden bg-cover bg-center bg-[url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=900&q=80')]">
+        <div className="lg:hidden h-[55vw] min-h-65 mx-4 my-2 rounded-2xl overflow-hidden bg-cover bg-center bg-[url('/hero-banner.jpg')]">
           <div className="h-full bg-linear-to-t from-background/60 to-transparent" />
         </div>
       </section>
@@ -301,7 +301,7 @@ export default function HomePage() {
       <section className="relative min-h-140 lg:min-h-160 grid lg:grid-cols-2 overflow-hidden mx-4 sm:mx-6 lg:mx-8 my-8 md:my-14 rounded-3xl border border-border/40 shadow-luxury-md">
         {/* Image half */}
         <div className="relative min-h-75 lg:min-h-0">
-          <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[2s] ease-luxury hover:scale-[1.03] bg-[url('https://images.unsplash.com/photo-1558171813-4c088753af8f?w=1200&q=85')]" />
+          <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[2s] ease-luxury hover:scale-[1.03] bg-[url('/workshop.jpg')]" />
         </div>
 
         {/* Dark content half with subtle Aurora ambient lighting */}

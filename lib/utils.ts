@@ -1,7 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { createId } from "@paralleldrive/cuid2";
-
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -17,7 +15,8 @@ export function formatPrice(amount: number): string {
   return SAR_FORMATTER.format(amount);
 }
 
-export const genId = () => createId();
+export const genId = (length = 12): string =>
+  crypto.randomUUID().replace(/-/g, "").slice(0, length);
 
 export function getInitials(name?: string | null): string {
   if (!name || !name.trim()) return "?";

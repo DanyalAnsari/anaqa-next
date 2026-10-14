@@ -1,4 +1,5 @@
 'use client';
+// impeccable-disable gradient-text -- intentional standalone UI primitive
 
 import { useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';

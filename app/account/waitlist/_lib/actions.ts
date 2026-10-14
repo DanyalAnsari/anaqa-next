@@ -9,7 +9,7 @@ import { uuidSchema } from "@/lib/validations/common";
 import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
 import type { ActionResult } from "@/types";
 
-export function revalidateWaitlist() {
+function revalidateWaitlist() {
   revalidatePath("/account/waitlist");
   revalidatePath("/account");
 }

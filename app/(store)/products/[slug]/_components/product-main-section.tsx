@@ -10,7 +10,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { getProductBySlug } from "@/database/data/products";
+import { getProductBySlug } from "../_lib/queries";
 import { ProductGallery } from "./product-gallery";
 import { ProductActions } from "./product-action";
 import { ProductInfo } from "./product-info";
@@ -45,18 +45,19 @@ export default async function ProductMainSection({
 
   const infoProduct = {
     name: prod.name,
-    shortDescription: prod.shortDescription,
+    shortDescription: prod.shortDescription ?? null,
     price: Number(prod.price),
     comparePrice: prod.comparePrice ? Number(prod.comparePrice) : null,
     averageRating: Number(prod.averageRating),
     reviewCount: prod.reviewCount,
     totalStock: prod.totalStock,
-    category: prod.category,
-    gender: prod.gender,
+    category: prod.category ?? null,
+    gender: prod.gender ?? "",
   };
 
   const actionProduct = {
     ...prod,
+    price: String(prod.price),
     images: baseImages.map((img, i) => ({
       id: `${baseVariant?.id ?? "base"}-${i}`,
       filePath: img.image_path,
@@ -69,13 +70,13 @@ export default async function ProductMainSection({
       stock: v.stock,
       sku: v.sku,
       isPrimary: v.isPrimary,
-      variantImages: v.variantImages,
+      variantImages: v.variantImages ?? [],
     })),
   };
 
   const tabsProduct = {
-    description: prod.description,
-    tags: prod.tags,
+    description: prod.description ?? null,
+    tags: prod.tags ?? [],
   };
 
   const breadcrumbs = [
@@ -117,7 +118,7 @@ export default async function ProductMainSection({
         <div className="container-wide">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
             <ProductGallery
-              variants={sortedVariants}
+              variants={actionProduct.variants}
               initialVariantId={baseVariant?.id}
               productTitle={prod.name}
             />

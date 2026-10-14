@@ -1,15 +1,9 @@
 import Link from "next/link";
-import { and, asc, eq } from "drizzle-orm";
-import { db } from "@/database";
-import { category } from "@/database/schemas";
+import { GsapReveal } from "@/components/ui/gsap-reveal";
+import { getStoreCategories } from "../_lib/queries";
 
 export async function CategoryGrid() {
-  const categories = await db
-    .select({ id: category.id, name: category.name, slug: category.slug })
-    .from(category)
-    .where(and(eq(category.isActive, true), eq(category.level, 0)))
-    .orderBy(asc(category.sortOrder))
-    .limit(4);
+  const categories = (await getStoreCategories()).slice(0, 4);
 
   return (
     <section className="editorial-spacing">
@@ -23,12 +17,15 @@ export async function CategoryGrid() {
             Shop by Category
           </h2>
         </div>
-        <div className="-mx-6 flex gap-3 overflow-x-auto px-6 pb-4 scrollbar-hide md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:px-0 md:pb-0">
+        <GsapReveal
+          stagger={0.06}
+          className="-mx-6 flex gap-3 overflow-x-auto px-6 pb-4 scrollbar-hide md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:px-0 md:pb-0"
+        >
           {categories.map((item, index) => (
             <Link
               key={item.id}
               href={`/shop?category=${item.slug}`}
-              className="group relative aspect-3/4 w-[65vw] shrink-0 overflow-hidden rounded-2xl bg-secondary animate-fade-up sm:w-[42vw] md:w-auto shadow-xs hover:shadow-md transition-shadow"
+              className="group relative aspect-3/4 w-[65vw] shrink-0 overflow-hidden rounded-2xl bg-secondary sm:w-[42vw] md:w-auto shadow-xs hover:shadow-md transition-shadow"
             >
               <div className="absolute inset-0 bg-linear-to-br from-muted via-secondary/80 to-accent/30 transition-transform duration-700 ease-luxury group-hover:scale-105" />
               <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/15 to-transparent" />
@@ -39,7 +36,7 @@ export async function CategoryGrid() {
                 </h3>
                 <div className="mt-2.5 flex translate-y-1 items-center gap-2 opacity-0 transition-all duration-400 delay-75 group-hover:translate-y-0 group-hover:opacity-100">
                   <span className="h-px w-5 bg-gold" />
-                  <span className="text-[9px] tracking-[0.22em] text-white/50 uppercase">
+                  <span className="text-[11px] tracking-[0.22em] text-white/70 uppercase font-medium">
                     Explore
                   </span>
                 </div>
@@ -49,7 +46,7 @@ export async function CategoryGrid() {
               </span>
             </Link>
           ))}
-        </div>
+        </GsapReveal>
       </div>
     </section>
   );

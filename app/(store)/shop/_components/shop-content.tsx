@@ -17,6 +17,7 @@ import { ShopPagination } from "./shop-pagination";
 import { MobileFilters } from "./mobile-filters";
 import type { SerializedProduct } from "../_lib/data";
 import { useShopParams } from "@/hooks/use-shop-params";
+import { GsapReveal } from "@/components/ui/gsap-reveal";
 
 type SortOption =
   "newest" | "price-asc" | "price-desc" | "popular" | "rating" | "name";
@@ -207,7 +208,8 @@ export function ShopContent({
           </Button>
         </div>
       ) : (
-        <div
+        <GsapReveal
+          stagger={0.05}
           className={cn(
             "grid gap-6",
             viewMode === "list"
@@ -218,7 +220,7 @@ export function ShopContent({
           {products.map((p, idx) => (
             <ProductCard key={p.id} product={p} priority={idx < 4} />
           ))}
-        </div>
+        </GsapReveal>
       )}
 
       {/* ── Pagination ── */}

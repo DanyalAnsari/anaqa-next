@@ -55,7 +55,7 @@ export function ProductCard({
             width={400}
             height={533}
             priority={priority}
-            className="w-full h-full object-cover transition-transform duration-700 ease-luxury will-change-transform group-hover:scale-[1.06]"
+            className="w-full h-full object-cover transition-transform duration-700 ease-luxury group-hover:will-change-transform group-hover:scale-[1.06]"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-surface-2">
@@ -69,12 +69,12 @@ export function ProductCard({
         {/* ── Badges — top left, minimal ── */}
         <div className="absolute top-0 left-0 flex flex-col items-start gap-1.5 p-3">
           {hasDiscount && (
-            <span className="badge-sale text-[10px] px-2.5 py-0.5 rounded-full">
+            <span className="badge-sale text-xs px-2.5 py-0.5 rounded-full font-medium">
               −{discountPercent}%
             </span>
           )}
           {isOutOfStock && (
-            <span className="inline-flex items-center px-2.5 py-0.5 text-[10px] uppercase tracking-widest font-medium bg-background/90 text-muted-foreground backdrop-blur-sm rounded-full">
+            <span className="inline-flex items-center px-2.5 py-0.5 text-xs uppercase tracking-wider font-medium bg-background/90 text-muted-foreground backdrop-blur-sm rounded-full">
               Sold Out
             </span>
           )}
@@ -83,7 +83,7 @@ export function ProductCard({
         {/* ── Quick view hint — bottom, reveals on hover ── */}
         <div className="absolute inset-x-0 bottom-0 p-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-reveal pointer-events-none">
           <div className="flex items-center justify-center py-2.5 bg-background/92 backdrop-blur-sm text-foreground rounded-xl shadow-xs">
-            <span className="text-[11px] uppercase tracking-[0.14em] font-medium">
+            <span className="text-xs uppercase tracking-[0.14em] font-medium">
               View Details
             </span>
           </div>
@@ -100,10 +100,14 @@ export function ProductCard({
           {product.name}
         </h3>
 
-        {/* Rating — inline, subtle */}
+        {/* Rating — inline, accessible */}
         {product.reviewCount > 0 && (
-          <div className="flex items-center gap-1.5">
-            <div className="flex items-center gap-0.5">
+          <div
+            className="flex items-center gap-1.5"
+            role="img"
+            aria-label={`Rated ${product.averageRating.toFixed(1)} out of 5 stars based on ${product.reviewCount} ${product.reviewCount === 1 ? "review" : "reviews"}`}
+          >
+            <div className="flex items-center gap-0.5" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star
                   key={i}
@@ -116,7 +120,7 @@ export function ProductCard({
                 />
               ))}
             </div>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground" aria-hidden="true">
               ({product.reviewCount})
             </span>
           </div>

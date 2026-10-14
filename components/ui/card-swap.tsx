@@ -194,23 +194,23 @@ const THEMES: Record<'dark' | 'light', Record<string, string>> = {
 
 const DEFAULT_ITEMS: CardSwapItem[] = [
   {
-    title: 'Golden hour',
-    image: 'https://images.unsplash.com/photo-1514519334989-3d5c8b1a9f91?w=900&q=80&auto=format&fit=crop',
+    title: 'Eid Couture',
+    image: '/collections/eid-collection.jpg',
     icon: <Sunset className="w-3.5 h-3.5" />
   },
   {
-    title: 'Black beach',
-    image: 'https://images.unsplash.com/photo-1511300636408-a63a89df3482?w=900&q=80&auto=format&fit=crop',
+    title: 'Summer Essentials',
+    image: '/collections/summer-essentials.jpg',
     icon: <Compass className="w-3.5 h-3.5" />
   },
   {
-    title: 'Steel arches',
-    image: 'https://images.unsplash.com/photo-1520930528075-4ea5ead759f5?w=900&q=80&auto=format&fit=crop',
+    title: 'New Arrivals',
+    image: '/collections/new-arrivals.jpg',
     icon: <Sparkles className="w-3.5 h-3.5" />
   },
   {
-    title: 'Pink drift',
-    image: 'https://images.unsplash.com/photo-1778849097774-0ab2a873a858?w=900&q=80&auto=format&fit=crop',
+    title: 'Bespoke Atelier',
+    image: '/hero-banner.jpg',
     icon: <Cloud className="w-3.5 h-3.5" />
   }
 ];
