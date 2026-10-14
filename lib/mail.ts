@@ -6,7 +6,9 @@ import {
   VerificationEmail,
   PasswordResetEmail,
   PasswordChangedEmail,
+  OrderConfirmationEmail,
 } from "@/components/emails";
+import type { OrderConfirmationEmailProps } from "@/components/emails/order-confirmation";
 
 interface TokenEmailData {
   user: User;
@@ -14,7 +16,7 @@ interface TokenEmailData {
   url: string;
 }
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = new Resend(process.env.RESEND_API_KEY || "re_dummy_for_testing");
 
 interface SendMailOptions {
   to: string | string[];
@@ -23,14 +25,24 @@ interface SendMailOptions {
 }
 
 const sendMail = async ({ to, subject, react }: SendMailOptions) => {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.warn(`[DEV MAIL] Resend API key missing. Email not sent to: ${Array.isArray(to) ? to.join(", ") : to}. Subject: ${subject}`);
+    return;
+  }
+
   const from = process.env.EMAIL_FROM ?? "Anāqa <noreply@anaqa.com>";
 
-  await resend.emails.send({
-    from,
-    to,
-    subject,
-    react,
-  });
+  try {
+    await resend.emails.send({
+      from,
+      to,
+      subject,
+      react,
+    });
+  } catch (error) {
+    console.error(`Failed to send email to ${to}:`, error);
+  }
 };
 
 export const sendVerificationOtp = async (
@@ -81,3 +93,15 @@ export async function sendNewsletterEmail(
     html: `<div style="font-family:Arial,sans-serif;white-space:pre-wrap">${content.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!)}</div>`,
   });
 }
+
+export async function sendOrderConfirmationEmail(
+  to: string,
+  data: OrderConfirmationEmailProps,
+): Promise<void> {
+  await sendMail({
+    to,
+    subject: `Order Confirmed #${data.orderNumber} – Anāqa`,
+    react: createElement(OrderConfirmationEmail, data),
+  });
+}
+
