@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Star, Package } from "lucide-react";
 import { calculateDiscountPercent, formatPrice } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { WishlistButton } from "./wishlist-button";
 
 interface ProductCardProduct {
   id: string;
@@ -78,6 +79,11 @@ export function ProductCard({
               Sold Out
             </span>
           )}
+        </div>
+
+        {/* ── Wishlist button — top right ── */}
+        <div className="absolute top-0 right-0 p-3 z-10">
+          <WishlistButton productId={product.id} />
         </div>
 
         {/* ── Quick view hint — bottom, reveals on hover ── */}

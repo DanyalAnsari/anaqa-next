@@ -204,20 +204,22 @@ export function ProductActions({ product }: ProductActionsProps) {
               return (
                 <button
                   key={variant.sku}
-                  onClick={() => isAvailable && setSelectedSize(variant.size)}
-                  disabled={!isAvailable}
+                  onClick={() => setSelectedSize(variant.size)}
                   className={cn(
                     "relative min-w-12 px-4 py-2 text-sm border rounded-full transition-all",
                     isSelected
                       ? "border-foreground bg-foreground text-background"
                       : isAvailable
                         ? "border-border hover:border-foreground"
-                        : "border-border opacity-40 cursor-not-allowed line-through",
+                        : "border-dashed border-border/80 text-muted-foreground hover:border-foreground/60",
                   )}
-                  aria-label={`Size ${variant.size}${!isAvailable ? " - Out of stock" : ""}`}
+                  aria-label={`Size ${variant.size}${!isAvailable ? " - Out of stock (click to notify)" : ""}`}
                   aria-pressed={isSelected}
                 >
                   {variant.size}
+                  {!isAvailable && !isSelected && (
+                    <span className="sr-only"> (Out of stock)</span>
+                  )}
                   {isLowStock && !isSelected && (
                     <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full" />
                   )}
