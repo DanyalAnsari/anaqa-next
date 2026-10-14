@@ -28,11 +28,10 @@ const Magnet: React.FC<MagnetProps> = ({
   const [position, setPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const magnetRef = useRef<HTMLDivElement>(null);
 
+  const effectivePosition = disabled ? { x: 0, y: 0 } : position;
+
   useEffect(() => {
-    if (disabled) {
-      setPosition({ x: 0, y: 0 });
-      return;
-    }
+    if (disabled) return;
 
     const handleMouseMove = (e: MouseEvent) => {
       if (!magnetRef.current) return;
@@ -73,7 +72,7 @@ const Magnet: React.FC<MagnetProps> = ({
       <div
         className={innerClassName}
         style={{
-          transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
+          transform: `translate3d(${effectivePosition.x}px, ${effectivePosition.y}px, 0)`,
           transition: transitionStyle,
           willChange: 'transform'
         }}

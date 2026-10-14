@@ -111,11 +111,10 @@ const ShinyText = ({
 }: ShinyTextProps) => {
   const rootRef = useRef<HTMLSpanElement>(null);
   const glowRef = useRef<HTMLSpanElement>(null);
-  const settingsRef = useRef<Settings | null>(null);
   const syncRef = useRef<(() => void) | null>(null);
   const content = children ?? text;
 
-  settingsRef.current = {
+  const currentSettings: Settings = {
     color,
     shineColor,
     speed: Math.max(0.1, speed),
@@ -134,7 +133,10 @@ const ShinyText = ({
     disabled
   };
 
+  const settingsRef = useRef<Settings>(currentSettings);
+
   useEffect(() => {
+    settingsRef.current = currentSettings;
     syncRef.current?.();
   });
 

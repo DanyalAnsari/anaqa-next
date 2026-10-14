@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { FILTER_KEYS, PRICE_MAX, PRICE_MIN } from "@/constants";
 
@@ -29,14 +29,18 @@ export function useShopParams() {
   const minPrice = Number(currentParams.minPrice) || PRICE_MIN;
   const maxPrice = Number(currentParams.maxPrice) || PRICE_MAX;
 
+  const [prevMinPrice, setPrevMinPrice] = useState(minPrice);
+  const [prevMaxPrice, setPrevMaxPrice] = useState(maxPrice);
   const [priceRange, setPriceRange] = useState<[number, number]>([
     minPrice,
     maxPrice,
   ]);
 
-  useEffect(() => {
+  if (minPrice !== prevMinPrice || maxPrice !== prevMaxPrice) {
+    setPrevMinPrice(minPrice);
+    setPrevMaxPrice(maxPrice);
     setPriceRange([minPrice, maxPrice]);
-  }, [minPrice, maxPrice]);
+  }
 
   const activeFilterCount = useMemo(() => {
     const basic = FILTER_KEYS.filter((key) => !!currentParams[key]).length;
