@@ -6,15 +6,19 @@ import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/server";
 import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate";
+import { revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache/tags";
 import { reviewActionSchema } from "./validations";
 import type { ActionResult } from "@/types";
 
-function revalidateReviews() {
+function revalidateReviews(productId?: string) {
   revalidatePath("/admin/reviews");
   revalidatePath("/admin");
-  revalidatePath("/shop");
-  revalidatePath("/");
-  revalidatePath("/products/[slug]", "page");
+  revalidateStorefrontCatalog();
+  if (productId) {
+    revalidateTag(CACHE_TAGS.productReviews(productId), "max");
+  }
 }
 
 async function recalculateProductRating(productId: string) {
@@ -65,7 +69,7 @@ export async function approveReview(id: string): Promise<ActionResult> {
       .where(eq(review.id, id));
 
     await recalculateProductRating(productId);
-    revalidateReviews();
+    revalidateReviews(productId);
     return { success: true };
   } catch (error) {
     if (isAppError(error)) {
@@ -90,7 +94,7 @@ export async function rejectReview(id: string): Promise<ActionResult> {
       .where(eq(review.id, id));
 
     await recalculateProductRating(productId);
-    revalidateReviews();
+    revalidateReviews(productId);
     return { success: true };
   } catch (error) {
     if (isAppError(error)) {
@@ -112,7 +116,7 @@ export async function deleteReview(id: string): Promise<ActionResult> {
     await db.delete(review).where(eq(review.id, id));
 
     await recalculateProductRating(productId);
-    revalidateReviews();
+    revalidateReviews(productId);
     return { success: true };
   } catch (error) {
     if (isAppError(error)) {

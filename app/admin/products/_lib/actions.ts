@@ -7,13 +7,13 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/server";
 import { uuidSchema } from "@/lib/validations/common";
 import { isAppError, ValidationError } from "@/lib/errors";
+import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate";
 import type { ActionResult } from "@/types";
 
 function revalidateProducts(id?: string) {
   revalidatePath("/admin/products");
   revalidatePath("/admin");
-  revalidatePath("/");
-  revalidatePath("/shop");
+  revalidateStorefrontCatalog();
   if (id) revalidatePath(`/admin/products/${id}/edit`);
 }
 
@@ -77,13 +77,11 @@ export async function uploadProductImage(
       );
     }
 
-    const { saveOptimizedImage } = await import("@/lib/storage");
-    const { nanoid } = await import("nanoid");
-
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const fileNameBase = `prod_${nanoid(12)}`;
+    const fileNameBase = `prod_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
 
+    const { saveOptimizedImage } = await import("@/lib/storage");
     const { url } = await saveOptimizedImage(buffer, "products", fileNameBase, {
       maxWidth: 1600,
       quality: 82,

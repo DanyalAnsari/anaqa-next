@@ -10,6 +10,8 @@ import {
 import { product, productVariant, category } from "@/database/schemas";
 import { eq, and, desc, asc, gte, lte, gt, sql, inArray } from "drizzle-orm";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { CACHE_TAGS, CACHE_TIMES } from "@/lib/cache/tags";
 import type { ShopFilters } from "./params";
 
 const PAGE_SIZE = 12;
@@ -180,31 +182,41 @@ export async function getFilteredProducts(filters: ShopFilters) {
 }
 
 export const getFilterOptions = cache(async () => {
-  const [categories, availableSizes] = await Promise.all([
-    db
-      .select({ id: category.id, name: category.name, slug: category.slug })
-      .from(category)
-      .where(and(eq(category.isActive, true), eq(category.level, 0)))
-      .orderBy(asc(category.sortOrder)),
+  return unstable_cache(
+    async () => {
+      const [categories, availableSizes] = await Promise.all([
+        db
+          .select({ id: category.id, name: category.name, slug: category.slug })
+          .from(category)
+          .where(and(eq(category.isActive, true), eq(category.level, 0)))
+          .orderBy(asc(category.sortOrder)),
 
-    db
-      .selectDistinct({ size: productVariant.size })
-      .from(productVariant)
-      .innerJoin(product, eq(productVariant.productId, product.id))
-      .where(eq(product.isActive, true)),
-  ]);
+        db
+          .selectDistinct({ size: productVariant.size })
+          .from(productVariant)
+          .innerJoin(product, eq(productVariant.productId, product.id))
+          .where(eq(product.isActive, true)),
+      ]);
 
-  const sizeOrder = ["XS", "S", "M", "L", "XL", "XXL"];
-  const sizes = availableSizes
-    .map((s) => s.size)
-    .sort((a, b) => {
-      const ai = sizeOrder.indexOf(a);
-      const bi = sizeOrder.indexOf(b);
-      if (ai === -1 && bi === -1) return a.localeCompare(b);
-      if (ai === -1) return 1;
-      if (bi === -1) return -1;
-      return ai - bi;
-    });
+      const sizeOrder = ["XS", "S", "M", "L", "XL", "XXL"];
+      const sizes = availableSizes
+        .map((s) => s.size)
+        .sort((a, b) => {
+          const ai = sizeOrder.indexOf(a);
+          const bi = sizeOrder.indexOf(b);
+          if (ai === -1 && bi === -1) return a.localeCompare(b);
+          if (ai === -1) return 1;
+          if (bi === -1) return -1;
+          return ai - bi;
+        });
 
-  return { categories, sizes };
+      return { categories, sizes };
+    },
+    ["shop-filter-options"],
+    {
+      tags: [CACHE_TAGS.shopFilters, CACHE_TAGS.categories, CACHE_TAGS.products],
+      revalidate: CACHE_TIMES.oneHour,
+    },
+  )();
 });
+

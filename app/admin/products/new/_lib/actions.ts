@@ -11,13 +11,13 @@ import {
   productInputSchema,
   type ProductInput,
 } from "../../_lib/validations";
+import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate";
 import type { ActionResult } from "@/types";
 
 function revalidateProducts() {
   revalidatePath("/admin/products");
   revalidatePath("/admin");
-  revalidatePath("/");
-  revalidatePath("/shop");
+  revalidateStorefrontCatalog();
 }
 
 export async function createProduct(

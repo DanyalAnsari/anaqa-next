@@ -11,14 +11,17 @@ import {
   productInputSchema,
   type ProductInput,
 } from "../../../_lib/validations";
+import { revalidateStorefrontCatalog, revalidateProduct } from "@/lib/cache/revalidate";
 import type { ActionResult } from "@/types";
 
-function revalidateProducts(id: string) {
+function revalidateProducts(id: string, slug?: string) {
   revalidatePath("/admin/products");
   revalidatePath("/admin");
-  revalidatePath("/");
-  revalidatePath("/shop");
   revalidatePath(`/admin/products/${id}/edit`);
+  revalidateStorefrontCatalog();
+  if (slug) {
+    revalidateProduct(slug, id);
+  }
 }
 
 export async function updateProduct(
@@ -39,7 +42,7 @@ export async function updateProduct(
     }
     const data = parsed.data;
 
-    await db.transaction(async (tx) => {
+    const updatedSlug = await db.transaction(async (tx) => {
       const [updated] = await tx
         .update(product)
         .set({
@@ -61,7 +64,7 @@ export async function updateProduct(
           updatedAt: new Date(),
         })
         .where(eq(product.id, validId.data))
-        .returning({ id: product.id });
+        .returning({ id: product.id, slug: product.slug });
 
       if (!updated) {
         throw new NotFoundError("Product", validId.data);
@@ -77,9 +80,11 @@ export async function updateProduct(
           productId: validId.data,
         })),
       );
+
+      return updated.slug;
     });
 
-    revalidateProducts(validId.data);
+    revalidateProducts(validId.data, updatedSlug);
     return { success: true };
   } catch (error) {
     if (isAppError(error)) {

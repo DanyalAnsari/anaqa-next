@@ -26,6 +26,7 @@ vi.mock("@/database", () => {
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
 }));
 
 vi.mock("@/lib/storage", () => ({
@@ -114,7 +115,7 @@ describe("Product Server Actions", () => {
       const mockUpdate = vi.fn().mockReturnValue({
         set: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({
-            returning: vi.fn().mockResolvedValue([{ id: validProductId }]),
+            returning: vi.fn().mockResolvedValue([{ id: validProductId, slug: "classic-silk-caftan" }]),
           }),
         }),
       });
