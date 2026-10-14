@@ -56,6 +56,8 @@ export function CheckoutForm({
   addresses,
   items,
   subtotal,
+  discount = 0,
+  couponCode = null,
   shipping,
   tax,
   total,
@@ -63,6 +65,8 @@ export function CheckoutForm({
   addresses: Address[];
   items: Item[];
   subtotal: number;
+  discount?: number;
+  couponCode?: string | null;
   shipping: number;
   tax: number;
   total: number;
@@ -203,6 +207,12 @@ export function CheckoutForm({
               <span className="text-muted-foreground">VAT</span>
               <span>{formatPrice(tax)}</span>
             </div>
+            {discount > 0 && (
+              <div className="flex justify-between text-emerald-600 font-medium">
+                <span>Discount {couponCode ? `(${couponCode})` : ""}</span>
+                <span>-{formatPrice(discount)}</span>
+              </div>
+            )}
             <div className="flex justify-between pt-2 text-base font-semibold">
               <span>Total</span>
               <span>{formatPrice(total)}</span>

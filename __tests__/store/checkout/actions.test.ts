@@ -169,4 +169,132 @@ describe("Store Checkout Server Actions", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/account/orders");
     expect(redirect).toHaveBeenCalledWith(`/checkout/${mockOrderId}`);
   });
+
+  it("calculates coupon discount, preserves variant image, and updates coupon usage", async () => {
+    vi.mocked(getServerSession).mockResolvedValue({
+      user: { id: mockUserId },
+    } as any);
+
+    const mockShippingAddress = {
+      id: mockAddressId,
+      fullName: "Fatima Al-Mansoor",
+      phone: "+966500000000",
+      street: "123 Olaya St",
+      city: "Riyadh",
+      state: "Riyadh Province",
+      postalCode: "11564",
+      country: "SA",
+    };
+
+    const mockCart = {
+      id: "cart-123",
+      couponCode: "SAVE20",
+    };
+
+    const mockCartItems = [
+      {
+        cartItemId: "item-1",
+        productId: "prod-1",
+        productVariantId: "var-1",
+        size: "M",
+        quantity: 2,
+        price: "150.00", // Subtotal 300
+        name: "Emerald Silk Abaya",
+        stock: 5,
+        sku: "ANA-EM-M",
+        variantImages: [{ image_path: "/products/emerald-front.jpg", primary: true }],
+      },
+    ];
+
+    const mockCoupon = {
+      id: "coupon-123",
+      code: "SAVE20",
+      discountType: "percentage",
+      discountValue: "20.00",
+      minimumPurchase: "100.00",
+      maximumDiscount: "100.00",
+      usageLimit: 50,
+      usedCount: 5,
+      perUserLimit: 2,
+      isActive: true,
+      validFrom: new Date(Date.now() - 100000),
+      validUntil: new Date(Date.now() + 100000),
+    };
+
+    let capturedOrderValues: any = null;
+    let capturedOrderItems: any = null;
+
+    const mockTx: any = {
+      select: vi.fn(),
+      insert: vi.fn().mockImplementation(() => ({
+        values: vi.fn().mockImplementation((vals: any) => {
+          if (!capturedOrderValues) {
+            capturedOrderValues = vals;
+          } else if (!capturedOrderItems && Array.isArray(vals)) {
+            capturedOrderItems = vals;
+          }
+          return {
+            returning: vi.fn().mockResolvedValue([{ id: mockOrderId, orderNumber: "ORD-9999" }]),
+          };
+        }),
+      })),
+      update: vi.fn().mockImplementation(() => ({
+        set: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        returning: vi.fn().mockResolvedValue([{ id: "var-1" }]),
+      })),
+      delete: vi.fn().mockImplementation(() => ({
+        where: vi.fn().mockResolvedValue({}),
+      })),
+    };
+
+    // Sequence: 1) address, 2) cart, 3) cart items, 4) coupon lookup, 5) coupon usage check
+    mockTx.select
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue([mockShippingAddress]),
+      })
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue([mockCart]),
+      })
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnThis(),
+        innerJoin: vi.fn().mockReturnThis(),
+        where: vi.fn().mockResolvedValue(mockCartItems),
+      })
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue([mockCoupon]),
+      })
+      .mockReturnValueOnce({
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockResolvedValue([]), // 0 prior usages
+      });
+
+    vi.mocked(db.transaction).mockImplementation(async (cb: any) => cb(mockTx));
+
+    const formData = new FormData();
+    formData.append("addressId", mockAddressId);
+    formData.append("paymentMethod", "cod");
+    formData.append("terms", "on");
+
+    await placeOrder({ error: null }, formData);
+
+    // Subtotal 300 - 20% discount (60 SAR) = 240 SAR discountedSubtotal -> free shipping (>= 200) -> 15% VAT of 240 = 36 -> Total = 276
+    expect(capturedOrderValues).toBeDefined();
+    expect(capturedOrderValues.subtotal).toBe("300.00");
+    expect(capturedOrderValues.discount).toBe("60.00");
+    expect(capturedOrderValues.couponCode).toBe("SAVE20");
+    expect(capturedOrderValues.total).toBe("276.00");
+
+    // Item image preservation
+    expect(capturedOrderItems).toBeDefined();
+    expect(capturedOrderItems[0].imageUrl).toBe("/products/emerald-front.jpg");
+    expect(redirect).toHaveBeenCalledWith(`/checkout/${mockOrderId}`);
+  });
 });
+

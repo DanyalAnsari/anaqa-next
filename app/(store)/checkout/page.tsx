@@ -9,7 +9,7 @@ export default async function CheckoutPage() {
   const session = await getServerSession();
   if (!session?.user) redirect("/auth/sign-in?callbackUrl=/checkout");
 
-  const { cartData, addresses } = await getCheckoutData(session.user.id);
+  const { cartData, addresses, appliedCoupon } = await getCheckoutData(session.user.id);
   if (!cartData.items.length) redirect("/cart");
   if (!addresses.length) redirect("/account/addresses");
 
@@ -17,7 +17,22 @@ export default async function CheckoutPage() {
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
-  const { shipping, tax, total } = calculateOrderTotals(subtotal);
+
+  let discount = 0;
+  if (appliedCoupon) {
+    const minPurchase = appliedCoupon.minimumPurchase ? Number(appliedCoupon.minimumPurchase) : 0;
+    if (subtotal >= minPurchase) {
+      if (appliedCoupon.discountType === "percentage") {
+        const rawDiscount = (subtotal * Number(appliedCoupon.discountValue)) / 100;
+        const maxDiscount = appliedCoupon.maximumDiscount ? Number(appliedCoupon.maximumDiscount) : Infinity;
+        discount = Math.min(rawDiscount, maxDiscount, subtotal);
+      } else {
+        discount = Math.min(Number(appliedCoupon.discountValue), subtotal);
+      }
+    }
+  }
+
+  const { shipping, tax, total } = calculateOrderTotals(subtotal, discount);
 
   return (
     <div className="container-wide py-8 md:py-12 animate-in fade-in duration-500">
@@ -36,6 +51,8 @@ export default async function CheckoutPage() {
         addresses={addresses}
         items={cartData.items}
         subtotal={subtotal}
+        discount={discount}
+        couponCode={appliedCoupon?.code ?? null}
         shipping={shipping}
         tax={tax}
         total={total}
@@ -43,3 +60,4 @@ export default async function CheckoutPage() {
     </div>
   );
 }
+

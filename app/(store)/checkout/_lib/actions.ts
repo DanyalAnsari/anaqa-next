@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/database";
@@ -8,6 +8,8 @@ import {
   address,
   cart,
   cartItem,
+  coupon,
+  couponUsage,
   orderItem,
   orderStatusHistory,
   product,
@@ -16,6 +18,7 @@ import {
 } from "@/database/schemas";
 import { getServerSession } from "@/lib/auth/server";
 import { calculateOrderTotals } from "@/lib/checkout";
+import { sendOrderConfirmationEmail } from "@/lib/mail";
 import {
   checkoutFormSchema,
   orderInsertSchema,
@@ -45,10 +48,35 @@ export async function placeOrder(
     return { error: "Please sign in to complete checkout" };
   }
 
-  let orderId: string;
+  type OrderTransactionResult = {
+    id: string;
+    orderNumber: string;
+    customerName: string;
+    customerEmail?: string | null;
+    subtotal: string;
+    shipping: string;
+    discount: string;
+    tax: string;
+    total: string;
+    shippingAddress: {
+      fullName: string;
+      street: string;
+      city: string;
+      country: string;
+    };
+    items: Array<{
+      title: string;
+      sizeLabel: string;
+      quantity: number;
+      unitPrice: string;
+      totalPrice: string;
+    }>;
+  };
+
+  let orderResult: OrderTransactionResult;
 
   try {
-    orderId = await db.transaction(async (tx) => {
+    orderResult = await db.transaction(async (tx) => {
       const [[shippingAddress], [userCart]] = await Promise.all([
         tx
           .select()
@@ -82,6 +110,7 @@ export async function placeOrder(
           name: product.name,
           stock: productVariant.stock,
           sku: productVariant.sku,
+          variantImages: productVariant.variantImages,
         })
         .from(cartItem)
         .innerJoin(
@@ -109,7 +138,60 @@ export async function placeOrder(
         (sum, item) => sum + Number(item.price) * item.quantity,
         0,
       );
-      const { shipping, tax, total } = calculateOrderTotals(subtotal);
+
+      // Validate & calculate active coupon if attached to cart
+      let discountAmount = 0;
+      let appliedCoupon: typeof coupon.$inferSelect | null = null;
+
+      if (userCart.couponCode) {
+        const now = new Date();
+        const [foundCoupon] = await tx
+          .select()
+          .from(coupon)
+          .where(
+            and(
+              eq(coupon.code, userCart.couponCode),
+              eq(coupon.isActive, true),
+              lte(coupon.validFrom, now),
+              gte(coupon.validUntil, now),
+            ),
+          )
+          .limit(1);
+
+        if (foundCoupon && foundCoupon.usedCount < foundCoupon.usageLimit) {
+          const minPurchase = foundCoupon.minimumPurchase
+            ? Number(foundCoupon.minimumPurchase)
+            : 0;
+
+          if (subtotal >= minPurchase) {
+            const userUsages = await tx
+              .select({ id: couponUsage.id })
+              .from(couponUsage)
+              .where(
+                and(
+                  eq(couponUsage.couponId, foundCoupon.id),
+                  eq(couponUsage.userId, session.user.id),
+                ),
+              );
+
+            if (userUsages.length < foundCoupon.perUserLimit) {
+              appliedCoupon = foundCoupon;
+              if (foundCoupon.discountType === "percentage") {
+                const rawDiscount = (subtotal * Number(foundCoupon.discountValue)) / 100;
+                const maxDiscount = foundCoupon.maximumDiscount
+                  ? Number(foundCoupon.maximumDiscount)
+                  : Infinity;
+                discountAmount = Math.min(rawDiscount, maxDiscount, subtotal);
+              } else {
+                // fixed amount
+                discountAmount = Math.min(Number(foundCoupon.discountValue), subtotal);
+              }
+            }
+          }
+        }
+      }
+
+      const { shipping, tax, total } = calculateOrderTotals(subtotal, discountAmount);
 
       const orderNumber = `ORD-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 
@@ -118,7 +200,7 @@ export async function placeOrder(
         userId: session.user.id,
         subtotal: subtotal.toFixed(2),
         shipping: shipping.toFixed(2),
-        discount: "0",
+        discount: discountAmount.toFixed(2),
         tax: tax.toFixed(2),
         total: total.toFixed(2),
         shippingFullName: shippingAddress.fullName,
@@ -131,6 +213,9 @@ export async function placeOrder(
         shippingMethod: "standard",
         paymentMethod: "cod" as const,
         customerNote: parsed.data.note ?? null,
+        couponCode: appliedCoupon?.code ?? null,
+        couponDiscountType: appliedCoupon?.discountType ?? null,
+        couponDiscountValue: appliedCoupon ? appliedCoupon.discountValue : null,
       };
 
       const orderParsed = orderInsertSchema.safeParse(orderValues);
@@ -143,19 +228,40 @@ export async function placeOrder(
         .values(orderValues)
         .returning({ id: shopOrder.id });
 
+      // Track coupon usage and update used count
+      if (appliedCoupon) {
+        await tx.insert(couponUsage).values({
+          couponId: appliedCoupon.id,
+          userId: session.user.id,
+        });
+
+        await tx
+          .update(coupon)
+          .set({ usedCount: sql`${coupon.usedCount} + 1` })
+          .where(eq(coupon.id, appliedCoupon.id));
+      }
+
       await tx.insert(orderItem).values(
-        items.map((item) => ({
-          orderId: order.id,
-          productVariantId: item.productVariantId,
-          variantSku: item.sku,
-          title: item.name,
-          sizeLabel: item.size,
-          imageUrl: null,
-          quantity: item.quantity,
-          unitPrice: item.price,
-          totalPrice: (Number(item.price) * item.quantity).toFixed(2),
-        })),
+        items.map((item) => {
+          const primaryImage =
+            item.variantImages?.find((img) => img.primary)?.image_path ??
+            item.variantImages?.[0]?.image_path ??
+            null;
+
+          return {
+            orderId: order.id,
+            productVariantId: item.productVariantId,
+            variantSku: item.sku,
+            title: item.name,
+            sizeLabel: item.size,
+            imageUrl: primaryImage,
+            quantity: item.quantity,
+            unitPrice: item.price,
+            totalPrice: (Number(item.price) * item.quantity).toFixed(2),
+          };
+        }),
       );
+
 
       for (const item of items) {
         const [updated] = await tx
@@ -185,8 +291,45 @@ export async function placeOrder(
 
       await tx.delete(cartItem).where(eq(cartItem.cartId, userCart.id));
 
-      return order.id;
+      return {
+        id: order.id,
+        orderNumber,
+        customerName: session.user.name || shippingAddress.fullName,
+        customerEmail: session.user.email,
+        subtotal: subtotal.toFixed(2),
+        shipping: shipping.toFixed(2),
+        discount: discountAmount.toFixed(2),
+        tax: tax.toFixed(2),
+        total: total.toFixed(2),
+        shippingAddress: {
+          fullName: shippingAddress.fullName,
+          street: shippingAddress.street,
+          city: shippingAddress.city,
+          country: shippingAddress.country,
+        },
+        items: items.map((i) => ({
+          title: i.name,
+          sizeLabel: i.size,
+          quantity: i.quantity,
+          unitPrice: i.price,
+          totalPrice: (Number(i.price) * i.quantity).toFixed(2),
+        })),
+      };
     });
+
+    if (orderResult.customerEmail) {
+      sendOrderConfirmationEmail(orderResult.customerEmail, {
+        orderNumber: orderResult.orderNumber,
+        customerName: orderResult.customerName,
+        subtotal: orderResult.subtotal,
+        shipping: orderResult.shipping,
+        discount: orderResult.discount,
+        tax: orderResult.tax,
+        total: orderResult.total,
+        items: orderResult.items,
+        shippingAddress: orderResult.shippingAddress,
+      }).catch((err) => console.error("Failed to send order confirmation email:", err));
+    }
   } catch (error) {
     console.error("Checkout error:", error);
     return {
@@ -197,5 +340,6 @@ export async function placeOrder(
   revalidatePath("/", "layout");
   revalidatePath("/cart");
   revalidatePath("/account/orders");
-  redirect(`/checkout/${orderId}`);
+  redirect(`/checkout/${orderResult.id}`);
 }
+

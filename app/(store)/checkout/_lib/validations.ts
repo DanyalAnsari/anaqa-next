@@ -32,6 +32,9 @@ export const orderInsertSchema = createInsertSchema(shopOrder).pick({
   shippingMethod: true,
   paymentMethod: true,
   customerNote: true,
+  couponCode: true,
+  couponDiscountType: true,
+  couponDiscountValue: true,
 });
 
 export type OrderInsertData = z.infer<typeof orderInsertSchema>;
