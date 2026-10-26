@@ -37,17 +37,19 @@ export const storeCollectionDtoSchema = collectionBaseSchema.pick({
 
 export type StoreCollectionDTO = z.infer<typeof storeCollectionDtoSchema>;
 
-// Serialized Category DTO
-export const storeCategoryDtoSchema = categoryBaseSchema.pick({
-  id: true,
-  name: true,
-  slug: true,
-  description: true,
-  isActive: true,
-  sortOrder: true,
-}).extend({
-  productCount: z.coerce.number().int().optional().default(0),
-});
+export const storeCategoryDtoSchema = categoryBaseSchema
+  .pick({
+    id: true,
+    name: true,
+    slug: true,
+    description: true,
+    isActive: true,
+    sortOrder: true,
+  })
+  .extend({
+    imageFilePath: z.string().nullable().optional().default(null),
+    productCount: z.coerce.number().int().optional().default(0),
+  });
 
 export type StoreCategoryDTO = z.infer<typeof storeCategoryDtoSchema>;
 

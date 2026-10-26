@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { NewShopOrder } from "../schemas/order.schema";
-import type { NewProductVariant } from "../schemas/product.schema";
+import type { NewProductImage, NewProductVariant } from "../schemas/product.schema";
 import type { NewAddress } from "../schemas/address.schema";
 import type { NewReview } from "../schemas/review.schema";
 import type { NewCartItem } from "../schemas/cart.schema";
@@ -180,6 +180,7 @@ export const seedCategories = [
     name: "Abayas",
     slug: "abayas",
     description: "Traditional and modern abayas for every occasion.",
+    imageFilePath: "/products/silk-abaya-1.jpg",
     parentCategoryId: null,
     level: 0,
     sortOrder: 1,
@@ -190,6 +191,7 @@ export const seedCategories = [
     name: "Hijabs",
     slug: "hijabs",
     description: "Premium hijabs in cotton, chiffon, jersey and more.",
+    imageFilePath: "/products/cotton-hijab-1.jpg",
     parentCategoryId: null,
     level: 0,
     sortOrder: 2,
@@ -200,6 +202,7 @@ export const seedCategories = [
     name: "Dresses",
     slug: "dresses",
     description: "Modest dresses from casual day-wear to formal evening looks.",
+    imageFilePath: "/products/maxi-dress-1.jpg",
     parentCategoryId: null,
     level: 0,
     sortOrder: 3,
@@ -210,6 +213,7 @@ export const seedCategories = [
     name: "Outerwear",
     slug: "outerwear",
     description: "Blazers, coats and jackets designed with modesty in mind.",
+    imageFilePath: "/products/blazer-1.jpg",
     parentCategoryId: null,
     level: 0,
     sortOrder: 4,
@@ -220,6 +224,7 @@ export const seedCategories = [
     name: "Bottoms",
     slug: "bottoms",
     description: "Wide-leg trousers, midi skirts and more.",
+    imageFilePath: "/products/linen-trousers-1.jpg",
     parentCategoryId: null,
     level: 0,
     sortOrder: 5,
@@ -230,6 +235,7 @@ export const seedCategories = [
     name: "Accessories",
     slug: "accessories",
     description: "Underscarves, pins, belts and finishing touches.",
+    imageFilePath: "/products/underscarf-1.jpg",
     parentCategoryId: null,
     level: 0,
     sortOrder: 6,
@@ -286,6 +292,7 @@ export const seedProducts = [
     shortDescription: "Premium silk blend abaya with hand-stitched details.",
     price: "289.00",
     comparePrice: "349.00",
+    thumbnail: "/products/silk-abaya-1.jpg",
     categoryId: ID.category.abayas,
     collectionId: ID.collection.eid,
     tags: ["silk", "formal", "luxury", "bestseller"],
@@ -306,6 +313,7 @@ export const seedProducts = [
     shortDescription: "Everyday crepe abaya with a relaxed open-front cut.",
     price: "195.00",
     comparePrice: null,
+    thumbnail: "/products/crepe-abaya-1.jpg",
     categoryId: ID.category.abayas,
     collectionId: ID.collection.newArrivals,
     tags: ["crepe", "everyday", "open-front"],
@@ -326,6 +334,7 @@ export const seedProducts = [
     shortDescription: "Breathable premium cotton hijab – a wardrobe essential.",
     price: "35.00",
     comparePrice: null,
+    thumbnail: "/products/cotton-hijab-1.jpg",
     categoryId: ID.category.hijabs,
     collectionId: ID.collection.summer,
     tags: ["cotton", "everyday", "basics", "breathable"],
@@ -346,6 +355,7 @@ export const seedProducts = [
     shortDescription: "No-pin jersey hijab with all-day hold.",
     price: "28.00",
     comparePrice: null,
+    thumbnail: "/products/jersey-hijab-1.jpg",
     categoryId: ID.category.hijabs,
     collectionId: ID.collection.summer,
     tags: ["jersey", "no-pin", "stretch"],
@@ -367,6 +377,7 @@ export const seedProducts = [
       "Lightweight maxi dress with a flowing, modest silhouette.",
     price: "175.00",
     comparePrice: "220.00",
+    thumbnail: "/products/maxi-dress-1.jpg",
     categoryId: ID.category.dresses,
     collectionId: ID.collection.summer,
     tags: ["maxi", "summer", "flowy", "casual"],
@@ -387,6 +398,7 @@ export const seedProducts = [
     shortDescription: "Floor-length chiffon dress for formal evenings.",
     price: "325.00",
     comparePrice: "420.00",
+    thumbnail: "/products/chiffon-dress-1.jpg",
     categoryId: ID.category.dresses,
     collectionId: ID.collection.eid,
     tags: ["chiffon", "formal", "evening", "luxury"],
@@ -408,6 +420,7 @@ export const seedProducts = [
       "Longer-length tailored blazer for a polished modest look.",
     price: "195.00",
     comparePrice: null,
+    thumbnail: "/products/blazer-1.jpg",
     categoryId: ID.category.outerwear,
     collectionId: ID.collection.newArrivals,
     tags: ["professional", "workwear", "tailored", "office"],
@@ -429,6 +442,7 @@ export const seedProducts = [
       "Timeless pleated midi skirt with permanent press pleats.",
     price: "79.00",
     comparePrice: null,
+    thumbnail: "/products/midi-skirt-1.jpg",
     categoryId: ID.category.bottoms,
     collectionId: ID.collection.newArrivals,
     tags: ["pleated", "midi", "elegant", "versatile"],
@@ -449,6 +463,7 @@ export const seedProducts = [
     shortDescription: "Breezy high-waist wide-leg trousers in pure linen.",
     price: "95.00",
     comparePrice: null,
+    thumbnail: "/products/linen-trousers-1.jpg",
     categoryId: ID.category.bottoms,
     collectionId: ID.collection.summer,
     tags: ["linen", "wide-leg", "summer", "casual"],
@@ -470,6 +485,7 @@ export const seedProducts = [
       "Three-piece modal underscarf set – neutral, dark, pastel.",
     price: "42.00",
     comparePrice: null,
+    thumbnail: "/products/underscarf-1.jpg",
     categoryId: ID.category.accessories,
     collectionId: ID.collection.newArrivals,
     tags: ["underscarves", "modal", "basics", "set"],
@@ -590,6 +606,51 @@ export const seedProductVariants: NewProductVariant[] = [
     { folder: "products", name: "underscarf-1" },
     { folder: "products", name: "underscarf-2" },
   ]),
+];
+
+// ── Product Images (Normalized) ─────────────────────────────────────────────
+
+export const seedProductImages: NewProductImage[] = [
+  // Silk Abaya
+  { productId: ID.product.silkAbaya, filePath: "/products/silk-abaya-1.jpg", altText: "Silk Blend Abaya - Front", position: 0, isPrimary: true },
+  { productId: ID.product.silkAbaya, filePath: "/products/silk-abaya-m.jpg", altText: "Silk Blend Abaya - Detail", position: 1, isPrimary: false },
+  { productId: ID.product.silkAbaya, filePath: "/products/silk-abaya-2.jpg", altText: "Silk Blend Abaya - Back", position: 2, isPrimary: false },
+
+  // Crepe Abaya
+  { productId: ID.product.crepeAbaya, filePath: "/products/crepe-abaya-1.jpg", altText: "Open-Front Crepe Abaya - Front", position: 0, isPrimary: true },
+  { productId: ID.product.crepeAbaya, filePath: "/products/crepe-abaya-2.jpg", altText: "Open-Front Crepe Abaya - Detail", position: 1, isPrimary: false },
+
+  // Cotton Hijab
+  { productId: ID.product.cottonHijab, filePath: "/products/cotton-hijab-1.jpg", altText: "Everyday Cotton Hijab - Front", position: 0, isPrimary: true },
+  { productId: ID.product.cottonHijab, filePath: "/products/cotton-hijab-2.jpg", altText: "Everyday Cotton Hijab - Texture", position: 1, isPrimary: false },
+
+  // Jersey Hijab
+  { productId: ID.product.jerseyHijab, filePath: "/products/jersey-hijab-1.jpg", altText: "Premium Jersey Hijab - Front", position: 0, isPrimary: true },
+  { productId: ID.product.jerseyHijab, filePath: "/products/jersey-hijab-2.jpg", altText: "Premium Jersey Hijab - Drape", position: 1, isPrimary: false },
+
+  // Maxi Dress
+  { productId: ID.product.maxiDress, filePath: "/products/maxi-dress-1.jpg", altText: "Flowy Maxi Dress - Front", position: 0, isPrimary: true },
+  { productId: ID.product.maxiDress, filePath: "/products/maxi-dress-2.jpg", altText: "Flowy Maxi Dress - Movement", position: 1, isPrimary: false },
+
+  // Chiffon Dress
+  { productId: ID.product.chiffonDress, filePath: "/products/chiffon-dress-1.jpg", altText: "Chiffon Evening Dress - Front", position: 0, isPrimary: true },
+  { productId: ID.product.chiffonDress, filePath: "/products/chiffon-dress-2.jpg", altText: "Chiffon Evening Dress - Detail", position: 1, isPrimary: false },
+
+  // Blazer
+  { productId: ID.product.blazer, filePath: "/products/blazer-1.jpg", altText: "Tailored Modest Blazer - Front", position: 0, isPrimary: true },
+  { productId: ID.product.blazer, filePath: "/products/blazer-2.jpg", altText: "Tailored Modest Blazer - Cut", position: 1, isPrimary: false },
+
+  // Midi Skirt
+  { productId: ID.product.midiSkirt, filePath: "/products/midi-skirt-1.jpg", altText: "Pleated Midi Skirt - Front", position: 0, isPrimary: true },
+  { productId: ID.product.midiSkirt, filePath: "/products/midi-skirt-2.jpg", altText: "Pleated Midi Skirt - Pleat Detail", position: 1, isPrimary: false },
+
+  // Linen Trousers
+  { productId: ID.product.linenTrousers, filePath: "/products/linen-trousers-1.jpg", altText: "Wide-Leg Linen Trousers - Front", position: 0, isPrimary: true },
+  { productId: ID.product.linenTrousers, filePath: "/products/linen-trousers-2.jpg", altText: "Wide-Leg Linen Trousers - Texture", position: 1, isPrimary: false },
+
+  // Underscarf Set
+  { productId: ID.product.underscarfSet, filePath: "/products/underscarf-1.jpg", altText: "Modal Underscarf Set - Overview", position: 0, isPrimary: true },
+  { productId: ID.product.underscarfSet, filePath: "/products/underscarf-2.jpg", altText: "Modal Underscarf Set - Colors", position: 1, isPrimary: false },
 ];
 
 // ── Coupons ─────────────────────────────────────────────────────────────────

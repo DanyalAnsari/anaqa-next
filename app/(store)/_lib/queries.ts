@@ -4,7 +4,6 @@ import { unstable_cache } from "next/cache";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/database";
 import { product, collection, category } from "@/database/schemas";
-import { getProductsPrimaryImages } from "@/database/data/products";
 import { CACHE_TAGS, CACHE_TIMES } from "@/lib/cache/tags";
 import {
   serializeStoreProducts,
@@ -25,6 +24,7 @@ export async function getFeaturedProducts(limit = 8): Promise<StoreProductDTO[]>
           slug: true,
           price: true,
           comparePrice: true,
+          thumbnail: true,
           averageRating: true,
           reviewCount: true,
           totalStock: true,
@@ -34,12 +34,6 @@ export async function getFeaturedProducts(limit = 8): Promise<StoreProductDTO[]>
         limit,
       });
 
-      const productIds = featured.map((p) => p.id);
-      const primaryImages = await getProductsPrimaryImages(productIds);
-      const imageMap = new Map(
-        primaryImages.map((img) => [img.productId, img.filePath]),
-      );
-
       const raw = featured.map((item) => ({
         ...item,
         price: Number(item.price),
@@ -48,7 +42,7 @@ export async function getFeaturedProducts(limit = 8): Promise<StoreProductDTO[]>
         reviewCount: Number(item.reviewCount),
         totalStock: Number(item.totalStock),
         image: {
-          filePath: imageMap.get(item.id) ?? "",
+          filePath: item.thumbnail,
           altText: item.name,
         },
       }));
@@ -91,6 +85,7 @@ export async function getStoreCategories(): Promise<StoreCategoryDTO[]> {
           name: category.name,
           slug: category.slug,
           description: category.description,
+          imageFilePath: category.imageFilePath,
           isActive: category.isActive,
           sortOrder: category.sortOrder,
           productCount: sql<number>`count(${product.id})::int`,

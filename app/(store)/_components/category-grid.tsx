@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { GsapReveal } from "@/components/ui/gsap-reveal";
 import { getStoreCategories } from "../_lib/queries";
 
@@ -27,9 +28,19 @@ export async function CategoryGrid() {
               href={`/shop?category=${item.slug}`}
               className="group relative aspect-3/4 w-[65vw] shrink-0 overflow-hidden rounded-2xl bg-secondary sm:w-[42vw] md:w-auto shadow-xs hover:shadow-md transition-shadow"
             >
-              <div className="absolute inset-0 bg-linear-to-br from-muted via-secondary/80 to-accent/30 transition-transform duration-700 ease-luxury group-hover:scale-105" />
-              <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/15 to-transparent" />
-              <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/10" />
+              {item.imageFilePath ? (
+                <Image
+                  src={item.imageFilePath}
+                  alt={item.name}
+                  fill
+                  sizes="(max-width: 768px) 65vw, 25vw"
+                  className="object-cover transition-transform duration-700 ease-luxury group-hover:scale-105"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-linear-to-br from-muted via-secondary/80 to-accent/30 transition-transform duration-700 ease-luxury group-hover:scale-105" />
+              )}
+              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent" />
+              <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/15" />
               <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-6">
                 <h3 className="translate-y-1 text-lg font-medium tracking-[-0.015em] text-white transition-transform duration-400 ease-reveal group-hover:translate-y-0 md:text-xl font-serif">
                   {item.name}
