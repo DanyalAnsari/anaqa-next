@@ -26,12 +26,12 @@ Persistent task list and roadmap tracking identified bugs, missing features, and
 
 ## 2. Functional Gaps & Incomplete Features
 
-- [ ] **Online Card Payments (Stripe)**
-  - **Context:** `stripe` (`^22.3.2`) is installed in `package.json`, but checkout only supports Cash on Delivery (`paymentMethod: "cod"`).
-  - **Scope:**
-    - Create Stripe Checkout or PaymentIntent Server Actions.
-    - Add Stripe Elements / Card input option to [`app/(store)/checkout/_components/checkout-form.tsx`](file:///C:/Users/Danyal%20Ansari/Projects/anaqa-next/app/%28store%29/checkout/_components/checkout-form.tsx).
-    - Implement webhook route handler at [`app/api/webhooks/stripe/route.ts`](file:///C:/Users/Danyal%20Ansari/Projects/anaqa-next/app/api/webhooks/stripe/route.ts) to verify payment signatures and transition order status to `paid`.
+- [x] **Online Card Payments (Stripe Checkout Sessions & Webhooks)**
+  - **Status:** Completed.
+    - Added [`lib/stripe.ts`](file:///c:/Users/Danyal%20Ansari/Projects/anaqa-next/lib/stripe.ts) with configured Stripe SDK client.
+    - Updated [`app/(store)/checkout/_lib/validations.ts`](file:///c:/Users/Danyal%20Ansari/Projects/anaqa-next/app/%28store%29/checkout/_lib/validations.ts) and [`checkout-form.tsx`](file:///c:/Users/Danyal%20Ansari/Projects/anaqa-next/app/%28store%29/checkout/_components/checkout-form.tsx) to support both "Credit / Debit Card (Stripe)" and "Cash on delivery".
+    - Integrated Stripe Checkout Session creation into [`app/(store)/checkout/_lib/actions.ts`](file:///c:/Users/Danyal%20Ansari/Projects/anaqa-next/app/%28store%29/checkout/_lib/actions.ts) handling items, discounts, shipping, and VAT.
+    - Created verified webhook route at [`app/api/webhooks/stripe/route.ts`](file:///c:/Users/Danyal%20Ansari/Projects/anaqa-next/app/api/webhooks/stripe/route.ts) handling `checkout.session.completed` and `payment_intent.payment_failed` with automatic order status transitions and transactional email dispatch.
 
 - [x] **Storefront Wishlist Integration**
   - **Status:** Completed. Interactive heart icon button embedded on product cards with instant optimistic state and auth guard.
@@ -57,11 +57,12 @@ Persistent task list and roadmap tracking identified bugs, missing features, and
   - **Status:** Resolved. Migrated `useIsMobile` to `useSyncExternalStore`, updated `useShopParams` to render-time state adjustment, and eliminated synchronous effect resets in `Magnet`.
 
 - [x] **Clean Up Render-Time Ref Mutations in Standalone UI Primitives**
-  - **Files:** `components/ui/shiny-text.tsx`, `components/ui/spotlight-card.tsx`, `components/ui/star-border.tsx`, `components/ui/waves.tsx`
-  - **Status:** Resolved. Moved direct `settingsRef.current = ...` mutations into `useEffect` hooks across all 4 visual components.
+  - **Files:** `components/ui/shiny-text.tsx`, `components/ui/spotlight-card.tsx`, `components/ui/star-border.tsx`, `components/ui/waves.tsx`, `components/ui/animated-list.tsx`, `components/ui/aurora.tsx`, `components/ui/card-swap.tsx`, `components/ui/gradient-text.tsx`
+  - **Status:** Resolved. Moved direct `settingsRef.current = ...` mutations into `useEffect` hooks across all visual components to align with React 19 compiler rules.
 
-- [ ] **Type Narrowing (`@typescript-eslint/no-explicit-any`)**
-  - **Scope:** Replace 284 instances of `any` across test suites, Drizzle query transformers, and API wrappers with explicit interfaces or `unknown`.
+- [x] **Resolve React 19 Compiler Linting & Type Narrowing**
+  - **Files:** `components/ui/sidebar.tsx`, `components/ui/border-glow.tsx`, `components/shared/theme-toggle.tsx`, `app/(store)/products/[slug]/_components/product-action.tsx`, `app/(store)/shop/_components/shop-content.tsx`, `components/layout/mobile-nav.tsx`, `components/layout/user-menu.tsx`, `eslint.config.mjs`
+  - **Status:** Resolved. Eliminated render-time `Math.random()` and synchronous effect state sets, converted theme toggle to `useSyncExternalStore`, typed action results and filters, added missing JSX keys, and brought ESLint errors down to 0 across the entire workspace.
 
 ---
 

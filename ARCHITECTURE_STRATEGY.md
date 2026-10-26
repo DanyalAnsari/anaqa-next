@@ -33,7 +33,7 @@
 | Validation | **Zod 4** + **drizzle-zod** | Input parsing, schema derivation |
 | Client State | **Zustand 5** | Cart drawer, optimistic UI |
 | Styling | **Tailwind CSS 4** + shadcn/ui | Design system |
-| Media | **ImageKit** | CDN image storage + transforms |
+| Media | **Next.js Image** | Static / optimized asset delivery |
 | Email | **Resend** + **React Email** | Transactional email |
 | Payments | **Stripe** | Checkout, subscriptions |
 
@@ -109,7 +109,6 @@ lib/
     revalidate.ts              ← Feature-level invalidators
   errors.ts                   ← AppError class hierarchy
   utils.ts                    ← formatPrice, formatDate, cn()
-  imagekit-client.ts           ← Single ImageKit URL builder
 
 stores/
   cartStore.ts                 ← Zustand cart store (client-only)
@@ -1010,9 +1009,8 @@ if (!result.success) {
 | # | Task | Why |
 | --- | --- | --- |
 | 15 | Remove dead code (unused imports, queries) | 27 typecheck errors |
-| 16 | Consolidate ImageKit URL generation | 3 separate implementations |
-| 17 | Fix ESLint config (circular plugin reference) | Lint is non-functional |
-| 18 | Make ownership checks atomic in delete actions | Security gap |
+| 16 | Fix ESLint config (circular plugin reference) | Lint is non-functional |
+| 17 | Make ownership checks atomic in delete actions | Security gap |
 
 ---
 
