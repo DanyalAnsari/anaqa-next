@@ -15,12 +15,13 @@ import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { User } from "@/lib/auth-client";
+import type { UserDTO } from "@/lib/auth/dto";
 import { Separator } from "../ui/separator";
 import { BRAND } from "@/constants";
 
 interface MobileNavProps {
   navigation: { name: string; href: string }[];
-  user: User | null | undefined;
+  user: UserDTO | User | null | undefined;
   isAdmin: boolean;
 }
 
@@ -90,6 +91,7 @@ export function MobileNav({ navigation, user, isAdmin }: MobileNavProps) {
                 { href: "/auth/sign-up", label: "Create Account" },
               ].map((i) => (
                 <UserLink
+                  key={i.href}
                   href={i.href}
                   action={() => setOpen(false)}
                   label={i.label}

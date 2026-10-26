@@ -12,7 +12,8 @@ import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
 import { BRAND } from "@/constants";
 import { CartButton } from "./cart-button";
-import { getServerSession } from "@/lib/auth/server";
+import { getCurrentUser } from "@/lib/auth/dal";
+import { isAdmin as checkIsAdmin } from "@/lib/auth/roles";
 
 const navigation = [
   { name: "Shop", href: "/shop" },
@@ -22,9 +23,8 @@ const navigation = [
 ];
 
 export async function StoreHeader() {
-  const session = await getServerSession();
-  const user = session?.user;
-  const isAdmin = user?.role === "admin";
+  const user = await getCurrentUser();
+  const isAdmin = checkIsAdmin(user?.role);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">

@@ -77,7 +77,7 @@ export function UserMenu({ user, isAdmin }: UserMenuProps) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {userMenuItems.map((i) => (
-          <DropdownMenuItem asChild>
+          <DropdownMenuItem key={i.href} asChild>
             <Link href={i.href} className="cursor-pointer">
               <i.icon className="mr-2 h-4 w-4" />
               {i.label}

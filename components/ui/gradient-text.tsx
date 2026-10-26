@@ -59,11 +59,9 @@ export default function GradientText({
   style
 }: GradientTextProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
-  const settingsRef = useRef<Settings | null>(null);
-  const wakeRef = useRef<(() => void) | null>(null);
   const palette = colors.length > 1 ? colors : [colors[0] ?? '#ffffff', colors[0] ?? '#ffffff'];
 
-  settingsRef.current = {
+  const currentSettings: Settings = {
     colors: palette,
     speed: Math.max(0.2, animationSpeed),
     variant: VARIANTS.includes(variant as Variant) ? (variant as Variant) : 'linear',
@@ -74,7 +72,11 @@ export default function GradientText({
     followPointer
   };
 
+  const settingsRef = useRef<Settings | null>(currentSettings);
+  const wakeRef = useRef<(() => void) | null>(null);
+
   useEffect(() => {
+    settingsRef.current = currentSettings;
     wakeRef.current?.();
   });
 
