@@ -7,7 +7,7 @@ export const selectShopOrderSchema = createSelectSchema(shopOrder);
 
 export const checkoutFormSchema = z.object({
   addressId: uuidSchema,
-  paymentMethod: z.literal("cod"),
+  paymentMethod: z.enum(["card", "cod"]),
   note: z.string().trim().max(500).optional(),
   terms: z.literal("on"),
 });

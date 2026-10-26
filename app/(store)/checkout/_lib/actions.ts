@@ -16,13 +16,15 @@ import {
   productVariant,
   shopOrder,
 } from "@/database/schemas";
-import { getServerSession } from "@/lib/auth/server";
+import { getCurrentUser } from "@/lib/auth/dal";
 import { calculateOrderTotals } from "@/lib/checkout";
 import { sendOrderConfirmationEmail } from "@/lib/mail";
 import {
   checkoutFormSchema,
   orderInsertSchema,
 } from "./validations";
+import type Stripe from "stripe";
+import { stripe } from "@/lib/stripe";
 
 export type CheckoutState = { error: string | null };
 
@@ -43,8 +45,8 @@ export async function placeOrder(
     };
   }
 
-  const session = await getServerSession();
-  if (!session?.user?.id) {
+  const user = await getCurrentUser();
+  if (!user?.id) {
     return { error: "Please sign in to complete checkout" };
   }
 
@@ -84,14 +86,14 @@ export async function placeOrder(
           .where(
             and(
               eq(address.id, parsed.data.addressId),
-              eq(address.userId, session.user.id),
+              eq(address.userId, user.id),
             ),
           )
           .limit(1),
         tx
           .select({ id: cart.id, couponCode: cart.couponCode })
           .from(cart)
-          .where(eq(cart.userId, session.user.id))
+          .where(eq(cart.userId, user.id))
           .limit(1),
       ]);
 
@@ -170,7 +172,7 @@ export async function placeOrder(
               .where(
                 and(
                   eq(couponUsage.couponId, foundCoupon.id),
-                  eq(couponUsage.userId, session.user.id),
+                  eq(couponUsage.userId, user.id),
                 ),
               );
 
@@ -197,7 +199,7 @@ export async function placeOrder(
 
       const orderValues = {
         orderNumber,
-        userId: session.user.id,
+        userId: user.id,
         subtotal: subtotal.toFixed(2),
         shipping: shipping.toFixed(2),
         discount: discountAmount.toFixed(2),
@@ -211,7 +213,7 @@ export async function placeOrder(
         shippingPostalCode: shippingAddress.postalCode,
         shippingCountry: shippingAddress.country,
         shippingMethod: "standard",
-        paymentMethod: "cod" as const,
+        paymentMethod: parsed.data.paymentMethod,
         customerNote: parsed.data.note ?? null,
         couponCode: appliedCoupon?.code ?? null,
         couponDiscountType: appliedCoupon?.discountType ?? null,
@@ -232,7 +234,7 @@ export async function placeOrder(
       if (appliedCoupon) {
         await tx.insert(couponUsage).values({
           couponId: appliedCoupon.id,
-          userId: session.user.id,
+          userId: user.id,
         });
 
         await tx
@@ -294,8 +296,8 @@ export async function placeOrder(
       return {
         id: order.id,
         orderNumber,
-        customerName: session.user.name || shippingAddress.fullName,
-        customerEmail: session.user.email,
+        customerName: user.name || shippingAddress.fullName,
+        customerEmail: user.email,
         subtotal: subtotal.toFixed(2),
         shipping: shipping.toFixed(2),
         discount: discountAmount.toFixed(2),
@@ -317,6 +319,94 @@ export async function placeOrder(
       };
     });
 
+    if (parsed.data.paymentMethod === "card") {
+      const appUrl = (
+        process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+      ).replace(/\/$/, "");
+
+      let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
+      if (Number(orderResult.discount) > 0) {
+        try {
+          const coupon = await stripe.coupons.create({
+            amount_off: Math.round(Number(orderResult.discount) * 100),
+            currency: "sar",
+            duration: "once",
+            name: `Discount (${orderResult.orderNumber})`,
+          });
+          discounts = [{ coupon: coupon.id }];
+        } catch (couponError) {
+          console.error("Failed to create Stripe coupon:", couponError);
+        }
+      }
+
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ["card"],
+        mode: "payment",
+        customer_email: user.email,
+        client_reference_id: orderResult.id,
+        metadata: {
+          orderId: orderResult.id,
+          orderNumber: orderResult.orderNumber,
+          userId: user.id,
+        },
+        line_items: [
+          ...orderResult.items.map((item) => ({
+            price_data: {
+              currency: "sar",
+              product_data: {
+                name: item.title,
+                description: `Size: ${item.sizeLabel}`,
+              },
+              unit_amount: Math.round(Number(item.unitPrice) * 100),
+            },
+            quantity: item.quantity,
+          })),
+          ...(Number(orderResult.tax) > 0
+            ? [
+                {
+                  price_data: {
+                    currency: "sar",
+                    product_data: {
+                      name: "VAT (15%)",
+                    },
+                    unit_amount: Math.round(Number(orderResult.tax) * 100),
+                  },
+                  quantity: 1,
+                },
+              ]
+            : []),
+        ],
+        ...(discounts ? { discounts } : {}),
+        ...(Number(orderResult.shipping) > 0
+          ? {
+              shipping_options: [
+                {
+                  shipping_rate_data: {
+                    type: "fixed_amount" as const,
+                    fixed_amount: {
+                      amount: Math.round(Number(orderResult.shipping) * 100),
+                      currency: "sar",
+                    },
+                    display_name: "Standard Delivery",
+                  },
+                },
+              ],
+            }
+          : {}),
+        success_url: `${appUrl}/checkout/${orderResult.id}?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${appUrl}/checkout?canceled=true`,
+      });
+
+      if (!session.url) {
+        throw new Error("Unable to initialize Stripe checkout session");
+      }
+
+      revalidatePath("/", "layout");
+      revalidatePath("/cart");
+      revalidatePath("/account/orders");
+      redirect(session.url);
+    }
+
     if (orderResult.customerEmail) {
       sendOrderConfirmationEmail(orderResult.customerEmail, {
         orderNumber: orderResult.orderNumber,
@@ -328,9 +418,15 @@ export async function placeOrder(
         total: orderResult.total,
         items: orderResult.items,
         shippingAddress: orderResult.shippingAddress,
-      }).catch((err) => console.error("Failed to send order confirmation email:", err));
+      }).catch((err) =>
+        console.error("Failed to send order confirmation email:", err),
+      );
     }
   } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) {
+      // Next.js redirect internal throw
+      throw error;
+    }
     console.error("Checkout error:", error);
     return {
       error: error instanceof Error ? error.message : "Unable to place order",

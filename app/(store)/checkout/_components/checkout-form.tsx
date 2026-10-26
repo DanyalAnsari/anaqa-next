@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Banknote, CreditCard, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Magnet } from "@/components/ui/magnet";
 import { StarBorder } from "@/components/ui/star-border";
@@ -71,6 +72,8 @@ export function CheckoutForm({
   tax: number;
   total: number;
 }) {
+  const searchParams = useSearchParams();
+  const wasCanceled = searchParams.get("canceled") === "true";
   const [state, action, pending] = useActionState(placeOrder, initialState);
   const defaultAddress =
     addresses.find((address) => address.isDefault) ?? addresses[0];
@@ -81,6 +84,11 @@ export function CheckoutForm({
       className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]"
     >
       <div className="flex flex-col gap-6">
+        {wasCanceled && (
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">
+            Payment was canceled. You can try again or select Cash on delivery.
+          </div>
+        )}
         <Card>
           <CardHeader>
             <CardTitle>Delivery address</CardTitle>
@@ -126,33 +134,64 @@ export function CheckoutForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>Payment</CardTitle>
+            <CardTitle>Payment Method</CardTitle>
             <CardDescription>
-              Cash on delivery is currently available.
+              Select your preferred method of payment.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <FieldSet>
               <FieldLegend className="sr-only">Payment method</FieldLegend>
-              <Field
-                orientation="horizontal"
-                className="rounded-xl border border-primary bg-primary/5 p-4 shadow-xs"
-              >
-                <input
-                  id="cod"
-                  name="paymentMethod"
-                  type="radio"
-                  value="cod"
-                  defaultChecked
-                  className="size-4 accent-primary"
-                />
-                <FieldContent>
-                  <FieldLabel htmlFor="cod">Cash on delivery</FieldLabel>
-                  <FieldDescription>
-                    Pay when your order arrives.
-                  </FieldDescription>
-                </FieldContent>
-              </Field>
+              <FieldGroup>
+                <Field
+                  orientation="horizontal"
+                  className="rounded-xl border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5 shadow-xs transition-all cursor-pointer"
+                >
+                  <input
+                    id="card"
+                    name="paymentMethod"
+                    type="radio"
+                    value="card"
+                    defaultChecked
+                    className="size-4 accent-primary"
+                  />
+                  <FieldContent>
+                    <div className="flex items-center gap-2">
+                      <CreditCard className="size-4 text-primary" />
+                      <FieldLabel htmlFor="card" className="font-medium cursor-pointer">
+                        Credit / Debit Card (Stripe)
+                      </FieldLabel>
+                    </div>
+                    <FieldDescription>
+                      Secure checkout with Visa, Mastercard, Apple Pay, or Google Pay via Stripe.
+                    </FieldDescription>
+                  </FieldContent>
+                </Field>
+
+                <Field
+                  orientation="horizontal"
+                  className="rounded-xl border p-4 has-checked:border-primary has-checked:bg-primary/5 shadow-xs transition-all cursor-pointer"
+                >
+                  <input
+                    id="cod"
+                    name="paymentMethod"
+                    type="radio"
+                    value="cod"
+                    className="size-4 accent-primary"
+                  />
+                  <FieldContent>
+                    <div className="flex items-center gap-2">
+                      <Banknote className="size-4 text-muted-foreground" />
+                      <FieldLabel htmlFor="cod" className="font-medium cursor-pointer">
+                        Cash on delivery
+                      </FieldLabel>
+                    </div>
+                    <FieldDescription>
+                      Pay in cash when your package arrives at your doorstep.
+                    </FieldDescription>
+                  </FieldContent>
+                </Field>
+              </FieldGroup>
             </FieldSet>
           </CardContent>
         </Card>

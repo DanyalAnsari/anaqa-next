@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CheckCircle, Package, Truck, Mail, ArrowRight } from "lucide-react";
 import { formatDate, formatPrice } from "@/lib/utils";
-import { getServerSession } from "@/lib/auth/server";
+import { requireUserSession } from "@/lib/auth/server";
 import { CopyOrderNumber } from "./_components/copy-order-number";
 
 import { getOrderConfirmation } from "../_lib/queries";
@@ -20,8 +20,7 @@ export default async function OrderConfirmationPage({
 }: OrderConfirmationProps) {
   const { orderId } = await params;
 
-  const session = await getServerSession();
-  if (!session?.user) return notFound();
+  const session = await requireUserSession("/auth/sign-in");
 
   const order = await getOrderConfirmation(orderId, session.user.id);
   if (!order) return notFound();

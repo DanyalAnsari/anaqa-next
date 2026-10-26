@@ -18,6 +18,16 @@ describe("Checkout Validations", () => {
       expect(result.success).toBe(true);
     });
 
+    it("validates card payment method input", () => {
+      const result = checkoutFormSchema.safeParse({
+        addressId: validUuid,
+        paymentMethod: "card",
+        note: "Handle with care",
+        terms: "on",
+      });
+      expect(result.success).toBe(true);
+    });
+
     it("rejects when terms agreement is missing", () => {
       const result = checkoutFormSchema.safeParse({
         addressId: validUuid,

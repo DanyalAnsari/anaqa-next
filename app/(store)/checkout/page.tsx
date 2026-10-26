@@ -1,13 +1,12 @@
 import { redirect } from "next/navigation";
 import { CheckoutForm } from "./_components/checkout-form";
 import { getCheckoutData } from "./_lib/queries";
-import { getServerSession } from "@/lib/auth/server";
+import { requireUserSession } from "@/lib/auth/server";
 import { calculateOrderTotals } from "@/lib/checkout";
 import { ShinyText } from "@/components/ui/shiny-text";
 
 export default async function CheckoutPage() {
-  const session = await getServerSession();
-  if (!session?.user) redirect("/auth/sign-in?callbackUrl=/checkout");
+  const session = await requireUserSession("/auth/sign-in?callbackUrl=/checkout");
 
   const { cartData, addresses, appliedCoupon } = await getCheckoutData(session.user.id);
   if (!cartData.items.length) redirect("/cart");
