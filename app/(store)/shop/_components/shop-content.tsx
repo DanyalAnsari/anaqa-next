@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -52,13 +52,15 @@ export function ShopContent({
   const { currentParams, updateParams, clearAll, activeFilterCount } =
     useShopParams();
 
+  const [prevSearchParam, setPrevSearchParam] = useState(currentParams.search);
   const [searchInput, setSearchInput] = useState(currentParams.search ?? "");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   // Sync search input when URL changes (e.g. arriving from /search)
-  useEffect(() => {
+  if (prevSearchParam !== currentParams.search) {
+    setPrevSearchParam(currentParams.search);
     setSearchInput(currentParams.search || "");
-  }, [currentParams.search]);
+  }
 
   const handleSearch = (e: React.SubmitEvent) => {
     e.preventDefault();
@@ -145,7 +147,7 @@ export function ShopContent({
             value={currentParams.sort || "newest"}
             onValueChange={handleSortChange}
           >
-            <SelectTrigger className="w-[180px] bg-background/50 rounded-full">
+            <SelectTrigger className="w-45 bg-background/50 rounded-full">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>

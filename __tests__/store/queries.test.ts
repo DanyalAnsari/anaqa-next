@@ -18,9 +18,9 @@ import {
   getAllCollections,
 } from "@/app/(store)/collections/[slug]/_lib/queries";
 import { db } from "@/database";
-import { getProductsPrimaryImages } from "@/database/data/products";
+import { getProductsPrimaryImages } from "@/database/queries/products";
 
-vi.mock("@/database/data/products", () => ({
+vi.mock("@/database/queries/products", () => ({
   getProductsPrimaryImages: vi.fn(),
 }));
 
@@ -57,6 +57,7 @@ describe("Store DAL Queries", () => {
         slug: "emerald-silk-abaya",
         price: "249.99",
         comparePrice: "299.99",
+        thumbnail: "/products/emerald-1.jpg",
         averageRating: "4.8",
         reviewCount: 15,
         totalStock: 8,
@@ -133,6 +134,7 @@ describe("Store DAL Queries", () => {
         slug: "classic-beige-linen-abaya",
         price: "180.00",
         comparePrice: null,
+        thumbnail: "/products/beige-1.jpg",
         averageRating: "5.0",
         reviewCount: 3,
         totalStock: 5,

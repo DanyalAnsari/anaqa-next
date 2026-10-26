@@ -3,7 +3,7 @@ import { StoreHeader } from "@/components/layout/store-header";
 import { StoreFooter } from "@/components/layout/store-footer";
 import { CartDrawer } from "@/components/shared/cart-drawer";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getServerSession } from "@/lib/auth/server";
+import { verifySession } from "@/lib/auth/dal";
 
 export default function StoreLayout({
   children,
@@ -25,8 +25,8 @@ export default function StoreLayout({
 }
 
 async function CartDrawerContent() {
-  const session = await getServerSession();
-  return <CartDrawer isAuthenticated={!!session?.user} />;
+  const { isAuth } = await verifySession();
+  return <CartDrawer isAuthenticated={isAuth} />;
 }
 
 function StoreHeaderSkeleton() {

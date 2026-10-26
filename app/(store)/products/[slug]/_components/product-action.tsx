@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useTransition } from "react";
+import { useState, useMemo, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -66,7 +66,9 @@ interface ProductActionsProps {
 }
 
 export function ProductActions({ product }: ProductActionsProps) {
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedSize, setSelectedSize] = useState<string | null>(() =>
+    product.variants.length === 1 ? product.variants[0].size : null
+  );
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const [waitlistSubscribed, setWaitlistSubscribed] = useState(false);
@@ -77,22 +79,22 @@ export function ProductActions({ product }: ProductActionsProps) {
   const openCartDrawer = useCartStore((s) => s.openDrawer);
   const addToCart = useCartStore((s) => s.addItem);
 
+  const [prevProductId, setPrevProductId] = useState(product.id);
+  if (prevProductId !== product.id) {
+    setPrevProductId(product.id);
+    setSelectedSize(product.variants.length === 1 ? product.variants[0].size : null);
+    setQuantity(1);
+  }
+
   const selectedVariant = useMemo(() => {
     if (!selectedSize) return null;
     return product.variants.find((v) => v.size === selectedSize) ?? null;
   }, [product.variants, selectedSize]);
 
-  // Auto-select if only one variant
-  useEffect(() => {
-    if (product.variants.length === 1 && !selectedSize) {
-      setSelectedSize(product.variants[0].size);
-    }
-  }, [product.variants]);
-
-  // Reset quantity on size change
-  useEffect(() => {
+  const handleSelectSize = (size: string) => {
+    setSelectedSize(size);
     setQuantity(1);
-  }, [selectedSize]);
+  };
 
   const maxQuantity = selectedVariant?.stock ?? 0;
   const isOutOfStock = selectedVariant?.stock === 0;
@@ -133,7 +135,7 @@ export function ProductActions({ product }: ProductActionsProps) {
         });
         setTimeout(() => setJustAdded(false), 2000);
       } else {
-        toast.error(result.error || "Failed to add to cart");
+        toast.error(result.error ?? "Failed to add to cart");
       }
     });
   };
@@ -204,7 +206,7 @@ export function ProductActions({ product }: ProductActionsProps) {
               return (
                 <button
                   key={variant.sku}
-                  onClick={() => setSelectedSize(variant.size)}
+                  onClick={() => handleSelectSize(variant.size)}
                   className={cn(
                     "relative min-w-12 px-4 py-2 text-sm border rounded-full transition-all",
                     isSelected

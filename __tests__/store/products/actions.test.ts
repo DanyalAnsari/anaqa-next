@@ -4,12 +4,13 @@ import {
   joinWaitlist,
   submitReview,
 } from "@/app/(store)/products/[slug]/_lib/actions";
-import { getServerSession } from "@/lib/auth/server";
+import { verifySession, getCurrentUser } from "@/lib/auth/dal";
 import { db } from "@/database";
 import { revalidatePath } from "next/cache";
 
-vi.mock("@/lib/auth/server", () => ({
-  getServerSession: vi.fn(),
+vi.mock("@/lib/auth/dal", () => ({
+  verifySession: vi.fn(),
+  getCurrentUser: vi.fn(),
 }));
 
 vi.mock("@/database", () => {
@@ -44,7 +45,7 @@ describe("Store Products Server Actions", () => {
     });
 
     it("returns error when unauthenticated", async () => {
-      vi.mocked(getServerSession).mockResolvedValue(null);
+      vi.mocked(verifySession).mockResolvedValue({ isAuth: false, userId: null, role: null });
       const result = await addToWishlist(mockProductId);
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -53,9 +54,11 @@ describe("Store Products Server Actions", () => {
     });
 
     it("returns error if already in wishlist", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const selectChain = {
         from: vi.fn().mockReturnThis(),
@@ -72,9 +75,11 @@ describe("Store Products Server Actions", () => {
     });
 
     it("adds product to wishlist successfully", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const selectChain = {
         from: vi.fn().mockReturnThis(),
@@ -101,7 +106,7 @@ describe("Store Products Server Actions", () => {
     });
 
     it("returns error when unauthenticated", async () => {
-      vi.mocked(getServerSession).mockResolvedValue(null);
+      vi.mocked(getCurrentUser).mockResolvedValue(null);
       const result = await joinWaitlist(mockProductId, "L");
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -110,8 +115,15 @@ describe("Store Products Server Actions", () => {
     });
 
     it("returns error if user already on waitlist for size", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId, email: "user@example.com" },
+      vi.mocked(getCurrentUser).mockResolvedValue({
+        id: mockUserId,
+        email: "user@example.com",
+        name: "Test User",
+        role: "customer",
+        emailVerified: true,
+        image: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       } as any);
 
       const selectChain = {
@@ -129,8 +141,15 @@ describe("Store Products Server Actions", () => {
     });
 
     it("adds to waitlist successfully", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId, email: "user@example.com" },
+      vi.mocked(getCurrentUser).mockResolvedValue({
+        id: mockUserId,
+        email: "user@example.com",
+        name: "Test User",
+        role: "customer",
+        emailVerified: true,
+        image: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       } as any);
 
       const selectChain = {
@@ -167,7 +186,7 @@ describe("Store Products Server Actions", () => {
     });
 
     it("returns error when unauthenticated", async () => {
-      vi.mocked(getServerSession).mockResolvedValue(null);
+      vi.mocked(verifySession).mockResolvedValue({ isAuth: false, userId: null, role: null });
       const result = await submitReview(mockProductId, validReview);
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -176,9 +195,11 @@ describe("Store Products Server Actions", () => {
     });
 
     it("returns error if user already reviewed the product", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const selectChain = {
         from: vi.fn().mockReturnThis(),
@@ -195,9 +216,11 @@ describe("Store Products Server Actions", () => {
     });
 
     it("submits review successfully with verified purchase status", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const existingReviewCheck = {
         from: vi.fn().mockReturnThis(),

@@ -4,7 +4,6 @@ import { unstable_cache } from "next/cache";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "@/database";
 import { category, product } from "@/database/schemas";
-import { getProductsPrimaryImages } from "@/database/data/products";
 import { CACHE_TAGS, CACHE_TIMES } from "@/lib/cache/tags";
 import {
   serializeSearchCategories,
@@ -49,6 +48,7 @@ export async function searchStoreProducts(
           slug: product.slug,
           price: product.price,
           comparePrice: product.comparePrice,
+          thumbnail: product.thumbnail,
           averageRating: product.averageRating,
           reviewCount: product.reviewCount,
           totalStock: product.totalStock,
@@ -70,12 +70,6 @@ export async function searchStoreProducts(
         )
         .limit(limit);
 
-      const productIds = searchResults.map((p) => p.id);
-      const primaryImages = await getProductsPrimaryImages(productIds);
-      const imageMap = new Map(
-        primaryImages.map((img) => [img.productId, img.filePath]),
-      );
-
       const raw = searchResults.map((p) => ({
         id: p.id,
         name: p.name,
@@ -86,7 +80,7 @@ export async function searchStoreProducts(
         reviewCount: p.reviewCount,
         totalStock: p.totalStock,
         image: {
-          filePath: imageMap.get(p.id) ?? "",
+          filePath: p.thumbnail,
           altText: p.name,
         },
       }));

@@ -222,11 +222,11 @@ export default function HomePage() {
           <section className="py-12 md:py-16 lg:py-20">
             <div className="container-wide">
               <Skeleton className="mb-12 h-10 w-56" />
-              <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr] lg:h-[560px]">
-                <Skeleton className="h-full min-h-[360px]" />
+              <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr] lg:h-140">
+                <Skeleton className="h-full min-h-90" />
                 <div className="grid grid-rows-2 gap-4 h-full">
-                  <Skeleton className="h-full min-h-[220px]" />
-                  <Skeleton className="h-full min-h-[220px]" />
+                  <Skeleton className="h-full min-h-55" />
+                  <Skeleton className="h-full min-h-55" />
                 </div>
               </div>
             </div>

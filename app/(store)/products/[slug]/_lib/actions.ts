@@ -11,7 +11,7 @@ import {
   shopOrder,
   productVariant,
 } from "@/database/schemas";
-import { getServerSession } from "@/lib/auth/server";
+import { verifySession, getCurrentUser } from "@/lib/auth/dal";
 import {
   wishlistMutationSchema,
   waitlistMutationSchema,
@@ -27,8 +27,8 @@ export async function addToWishlist(productId: string): Promise<ActionResult> {
   }
 
   try {
-    const session = await getServerSession();
-    if (!session?.user?.id) {
+    const { isAuth, userId } = await verifySession();
+    if (!isAuth || !userId) {
       return { success: false, error: "Please sign in to add to wishlist." };
     }
 
@@ -37,7 +37,7 @@ export async function addToWishlist(productId: string): Promise<ActionResult> {
       .from(wishlist)
       .where(
         and(
-          eq(wishlist.userId, session.user.id),
+          eq(wishlist.userId, userId),
           eq(wishlist.productId, parsed.data.productId),
         ),
       )
@@ -49,7 +49,7 @@ export async function addToWishlist(productId: string): Promise<ActionResult> {
 
     await db
       .insert(wishlist)
-      .values({ userId: session.user.id, productId: parsed.data.productId });
+      .values({ userId, productId: parsed.data.productId });
 
     revalidatePath("/account/wishlist");
     return { success: true };
@@ -73,8 +73,8 @@ export async function joinWaitlist(
   }
 
   try {
-    const session = await getServerSession();
-    if (!session?.user?.id || !session?.user?.email) {
+    const user = await getCurrentUser();
+    if (!user?.id || !user?.email) {
       return { success: false, error: "Please sign in to join the waitlist." };
     }
 
@@ -83,7 +83,7 @@ export async function joinWaitlist(
       .from(waitlist)
       .where(
         and(
-          eq(waitlist.email, session.user.email),
+          eq(waitlist.email, user.email),
           eq(waitlist.productId, parsed.data.productId),
           eq(waitlist.variantSize, parsed.data.variantSize),
         ),
@@ -95,8 +95,8 @@ export async function joinWaitlist(
     }
 
     await db.insert(waitlist).values({
-      email: session.user.email,
-      userId: session.user.id,
+      email: user.email,
+      userId: user.id,
       productId: parsed.data.productId,
       variantSize: parsed.data.variantSize,
     });
@@ -122,8 +122,8 @@ export async function submitReview(
   }
 
   try {
-    const session = await getServerSession();
-    if (!session?.user?.id) {
+    const { isAuth, userId } = await verifySession();
+    if (!isAuth || !userId) {
       return { success: false, error: "Please sign in to submit a review." };
     }
 
@@ -132,7 +132,7 @@ export async function submitReview(
       .from(review)
       .where(
         and(
-          eq(review.userId, session.user.id),
+          eq(review.userId, userId),
           eq(review.productId, parsed.data.productId),
         ),
       )
@@ -152,7 +152,7 @@ export async function submitReview(
       )
       .where(
         and(
-          eq(shopOrder.userId, session.user.id),
+          eq(shopOrder.userId, userId),
           eq(productVariant.productId, parsed.data.productId),
           eq(shopOrder.status, "delivered"),
         ),
@@ -160,7 +160,7 @@ export async function submitReview(
       .limit(1);
 
     await db.insert(review).values({
-      userId: session.user.id,
+      userId,
       productId: parsed.data.productId,
       rating: parsed.data.rating,
       title: parsed.data.title,

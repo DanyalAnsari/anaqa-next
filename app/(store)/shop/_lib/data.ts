@@ -1,18 +1,49 @@
 import "server-only";
 
 import { db } from "@/database";
-import { getCategoryBySlug } from "@/database/data/categories";
-import { productSearchSql } from "@/database/data/helpers";
-import {
-  getProducts,
-  getProductsPrimaryImages,
-} from "@/database/data/products";
 import { product, productVariant, category } from "@/database/schemas";
-import { eq, and, desc, asc, gte, lte, gt, sql, inArray } from "drizzle-orm";
+import { eq, and, desc, asc, gte, lte, gt, sql, inArray, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, CACHE_TIMES } from "@/lib/cache/tags";
 import type { ShopFilters } from "./params";
+
+const getCategoryBySlug = async (slug: string) =>
+  await db
+    .select({ id: category.id, name: category.name })
+    .from(category)
+    .where(and(eq(category.slug, slug), eq(category.isActive, true)))
+    .limit(1);
+
+const productSearchSql = (searchQuery: string) => sql`(
+  ${product.name} ILIKE ${"%" + searchQuery + "%"} OR
+  ${product.description} ILIKE ${"%" + searchQuery + "%"} OR
+  ${product.shortDescription} ILIKE ${"%" + searchQuery + "%"}
+)`;
+
+const getProducts = async (
+  conditions: SQL<unknown>[],
+  orderBy: SQL<unknown>,
+  limit: number,
+  offset: number,
+) =>
+  await db
+    .select({
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      price: product.price,
+      comparePrice: product.comparePrice,
+      thumbnail: product.thumbnail,
+      averageRating: product.averageRating,
+      reviewCount: product.reviewCount,
+      totalStock: product.totalStock,
+    })
+    .from(product)
+    .where(and(...conditions))
+    .orderBy(orderBy)
+    .limit(limit)
+    .offset(offset);
 
 const PAGE_SIZE = 12;
 
@@ -144,15 +175,7 @@ export async function getFilteredProducts(filters: ShopFilters) {
     offset,
   );
 
-  // Primary images
-  const productIds = products.map((p) => p.id);
-  const primaryImages =
-    productIds.length > 0 ? await getProductsPrimaryImages(productIds) : [];
-
-  const imageMap = new Map(primaryImages.map((img) => [img.productId, img]));
-
   const serialized: SerializedProduct[] = products.map((p) => {
-    const img = imageMap.get(p.id);
     return {
       id: p.id,
       name: p.name,
@@ -163,8 +186,8 @@ export async function getFilteredProducts(filters: ShopFilters) {
       reviewCount: p.reviewCount,
       totalStock: p.totalStock,
       image: {
-        filePath: img?.filePath ?? "",
-        altText: img?.altText ?? p.name,
+        filePath: p.thumbnail,
+        altText: p.name,
       },
     };
   });

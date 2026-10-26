@@ -4,7 +4,6 @@ import { unstable_cache } from "next/cache";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/database";
 import { collection, product } from "@/database/schemas";
-import { getProductsPrimaryImages } from "@/database/data/products";
 import { CACHE_TAGS, CACHE_TIMES } from "@/lib/cache/tags";
 import { serializeCollectionDetail, type CollectionDetailDTO } from "./dto";
 import { serializeStoreCollections, type StoreCollectionDTO } from "@/app/(store)/_lib/dto";
@@ -36,6 +35,7 @@ export async function getCollectionDetail(
           slug: product.slug,
           price: product.price,
           comparePrice: product.comparePrice,
+          thumbnail: product.thumbnail,
           averageRating: product.averageRating,
           reviewCount: product.reviewCount,
           totalStock: product.totalStock,
@@ -43,12 +43,6 @@ export async function getCollectionDetail(
         .from(product)
         .where(and(eq(product.collectionId, coll.id), eq(product.isActive, true)))
         .orderBy(desc(product.createdAt));
-
-      const productIds = products.map((p) => p.id);
-      const primaryImages = await getProductsPrimaryImages(productIds);
-      const imageMap = new Map(
-        primaryImages.map((img) => [img.productId, img.filePath]),
-      );
 
       const serializedProducts = products.map((p) => ({
         id: p.id,
@@ -60,7 +54,7 @@ export async function getCollectionDetail(
         reviewCount: p.reviewCount,
         totalStock: p.totalStock,
         image: {
-          filePath: imageMap.get(p.id) ?? "",
+          filePath: p.thumbnail,
           altText: p.name,
         },
       }));

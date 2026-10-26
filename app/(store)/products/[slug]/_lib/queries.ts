@@ -5,7 +5,6 @@ import { unstable_cache } from "next/cache";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/database";
 import { product, review, user } from "@/database/schemas";
-import { getProductsPrimaryImages } from "@/database/data/products";
 import { CACHE_TAGS, CACHE_TIMES } from "@/lib/cache/tags";
 import {
   serializeProductDetail,
@@ -27,6 +26,7 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
           shortDescription: true,
           price: true,
           comparePrice: true,
+          thumbnail: true,
           categoryId: true,
           tags: true,
           gender: true,
@@ -134,6 +134,7 @@ export async function getRelatedProducts(
           slug: product.slug,
           price: product.price,
           comparePrice: product.comparePrice,
+          thumbnail: product.thumbnail,
           averageRating: product.averageRating,
           reviewCount: product.reviewCount,
           totalStock: product.totalStock,
@@ -149,12 +150,6 @@ export async function getRelatedProducts(
         .orderBy(desc(product.soldCount))
         .limit(limit);
 
-      const productIds = related.map((p) => p.id);
-      const primaryImages = await getProductsPrimaryImages(productIds);
-      const imageMap = new Map(
-        primaryImages.map((img) => [img.productId, img.filePath]),
-      );
-
       return related.map((p) => ({
         id: p.id,
         name: p.name,
@@ -165,7 +160,7 @@ export async function getRelatedProducts(
         reviewCount: p.reviewCount,
         totalStock: p.totalStock,
         image: {
-          filePath: imageMap.get(p.id) ?? "",
+          filePath: p.thumbnail,
           altText: p.name,
         },
       }));
