@@ -34,6 +34,11 @@ export async function createProduct(
     }
     const data = parsed.data;
 
+    const thumbnail =
+      data.variants.flatMap((v) => v.variantImages).find((img) => img.primary)?.image_path ??
+      data.variants[0]?.variantImages?.[0]?.image_path ??
+      "";
+
     const id = await db.transaction(async (tx) => {
       const [created] = await tx
         .insert(product)
@@ -44,6 +49,7 @@ export async function createProduct(
           shortDescription: data.shortDescription ?? null,
           price: data.price.toString(),
           comparePrice: data.comparePrice?.toString() ?? null,
+          thumbnail,
           categoryId: data.categoryId,
           collectionId: data.collectionId ?? null,
           tags: data.tags,

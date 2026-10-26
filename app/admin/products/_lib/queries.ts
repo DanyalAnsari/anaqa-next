@@ -41,6 +41,7 @@ export async function getProducts(
       slug: true,
       price: true,
       comparePrice: true,
+      thumbnail: true,
       totalStock: true,
       isActive: true,
       isFeatured: true,
@@ -53,22 +54,10 @@ export async function getProducts(
           name: true,
         },
       },
-      variants: {
-        columns: {
-          id: true,
-          isPrimary: true,
-          variantImages: true,
-        },
-      },
     },
   });
 
   const rawProducts = products.map((p) => {
-    const baseVariant = p.variants.find((v) => v.isPrimary) ?? p.variants[0];
-    const primaryImg =
-      baseVariant?.variantImages?.find((img) => img.primary) ??
-      baseVariant?.variantImages?.[0];
-
     return {
       id: p.id,
       name: p.name,
@@ -80,7 +69,7 @@ export async function getProducts(
       isActive: p.isActive,
       isFeatured: p.isFeatured,
       soldCount: p.soldCount,
-      primaryImage: primaryImg?.image_path ?? null,
+      primaryImage: p.thumbnail || null,
       createdAt: p.createdAt,
     };
   });
