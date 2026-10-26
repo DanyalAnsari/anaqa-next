@@ -6,6 +6,7 @@ import {
   updateCartItemQuantity,
 } from "@/app/(store)/cart/actions";
 import { createStore } from "zustand/vanilla";
+import { persist, createJSONStorage } from "zustand/middleware";
 
 export type CartStatus = "idle" | "pending" | "error";
 
@@ -46,140 +47,201 @@ export const defaultInitialCartState: CartState = {
 export const createCartStore = (
   initState: CartState = defaultInitialCartState,
 ) => {
-  return createStore<CartStore>()((set, get) => ({
-    ...initState,
-    setItems: (items) => set({ items }),
-    openDrawer: () => set({ isDrawerOpen: true }),
-    closeDrawer: () => set({ isDrawerOpen: false }),
-    setCouponCode: (code) => set({ couponCode: code }),
+  return createStore<CartStore>()(
+    persist(
+      (set, get) => ({
+        ...initState,
+        setItems: (items) => set({ items }),
+        openDrawer: () => set({ isDrawerOpen: true }),
+        closeDrawer: () => set({ isDrawerOpen: false }),
+        setCouponCode: (code) => set({ couponCode: code }),
 
-    addItem: async (newItem) => {
-      const prevItems = get().items;
-      set((state) => {
-        const existing = state.items.find(
-          (i) => i.productId === newItem.productId && i.size === newItem.size,
-        );
-        return {
-          status: "pending",
-          error: null,
-          items: existing
-            ? state.items.map((i) =>
+        addItem: async (newItem) => {
+          const prevItems = get().items;
+          set((state) => {
+            const existing = state.items.find(
+              (i) => i.productId === newItem.productId && i.size === newItem.size,
+            );
+            return {
+              status: "pending",
+              error: null,
+              items: existing
+                ? state.items.map((i) =>
+                    i.productId === newItem.productId && i.size === newItem.size
+                      ? { ...i, quantity: i.quantity + newItem.quantity }
+                      : i,
+                  )
+                : [...state.items, newItem],
+            };
+          });
+
+          const result = await addToCart(
+            newItem.productId,
+            newItem.size,
+            newItem.quantity,
+          );
+
+          const isGuestAuthError =
+            !result.success &&
+            result.error?.toLowerCase().includes("sign in");
+
+          if (result.success || isGuestAuthError) {
+            const dbId = result.success ? result.itemId : undefined;
+            set((state) => ({
+              status: "idle",
+              items: state.items.map((i) =>
                 i.productId === newItem.productId && i.size === newItem.size
-                  ? { ...i, quantity: i.quantity + newItem.quantity }
+                  ? { ...i, id: dbId ?? i.id }
                   : i,
-              )
-            : [...state.items, newItem],
-        };
-      });
-
-      const result = await addToCart(
-        newItem.productId,
-        newItem.size,
-        newItem.quantity,
-      );
-
-      if (result.success) {
-        const dbId = result.itemId;
-        set((state) => ({
-          status: "idle",
-          items: state.items.map((i) =>
-            i.productId === newItem.productId && i.size === newItem.size
-              ? { ...i, id: dbId ?? i.id }
-              : i,
-          ),
-        }));
-        return { success: true };
-      }
-
-      set({
-        items: prevItems,
-        status: "error",
-        error: result.error ?? "Failed to add item",
-      });
-      return { success: false, error: result.error ?? "Failed to add item" };
-    },
-
-    removeItem: async (itemId) => {
-      const prevItems = get().items;
-
-      set((state) => ({
-        status: "pending",
-        error: null,
-        items: state.items.filter((i) => i.id !== itemId),
-      }));
-
-      const result = await removeCartItem(itemId);
-
-      if (result.success) {
-        set({ status: "idle" });
-        return { success: true };
-      }
-
-      set({
-        items: prevItems,
-        status: "error",
-        error: result.error ?? "Failed to remove item",
-      });
-
-      return { success: false, error: result.error };
-    },
-
-    updateItemQuantity: async (itemId, quantity) => {
-      const prevItems = get().items;
-
-      set((state) => ({
-        status: "pending",
-        error: null,
-        items:
-          quantity <= 0
-            ? state.items.filter((i) => i.id !== itemId)
-            : state.items.map((i) =>
-                i.id === itemId ? { ...i, quantity } : i,
               ),
-      }));
+            }));
+            return { success: true };
+          }
 
-      const result = await updateCartItemQuantity(itemId, quantity);
+          set({
+            items: prevItems,
+            status: "error",
+            error: result.error ?? "Failed to add item",
+          });
+          return { success: false, error: result.error ?? "Failed to add item" };
+        },
 
-      if (result.success) {
-        set({ status: "idle" });
-        return { success: true };
-      }
+        removeItem: async (itemId) => {
+          const prevItems = get().items;
 
-      set({
-        items: prevItems,
-        status: "error",
-        error: result.error ?? "Failed to update item",
-      });
+          set((state) => ({
+            status: "pending",
+            error: null,
+            items: state.items.filter((i) => i.id !== itemId),
+          }));
 
-      return { success: false, error: result.error };
-    },
+          const result = await removeCartItem(itemId);
 
-    clearItems: async () => {
-      const prevItems = get().items;
-      const prevCoupon = get().couponCode;
+          const isGuestAuthError =
+            !result.success &&
+            result.error?.toLowerCase().includes("sign in");
 
-      set({
-        items: [],
-        couponCode: null,
-        status: "pending",
-        error: null,
-      });
+          if (result.success || isGuestAuthError) {
+            set({ status: "idle" });
+            return { success: true };
+          }
 
-      const result = await clearCart();
+          set({
+            items: prevItems,
+            status: "error",
+            error: result.error ?? "Failed to remove item",
+          });
 
-      if (result.success) {
-        set({ status: "idle" });
-        return { success: true };
-      }
+          return { success: false, error: result.error };
+        },
 
-      set({
-        items: prevItems,
-        couponCode: prevCoupon,
-        status: "error",
-        error: result.error ?? "Failed to clear cart",
-      });
+        updateItemQuantity: async (itemId, quantity) => {
+          const prevItems = get().items;
 
-      return { success: false, error: result.error };
-    },
-  }));
+          set((state) => ({
+            status: "pending",
+            error: null,
+            items:
+              quantity <= 0
+                ? state.items.filter((i) => i.id !== itemId)
+                : state.items.map((i) =>
+                    i.id === itemId ? { ...i, quantity } : i,
+                  ),
+          }));
+
+          const result = await updateCartItemQuantity(itemId, quantity);
+
+          const isGuestAuthError =
+            !result.success &&
+            result.error?.toLowerCase().includes("sign in");
+
+          if (result.success || isGuestAuthError) {
+            set({ status: "idle" });
+            return { success: true };
+          }
+
+          set({
+            items: prevItems,
+            status: "error",
+            error: result.error ?? "Failed to update item",
+          });
+
+          return { success: false, error: result.error };
+        },
+
+        clearItems: async () => {
+          const prevItems = get().items;
+          const prevCoupon = get().couponCode;
+
+          set({
+            items: [],
+            couponCode: null,
+            status: "pending",
+            error: null,
+          });
+
+          const result = await clearCart();
+
+          const isGuestAuthError =
+            !result.success &&
+            result.error?.toLowerCase().includes("sign in");
+
+          if (result.success || isGuestAuthError) {
+            set({ status: "idle" });
+            return { success: true };
+          }
+
+          set({
+            items: prevItems,
+            couponCode: prevCoupon,
+            status: "error",
+            error: result.error ?? "Failed to clear cart",
+          });
+
+          return { success: false, error: result.error };
+        },
+      }),
+      {
+        name: "anaqa_cart",
+        storage: createJSONStorage(() =>
+          typeof window !== "undefined"
+            ? window.localStorage
+            : {
+                getItem: () => null,
+                setItem: () => {},
+                removeItem: () => {},
+              },
+        ),
+        partialize: (state) => ({
+          items: state.items,
+          couponCode: state.couponCode,
+        }),
+        merge: (persistedState: any, currentState: CartStore) => {
+          const persistedItems: CartItemData[] = persistedState?.items ?? [];
+          if (!currentState.items.length) {
+            return {
+              ...currentState,
+              items: persistedItems,
+              couponCode: persistedState?.couponCode ?? currentState.couponCode,
+            };
+          }
+          const merged = [...currentState.items];
+          for (const pItem of persistedItems) {
+            const exists = merged.some(
+              (m) => m.productId === pItem.productId && m.size === pItem.size,
+            );
+            if (!exists) {
+              merged.push(pItem);
+            }
+          }
+          return {
+            ...currentState,
+            items: merged,
+            couponCode:
+              currentState.couponCode ?? persistedState?.couponCode ?? null,
+          };
+        },
+      },
+    ),
+  );
 };

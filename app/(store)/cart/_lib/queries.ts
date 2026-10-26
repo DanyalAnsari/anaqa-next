@@ -4,7 +4,6 @@ import { cache } from "react";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/database";
 import { cart, cartItem, product, productVariant } from "@/database/schemas";
-import { getProductsPrimaryImages } from "@/database/data/products";
 import {
   serializeCart,
   type CartDTO,
@@ -101,6 +100,7 @@ export async function getRecommendedProducts(limit = 4) {
       slug: product.slug,
       price: product.price,
       comparePrice: product.comparePrice,
+      thumbnail: product.thumbnail,
       averageRating: product.averageRating,
       reviewCount: product.reviewCount,
       totalStock: product.totalStock,
@@ -110,12 +110,6 @@ export async function getRecommendedProducts(limit = 4) {
     .orderBy(desc(product.soldCount))
     .limit(limit);
 
-  const productIds = recommended.map((p) => p.id);
-  const primaryImages = await getProductsPrimaryImages(productIds);
-  const imageMap = new Map(
-    primaryImages.map((img) => [img.productId, img.filePath]),
-  );
-
   return recommended.map((item) => ({
     ...item,
     price: Number(item.price),
@@ -124,7 +118,7 @@ export async function getRecommendedProducts(limit = 4) {
     reviewCount: Number(item.reviewCount),
     totalStock: Number(item.totalStock),
     image: {
-      filePath: imageMap.get(item.id) ?? "",
+      filePath: item.thumbnail,
       altText: item.name,
     },
   }));

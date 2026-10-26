@@ -51,15 +51,7 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
           </SheetTitle>
         </SheetHeader>
 
-        {!isAuthenticated ? (
-          <EmptyState
-            title="Sign in to view cart"
-            description="Sign in to add items and manage your shopping bag."
-            actionLabel="Sign In"
-            actionHref="/auth/sign-in"
-            action={closeDrawer}
-          />
-        ) : items.length === 0 ? (
+        {items.length === 0 ? (
           <EmptyState
             title="Your bag is empty"
             description="Looks like you haven't added any items yet."
@@ -112,8 +104,8 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
                   <Link href="/cart">View Cart</Link>
                 </Button>
                 <Button className="flex-1 rounded-full" onClick={closeDrawer} asChild>
-                  <Link href="/checkout">
-                    Checkout
+                  <Link href={isAuthenticated ? "/checkout" : "/auth/sign-in?callbackUrl=/checkout"}>
+                    {isAuthenticated ? "Checkout" : "Sign in to Checkout"}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>

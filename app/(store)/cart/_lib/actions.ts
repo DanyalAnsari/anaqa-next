@@ -11,7 +11,7 @@ import {
   product,
   productVariant,
 } from "@/database/schemas";
-import { getServerSession } from "@/lib/auth/server";
+import { verifySession } from "@/lib/auth/dal";
 import {
   addToCartSchema,
   updateCartItemQuantitySchema,
@@ -21,8 +21,8 @@ import {
 import type { ActionResult } from "@/types";
 
 async function getAuthUserId() {
-  const session = await getServerSession();
-  return session?.user?.id;
+  const { userId } = await verifySession();
+  return userId ?? undefined;
 }
 
 async function getUserCart(userId: string) {

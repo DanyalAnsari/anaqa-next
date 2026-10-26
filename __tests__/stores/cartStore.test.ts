@@ -32,6 +32,9 @@ const mockItem: CartItemData = {
 describe("stores/cartStore", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    if (typeof localStorage !== "undefined") {
+      localStorage.clear();
+    }
   });
 
   it("initializes with default state", () => {

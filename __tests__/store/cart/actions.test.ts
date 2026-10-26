@@ -7,12 +7,12 @@ import {
   applyCoupon,
   removeCoupon,
 } from "@/app/(store)/cart/_lib/actions";
-import { getServerSession } from "@/lib/auth/server";
+import { verifySession } from "@/lib/auth/dal";
 import { db } from "@/database";
 import { revalidatePath } from "next/cache";
 
-vi.mock("@/lib/auth/server", () => ({
-  getServerSession: vi.fn(),
+vi.mock("@/lib/auth/dal", () => ({
+  verifySession: vi.fn(),
 }));
 
 vi.mock("@/database", () => {
@@ -50,7 +50,7 @@ describe("Store Cart Server Actions", () => {
     });
 
     it("returns error if user is not signed in", async () => {
-      vi.mocked(getServerSession).mockResolvedValue(null);
+      vi.mocked(verifySession).mockResolvedValue({ isAuth: false, userId: null, role: null });
 
       const result = await addToCart(mockProductId, "M", 1);
       expect(result.success).toBe(false);
@@ -60,9 +60,11 @@ describe("Store Cart Server Actions", () => {
     });
 
     it("returns error if product variant is not found", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const selectChain = {
         from: vi.fn().mockReturnThis(),
@@ -80,9 +82,11 @@ describe("Store Cart Server Actions", () => {
     });
 
     it("inserts new cart item and revalidates paths when variant is available", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       // Call 1: variant lookup
       const variantSelectChain = {
@@ -143,7 +147,7 @@ describe("Store Cart Server Actions", () => {
     });
 
     it("returns error if user not logged in", async () => {
-      vi.mocked(getServerSession).mockResolvedValue(null);
+      vi.mocked(verifySession).mockResolvedValue({ isAuth: false, userId: null, role: null });
       const result = await updateCartItemQuantity(mockCartItemId, 2);
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -152,9 +156,11 @@ describe("Store Cart Server Actions", () => {
     });
 
     it("returns error if requested quantity exceeds stock", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const cartSelectChain = {
         from: vi.fn().mockReturnThis(),
@@ -180,9 +186,11 @@ describe("Store Cart Server Actions", () => {
     });
 
     it("successfully updates quantity when in stock", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const cartSelectChain = {
         from: vi.fn().mockReturnThis(),
@@ -219,9 +227,11 @@ describe("Store Cart Server Actions", () => {
     });
 
     it("successfully deletes cart item", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const cartSelectChain = {
         from: vi.fn().mockReturnThis(),
@@ -243,15 +253,17 @@ describe("Store Cart Server Actions", () => {
 
   describe("clearCart", () => {
     it("returns error if unauthenticated", async () => {
-      vi.mocked(getServerSession).mockResolvedValue(null);
+      vi.mocked(verifySession).mockResolvedValue({ isAuth: false, userId: null, role: null });
       const result = await clearCart();
       expect(result.success).toBe(false);
     });
 
     it("successfully clears user cart", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const cartSelectChain = {
         from: vi.fn().mockReturnThis(),
@@ -278,9 +290,11 @@ describe("Store Cart Server Actions", () => {
     });
 
     it("applies valid coupon when active and under limits", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const couponSelectChain = {
         from: vi.fn().mockReturnThis(),
@@ -316,9 +330,11 @@ describe("Store Cart Server Actions", () => {
     });
 
     it("removes coupon successfully", async () => {
-      vi.mocked(getServerSession).mockResolvedValue({
-        user: { id: mockUserId },
-      } as any);
+      vi.mocked(verifySession).mockResolvedValue({
+        isAuth: true,
+        userId: mockUserId,
+        role: "customer",
+      });
 
       const updateChain = {
         set: vi.fn().mockReturnThis(),

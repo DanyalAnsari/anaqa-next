@@ -3,16 +3,16 @@ import { ChevronRight } from "lucide-react";
 import { CartClient } from "./_components/cart-client";
 import { ProductCard } from "@/components/shared/product-card";
 import { getCartData, getRecommendedProducts } from "./_lib/queries";
-import { getServerSession } from "@/lib/auth/server";
+import { verifySession } from "@/lib/auth/dal";
 
 import { ShinyText } from "@/components/ui/shiny-text";
 
 export default async function CartPage() {
-  const [session, recommended] = await Promise.all([
-    getServerSession(),
+  const [{ userId, isAuth }, recommended] = await Promise.all([
+    verifySession(),
     getRecommendedProducts(),
   ]);
-  const { items } = await getCartData(session?.user?.id);
+  const { items } = await getCartData(userId ?? undefined);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -44,7 +44,7 @@ export default async function CartPage() {
       {/* Cart Content */}
       <section className="py-8 md:py-12">
         <div className="container-wide">
-          <CartClient isAuthenticated={!!session?.user} />
+          <CartClient isAuthenticated={isAuth} />
         </div>
       </section>
 

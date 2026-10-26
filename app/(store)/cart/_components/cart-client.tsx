@@ -45,8 +45,8 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
   const couponCode = useCartStore((s) => s.couponCode);
   const clearItems = useCartStore((s) => s.clearItems);
 
-  // Empty / unauthenticated state
-  if (!isAuthenticated || items.length === 0) {
+  // Empty state
+  if (items.length === 0) {
     return (
       <div className="text-center py-16">
         <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-secondary flex items-center justify-center">
@@ -54,13 +54,11 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
         </div>
         <h2 className="text-xl font-medium mb-2">Your cart is empty</h2>
         <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
-          {isAuthenticated
-            ? "Add some items to your cart to get started."
-            : "Sign in to view your cart."}
+          Add some items to your cart to get started.
         </p>
         <Button asChild className="rounded-full">
-          <Link href={isAuthenticated ? "/shop" : "/auth/sign-in"}>
-            {isAuthenticated ? "Start Shopping" : "Sign In"}
+          <Link href="/shop">
+            Start Shopping
             <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>
@@ -208,8 +206,8 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
               className="w-full rounded-full p-0 overflow-hidden"
             >
               <Button asChild className="w-full h-12 rounded-full" size="lg">
-                <Link href="/checkout">
-                  Proceed to Checkout
+                <Link href={isAuthenticated ? "/checkout" : "/auth/sign-in?callbackUrl=/checkout"}>
+                  {isAuthenticated ? "Proceed to Checkout" : "Sign in to Checkout"}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

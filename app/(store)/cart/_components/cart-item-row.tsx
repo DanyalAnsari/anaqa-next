@@ -8,7 +8,7 @@ import { Minus, Plus, Trash2, Loader2, Package } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/utils";
-import { updateCartItemQuantity, removeCartItem } from "../actions";
+import { useCartStore } from "@/components/providers/cart-store-provider";
 import type { CartItemData } from "../_lib/types";
 
 interface CartItemRowProps {
@@ -19,6 +19,8 @@ interface CartItemRowProps {
 export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
   const [isUpdating, startUpdateTransition] = useTransition();
   const [isRemoving, startRemoveTransition] = useTransition();
+  const updateItemQuantity = useCartStore((s) => s.updateItemQuantity);
+  const removeItem = useCartStore((s) => s.removeItem);
 
   const imageUrl = item.imageFilePath ?? null;
 
@@ -26,8 +28,8 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
     if (newQuantity < 1 || newQuantity > item.currentStock) return;
 
     startUpdateTransition(async () => {
-      const result = await updateCartItemQuantity(item.id, newQuantity);
-      if (!result.success) {
+      const result = await updateItemQuantity(item.id, newQuantity);
+      if (!result.success && result.error) {
         toast.error(result.error);
       }
     });
@@ -35,10 +37,10 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
 
   const handleRemove = () => {
     startRemoveTransition(async () => {
-      const result = await removeCartItem(item.id);
+      const result = await removeItem(item.id);
       if (result.success) {
         toast.success("Item removed");
-      } else {
+      } else if (result.error) {
         toast.error(result.error);
       }
     });
