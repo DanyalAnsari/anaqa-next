@@ -84,7 +84,7 @@ export type ProductFormInput = z.input<typeof productFormSchema>;
 interface ProductFormProps {
   product?: ProductDetailDTO | null;
   categories: CategoryOptionDTO[];
-  action: (data: ProductInput) => Promise<ActionResult<any>>;
+  action: (data: ProductInput) => Promise<ActionResult<unknown>>;
 }
 
 export function ProductForm({ product, categories, action }: ProductFormProps) {

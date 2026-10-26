@@ -79,8 +79,8 @@ export function UserActions({ customer }: UserActionsProps) {
       await action();
       toast.success(successMsg);
       router.refresh();
-    } catch (error: any) {
-      toast.error(error?.message || "Action failed");
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Action failed");
     } finally {
       setLoading(false);
     }

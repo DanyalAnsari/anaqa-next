@@ -1,4 +1,4 @@
-import { getCoupons } from "./_lib/queries";
+import { getCoupons, type CouponsFilters } from "./_lib/queries";
 import { CouponsClient } from "./_components/coupon-client";
 
 interface PageProps {
@@ -8,9 +8,16 @@ interface PageProps {
 export default async function CouponsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const page = Number(params.page) || 1;
+  const status: CouponsFilters["status"] =
+    params.status === "active" ||
+    params.status === "inactive" ||
+    params.status === "expired"
+      ? params.status
+      : "all";
+
   const data = await getCoupons({
     search: params.search,
-    status: params.status as any,
+    status,
     page,
   });
 

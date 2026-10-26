@@ -67,8 +67,8 @@ export function CustomerActions({ customer }: { customer: CustomerDetailDTO }) {
       await action();
       toast.success(msg);
       router.refresh();
-    } catch (e: any) {
-      toast.error(e?.message || "Action failed");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Action failed");
     } finally {
       setLoading(false);
     }

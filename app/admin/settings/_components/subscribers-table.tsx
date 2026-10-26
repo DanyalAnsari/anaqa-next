@@ -119,7 +119,7 @@ export function SubscribersTable({
 
   async function handleAction(
     id: string,
-    action: () => Promise<any>,
+    action: () => Promise<{ success: boolean; error?: string }>,
     msg: string,
   ) {
     setLoading(id);

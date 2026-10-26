@@ -7,7 +7,11 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Mail, Users, UserCheck } from "lucide-react";
-import { getSubscribers, getSubscriberStats } from "./_lib/queries";
+import {
+  getSubscribers,
+  getSubscriberStats,
+  type SubscribersFilters,
+} from "./_lib/queries";
 import { NewsletterForm } from "./_components/newsletter-form";
 import { SubscribersTable } from "./_components/subscribers-table";
 
@@ -18,11 +22,15 @@ interface PageProps {
 export default async function SettingsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const page = Number(params.page) || 1;
+  const status: SubscribersFilters["status"] =
+    params.status === "active" || params.status === "unsubscribed"
+      ? params.status
+      : "all";
 
   const [subscriberData, stats] = await Promise.all([
     getSubscribers({
       search: params.search,
-      status: params.status as any,
+      status,
       page,
     }),
     getSubscriberStats(),

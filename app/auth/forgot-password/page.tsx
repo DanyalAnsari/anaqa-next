@@ -21,7 +21,7 @@ export default async function ForgotPasswordPage() {
         <CardHeader className="text-center px-0">
           <CardTitle className="text-2xl font-medium">Reset Password</CardTitle>
           <CardDescription>
-            Enter your email and we'll send you a reset link
+            Enter your email and we&apos;ll send you a reset link
           </CardDescription>
         </CardHeader>
 
