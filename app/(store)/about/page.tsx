@@ -54,7 +54,7 @@ export default function AboutPage() {
       <section className="py-16 md:py-24 bg-secondary/30">
         <div className="container-wide">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-luxury-md">
+            <div className="relative aspect-4/3 rounded-3xl overflow-hidden shadow-luxury-md">
               <Image
                 src="https://images.unsplash.com/photo-1558171813-4c088753af8f?w=800&q=80"
                 alt="Anāqa workshop"
