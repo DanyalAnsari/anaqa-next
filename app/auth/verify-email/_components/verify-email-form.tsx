@@ -22,6 +22,7 @@ import {
 
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
+import { useCartStore } from "@/components/providers/cart-store-provider";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -37,6 +38,7 @@ export function VerifyEmailForm() {
     return sessionStorage.getItem("pendingVerificationEmail");
   });
   const router = useRouter();
+  const syncCart = useCartStore((s) => s.syncWithDb, async () => ({ success: true }));
   const hasSentRef = useRef(false);
 
   const [otp, setOtp] = useState("");
@@ -96,6 +98,7 @@ export function VerifyEmailForm() {
         setVerifyErrorMsg(error.message ?? "Invalid or expired code");
         setOtp("");
       } else {
+        await syncCart();
         setVerifyState("success");
       }
     } catch {

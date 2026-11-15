@@ -7,6 +7,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { LogOut, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { useCartStore } from "@/components/providers/cart-store-provider";
 
 interface SignOutButtonProps {
   variant?: "dropdown" | "mobile" | "button";
@@ -18,6 +19,8 @@ export function SignOutButton({
   onSuccess,
 }: SignOutButtonProps) {
   const router = useRouter();
+  const setItems = useCartStore((s) => s.setItems);
+  const setCouponCode = useCartStore((s) => s.setCouponCode);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSignOut = async () => {
@@ -26,6 +29,11 @@ export function SignOutButton({
       await authClient.signOut({
         fetchOptions: {
           onSuccess: () => {
+            setItems([]);
+            setCouponCode(null);
+            if (typeof window !== "undefined") {
+              window.localStorage.removeItem("anaqa_cart");
+            }
             toast.success("Signed out successfully");
             onSuccess?.();
             router.push("/");

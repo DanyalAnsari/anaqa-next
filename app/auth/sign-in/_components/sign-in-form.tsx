@@ -17,7 +17,8 @@ import {
 
 import { LoginInput, loginSchema } from "../_lib/validation";
 import { authClient } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCartStore } from "@/components/providers/cart-store-provider";
 import {
   InputGroup,
   InputGroupAddon,
@@ -27,6 +28,14 @@ import {
 
 export function SignInForm() {
   const router = useRouter();
+  let callbackUrl = "/";
+  try {
+    const searchParams = useSearchParams();
+    callbackUrl = searchParams?.get("callbackUrl") || "/";
+  } catch {
+    callbackUrl = "/";
+  }
+  const syncCart = useCartStore((s) => s.syncWithDb, async () => ({ success: true }));
   const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<LoginInput>({
@@ -40,7 +49,7 @@ export function SignInForm() {
       const { data: authData, error } = await authClient.signIn.email({
         email: data.email,
         password: data.password,
-        callbackURL: "/",
+        callbackURL: callbackUrl,
       });
 
       if (error) {
@@ -56,9 +65,12 @@ export function SignInForm() {
         toast.error(error.message ?? "Failed to sign in");
         return;
       }
+
+      await syncCart();
+
       const userName = authData?.user?.name?.trim();
       toast.success(userName ? `Welcome back, ${userName}!` : "Welcome back!");
-      router.push("/");
+      router.push(callbackUrl);
       router.refresh();
     } catch {
       toast.error("An unexpected error occurred");
