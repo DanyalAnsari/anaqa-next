@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { vi } from "vitest";
 
+process.env.DATABASE_URL =
+  process.env.DATABASE_URL || "postgresql://mock:mock@localhost:5432/mock_db";
+
 vi.mock("server-only", () => ({}));
 
 vi.mock("next/cache", async (importOriginal) => {
