@@ -38,7 +38,9 @@ export const getCartData = cache(async (userId?: string): Promise<CartDTO> => {
   const rows = await db
     .select({
       id: cartItem.id,
+      variantId: productVariant.id,
       productId: product.id,
+      sku: productVariant.sku,
       size: cartItem.size,
       quantity: cartItem.quantity,
       price: cartItem.price,
@@ -61,7 +63,9 @@ export const getCartData = cache(async (userId?: string): Promise<CartDTO> => {
 
     return {
       id: item.id,
+      variantId: item.variantId,
       productId: item.productId,
+      sku: item.sku,
       size: item.size,
       quantity: item.quantity,
       price: Number(item.price),

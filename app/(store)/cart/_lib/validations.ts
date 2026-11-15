@@ -8,10 +8,14 @@ export const selectCartSchema = createSelectSchema(cart);
 export const selectCartItemSchema = createSelectSchema(cartItem);
 
 export const addToCartSchema = z.object({
-  productId: uuidSchema,
-  size: z.enum(sizeEnum.enumValues),
+  variantId: uuidSchema.optional(),
+  productId: uuidSchema.optional(),
+  size: z.enum(sizeEnum.enumValues).optional(),
   quantity: z.coerce.number().int().min(1, "Quantity must be at least 1"),
-});
+}).refine(
+  (data) => data.variantId || (data.productId && data.size),
+  { message: "Either variantId or both productId and size must be provided" }
+);
 
 export type AddToCartInput = z.infer<typeof addToCartSchema>;
 
@@ -34,3 +38,19 @@ export const applyCouponSchema = z.object({
 });
 
 export type ApplyCouponInput = z.infer<typeof applyCouponSchema>;
+
+export const syncCartItemSchema = z.object({
+  variantId: uuidSchema.optional(),
+  productId: uuidSchema.optional(),
+  size: z.enum(sizeEnum.enumValues).optional(),
+  quantity: z.coerce.number().int().min(1, "Quantity must be at least 1"),
+}).refine(
+  (data) => data.variantId || (data.productId && data.size),
+  { message: "Either variantId or both productId and size must be provided" }
+);
+
+export const syncCartSchema = z.object({
+  items: z.array(syncCartItemSchema),
+});
+
+export type SyncCartInput = z.infer<typeof syncCartSchema>;

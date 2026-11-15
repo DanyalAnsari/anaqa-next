@@ -1,6 +1,13 @@
 "use client";
 
-import { type ReactNode, createContext, useState, useContext } from "react";
+import {
+  type ReactNode,
+  createContext,
+  useState,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
 import { useStore } from "zustand";
 import {
   CartState,
@@ -18,15 +25,34 @@ export const CartStoreContext = createContext<CartStoreApi | undefined>(
 export interface CartStoreProviderProps {
   children: ReactNode;
   initialState?: CartState;
+  isAuthenticated?: boolean;
 }
 
 export const CartStoreProvider = ({
   children,
   initialState,
+  isAuthenticated = false,
 }: CartStoreProviderProps) => {
   const [store] = useState(() =>
     createCartStore(initialState ?? defaultInitialCartState),
   );
+
+  const syncedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isAuthenticated || syncedRef.current) return;
+
+    // Check if there are local guest items needing sync
+    const currentItems = store.getState().items;
+    const hasClientTempItems = currentItems.some((i) =>
+      i.id.includes("-") && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(i.id),
+    );
+
+    if (hasClientTempItems || (currentItems.length > 0 && (!initialState?.items || initialState.items.length === 0))) {
+      syncedRef.current = true;
+      store.getState().syncWithDb();
+    }
+  }, [isAuthenticated, store, initialState]);
 
   return (
     <CartStoreContext.Provider value={store}>
@@ -35,9 +61,13 @@ export const CartStoreProvider = ({
   );
 };
 
-export const useCartStore = <T,>(selector: (store: CartStore) => T): T => {
+export const useCartStore = <T,>(
+  selector: (store: CartStore) => T,
+  defaultValue?: T,
+): T => {
   const cartStoreContext = useContext(CartStoreContext);
   if (!cartStoreContext) {
+    if (defaultValue !== undefined) return defaultValue;
     throw new Error(`useCartStore must be used within CartStoreProvider`);
   }
 

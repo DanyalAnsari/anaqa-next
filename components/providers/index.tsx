@@ -8,18 +8,18 @@ import { getCartData } from "@/app/(store)/cart/_lib/queries";
 import { defaultInitialCartState } from "@/stores/cartStore";
 
 export async function Providers({ children }: { children: ReactNode }) {
-  const { userId } = await verifySession();
-  const cartData = await getCartData(userId ?? undefined);
-  const initialCart = {
-    ...defaultInitialCartState,
-    items: cartData.items,
-    couponCode: cartData.couponCode,
-  };
-  return (
-    <CartStoreProvider initialState={initialCart}>
-      <ThemeProvider>
-        <TooltipProvider delayDuration={150}>{children}</TooltipProvider>
-      </ThemeProvider>
-    </CartStoreProvider>
-  );
+	const { userId, isAuth } = await verifySession();
+	const cartData = await getCartData(userId ?? undefined);
+	const initialCart = {
+		...defaultInitialCartState,
+		items: cartData.items,
+		couponCode: cartData.couponCode,
+	};
+	return (
+		<CartStoreProvider initialState={initialCart} isAuthenticated={isAuth}>
+			<ThemeProvider>
+				<TooltipProvider delayDuration={150}>{children}</TooltipProvider>
+			</ThemeProvider>
+		</CartStoreProvider>
+	);
 }

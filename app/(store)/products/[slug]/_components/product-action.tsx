@@ -100,26 +100,28 @@ export function ProductActions({ product }: ProductActionsProps) {
   const isOutOfStock = selectedVariant?.stock === 0;
 
   const handleAddToCart = () => {
-    if (!selectedSize) {
+    if (!selectedVariant) {
       toast.error("Please select a size");
       return;
     }
 
     startCartTransition(async () => {
       const result = await addToCart({
-        id: `${product.id}-${selectedSize}`,
+        id: selectedVariant.id,
+        variantId: selectedVariant.id,
         productId: product.id,
-        size: selectedSize,
+        sku: selectedVariant.sku,
+        size: selectedVariant.size,
         quantity,
         price: Number(product.price),
         productName: product.name,
         productSlug: product.slug,
         productIsActive: product.isActive,
-        currentStock: selectedVariant?.stock ?? 0,
+        currentStock: selectedVariant.stock ?? 0,
         imageFilePath:
-          selectedVariant?.variantImages?.find((img) => img.primary)
+          selectedVariant.variantImages?.find((img) => img.primary)
             ?.image_path ??
-          selectedVariant?.variantImages?.[0]?.image_path ??
+          selectedVariant.variantImages?.[0]?.image_path ??
           product.images?.[0]?.filePath ??
           null,
         imageAlt: product.images?.[0]?.altText ?? product.name,

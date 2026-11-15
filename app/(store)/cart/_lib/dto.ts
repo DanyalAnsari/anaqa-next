@@ -12,7 +12,9 @@ export const cartItemDtoSchema = cartItemBaseSchema
     quantity: true,
   })
   .extend({
+    variantId: z.uuid(),
     productId: z.uuid(),
+    sku: z.string().default(""),
     price: z.coerce.number(),
     productName: z.string(),
     productSlug: z.string(),

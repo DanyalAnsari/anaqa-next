@@ -17,8 +17,18 @@ import {
   updateCartItemQuantitySchema,
   cartItemIdSchema,
   applyCouponSchema,
+  syncCartSchema,
+  type SyncCartInput,
 } from "./validations";
+import { getCartData } from "./queries";
+import type { CartDTO } from "./dto";
 import type { ActionResult } from "@/types";
+import {
+  isAppError,
+  ValidationError,
+  UnauthorizedError,
+  NotFoundError,
+} from "@/lib/errors";
 
 async function getAuthUserId() {
   const { userId } = await verifySession();
@@ -45,11 +55,17 @@ export type CartActionResult =
   | { success: false; error: string };
 
 export async function addToCart(
-  productId: string,
-  size: string,
-  quantity: number,
+  productIdOrVariantId: string,
+  sizeOrQuantity: string | number,
+  quantityParam?: number,
 ): Promise<CartActionResult> {
-  const parsed = addToCartSchema.safeParse({ productId, size, quantity });
+  const isVariantFirst = typeof sizeOrQuantity === "number";
+  const variantId = isVariantFirst ? productIdOrVariantId : undefined;
+  const productId = !isVariantFirst ? productIdOrVariantId : undefined;
+  const size = !isVariantFirst ? (sizeOrQuantity as any) : undefined;
+  const quantity = isVariantFirst ? sizeOrQuantity : (quantityParam ?? 1);
+
+  const parsed = addToCartSchema.safeParse({ variantId, productId, size, quantity });
   if (!parsed.success) {
     return {
       success: false,
@@ -63,21 +79,24 @@ export async function addToCart(
       return { success: false, error: "Please sign in to add items to your cart." };
     }
 
+    const whereClause = parsed.data.variantId
+      ? and(eq(productVariant.id, parsed.data.variantId), eq(product.isActive, true))
+      : and(
+          eq(productVariant.productId, parsed.data.productId!),
+          eq(productVariant.size, parsed.data.size!),
+          eq(product.isActive, true),
+        );
+
     const [variant] = await db
       .select({
         id: productVariant.id,
+        size: productVariant.size,
         price: product.price,
         stock: productVariant.stock,
       })
       .from(productVariant)
       .innerJoin(product, eq(productVariant.productId, product.id))
-      .where(
-        and(
-          eq(productVariant.productId, parsed.data.productId),
-          eq(productVariant.size, parsed.data.size),
-          eq(product.isActive, true),
-        ),
-      )
+      .where(whereClause)
       .limit(1);
 
     if (!variant) {
@@ -101,7 +120,6 @@ export async function addToCart(
         and(
           eq(cartItem.cartId, userCart.id),
           eq(cartItem.productVariantId, variant.id),
-          eq(cartItem.size, parsed.data.size),
         ),
       )
       .limit(1);
@@ -128,7 +146,7 @@ export async function addToCart(
         .values({
           cartId: userCart.id,
           productVariantId: variant.id,
-          size: parsed.data.size,
+          size: variant.size,
           quantity: parsed.data.quantity,
           price: variant.price,
         })
@@ -333,5 +351,103 @@ export async function removeCoupon(): Promise<ActionResult> {
   } catch (error) {
     console.error("removeCoupon error:", error);
     return { success: false, error: "Failed to remove coupon" };
+  }
+}
+
+export async function syncLocalCartToDb(
+  items: SyncCartInput["items"],
+): Promise<ActionResult<CartDTO>> {
+  try {
+    const parsed = syncCartSchema.safeParse({ items });
+    if (!parsed.success) {
+      throw new ValidationError(
+        parsed.error.issues[0]?.message ?? "Invalid sync items",
+      );
+    }
+
+    const userId = await getAuthUserId();
+    if (!userId) {
+      throw new UnauthorizedError("Please sign in to sync cart.");
+    }
+
+    await db
+      .insert(cart)
+      .values({ userId })
+      .onConflictDoNothing({ target: cart.userId });
+
+    const userCart = await getUserCart(userId);
+    if (!userCart) {
+      throw new NotFoundError("Cart");
+    }
+
+    if (parsed.data.items.length > 0) {
+      for (const item of parsed.data.items) {
+        const whereClause = item.variantId
+          ? and(eq(productVariant.id, item.variantId), eq(product.isActive, true))
+          : and(
+              eq(productVariant.productId, item.productId!),
+              eq(productVariant.size, item.size!),
+              eq(product.isActive, true),
+            );
+
+        const [variant] = await db
+          .select({
+            id: productVariant.id,
+            size: productVariant.size,
+            price: product.price,
+            stock: productVariant.stock,
+          })
+          .from(productVariant)
+          .innerJoin(product, eq(productVariant.productId, product.id))
+          .where(whereClause)
+          .limit(1);
+
+        if (!variant || variant.stock <= 0) continue;
+
+        const [existing] = await db
+          .select({ id: cartItem.id, quantity: cartItem.quantity })
+          .from(cartItem)
+          .where(
+            and(
+              eq(cartItem.cartId, userCart.id),
+              eq(cartItem.productVariantId, variant.id),
+            ),
+          )
+          .limit(1);
+
+        const targetQuantity = existing
+          ? Math.min(existing.quantity + item.quantity, variant.stock)
+          : Math.min(item.quantity, variant.stock);
+
+        if (existing) {
+          await db
+            .update(cartItem)
+            .set({ quantity: targetQuantity })
+            .where(eq(cartItem.id, existing.id));
+        } else {
+          await db.insert(cartItem).values({
+            cartId: userCart.id,
+            productVariantId: variant.id,
+            size: variant.size,
+            quantity: targetQuantity,
+            price: variant.price,
+          });
+        }
+      }
+    }
+
+    revalidateCart();
+    const updatedCart = await getCartData(userId);
+    return { success: true, data: updatedCart };
+  } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
+    console.error("syncLocalCartToDb error:", error);
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : "Failed to sync cart",
+    };
   }
 }

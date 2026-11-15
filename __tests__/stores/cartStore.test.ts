@@ -17,7 +17,9 @@ import {
 
 const mockItem: CartItemData = {
   id: "cart-item-1",
-  productId: "prod-1",
+  variantId: "c3333333-3333-4333-8333-333333333333",
+  productId: "b2222222-2222-4222-8222-222222222222",
+  sku: "ANQ-ABY-M",
   productName: "Silk Abaya",
   productSlug: "silk-abaya",
   productIsActive: true,

@@ -4,6 +4,7 @@ import {
   clearCart,
   removeCartItem,
   updateCartItemQuantity,
+  syncLocalCartToDb,
 } from "@/app/(store)/cart/actions";
 import { createStore } from "zustand/vanilla";
 import { persist, createJSONStorage } from "zustand/middleware";
@@ -32,6 +33,7 @@ export type CartActions = {
     quantity: number,
   ) => Promise<{ success: boolean; error?: string }>;
   clearItems: () => Promise<{ success: boolean; error?: string }>;
+  syncWithDb: () => Promise<{ success: boolean; error?: string }>;
 };
 
 export type CartStore = CartState & CartActions;
@@ -60,14 +62,16 @@ export const createCartStore = (
           const prevItems = get().items;
           set((state) => {
             const existing = state.items.find(
-              (i) => i.productId === newItem.productId && i.size === newItem.size,
+              (i) => (newItem.variantId && i.variantId === newItem.variantId) ||
+                (i.productId === newItem.productId && i.size === newItem.size),
             );
             return {
               status: "pending",
               error: null,
               items: existing
                 ? state.items.map((i) =>
-                    i.productId === newItem.productId && i.size === newItem.size
+                    (newItem.variantId && i.variantId === newItem.variantId) ||
+                    (i.productId === newItem.productId && i.size === newItem.size)
                       ? { ...i, quantity: i.quantity + newItem.quantity }
                       : i,
                   )
@@ -75,11 +79,9 @@ export const createCartStore = (
             };
           });
 
-          const result = await addToCart(
-            newItem.productId,
-            newItem.size,
-            newItem.quantity,
-          );
+          const result = newItem.variantId
+            ? await addToCart(newItem.variantId, newItem.quantity)
+            : await addToCart(newItem.productId, newItem.size, newItem.quantity);
 
           const isGuestAuthError =
             !result.success &&
@@ -90,7 +92,8 @@ export const createCartStore = (
             set((state) => ({
               status: "idle",
               items: state.items.map((i) =>
-                i.productId === newItem.productId && i.size === newItem.size
+                (newItem.variantId && i.variantId === newItem.variantId) ||
+                (i.productId === newItem.productId && i.size === newItem.size)
                   ? { ...i, id: dbId ?? i.id }
                   : i,
               ),
@@ -200,6 +203,27 @@ export const createCartStore = (
 
           return { success: false, error: result.error };
         },
+
+        syncWithDb: async () => {
+          const currentItems = get().items;
+          const payload = currentItems.map((i) => ({
+            variantId: i.variantId,
+            productId: i.productId,
+            size: i.size as any,
+            quantity: i.quantity,
+          }));
+
+          const res = await syncLocalCartToDb(payload);
+          if (res.success && res.data) {
+            set({
+              items: res.data.items,
+              couponCode: res.data.couponCode ?? get().couponCode,
+              status: "idle",
+            });
+            return { success: true };
+          }
+          return { success: false, error: res.success ? undefined : res.error };
+        },
       }),
       {
         name: "anaqa_cart",
@@ -228,7 +252,9 @@ export const createCartStore = (
           const merged = [...currentState.items];
           for (const pItem of persistedItems) {
             const exists = merged.some(
-              (m) => m.productId === pItem.productId && m.size === pItem.size,
+              (m) =>
+                (pItem.variantId && m.variantId === pItem.variantId) ||
+                (m.productId === pItem.productId && m.size === pItem.size),
             );
             if (!exists) {
               merged.push(pItem);
