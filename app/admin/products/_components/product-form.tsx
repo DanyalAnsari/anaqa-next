@@ -196,6 +196,9 @@ export function ProductForm({ product, categories, action }: ProductFormProps) {
         isActive: values.isActive,
         isFeatured: values.isFeatured,
         variants: formattedVariants,
+        loadedStock: product
+          ? Object.fromEntries(product.variants.map((v) => [v.size, v.stock]))
+          : undefined,
       };
 
       const result = await action(payload);

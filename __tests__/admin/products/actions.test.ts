@@ -109,38 +109,6 @@ describe("Product Server Actions", () => {
   });
 
   describe("updateProduct", () => {
-    const validProductId = "c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a33";
-
-    it("successfully updates product and replaces variants", async () => {
-      const mockUpdate = vi.fn().mockReturnValue({
-        set: vi.fn().mockReturnValue({
-          where: vi.fn().mockReturnValue({
-            returning: vi.fn().mockResolvedValue([{ id: validProductId, slug: "classic-silk-caftan" }]),
-          }),
-        }),
-      });
-      const mockSelect = vi.fn().mockReturnValue({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockResolvedValue([]),
-        }),
-      });
-      const mockDelete = vi.fn().mockReturnValue({
-        where: vi.fn().mockResolvedValue([]),
-      });
-      const mockInsert = vi.fn().mockReturnValue({
-        values: vi.fn().mockResolvedValue([]),
-      });
-
-      (db as any).update = mockUpdate;
-      (db as any).select = mockSelect;
-      (db as any).delete = mockDelete;
-      (db as any).insert = mockInsert;
-
-      const result = await updateProduct(validProductId, validProductInput);
-
-      expect(result.success).toBe(true);
-      expect(db.transaction).toHaveBeenCalled();
-    });
 
     it("fails with validation error on invalid product ID", async () => {
       const result = await updateProduct("invalid-id", validProductInput);

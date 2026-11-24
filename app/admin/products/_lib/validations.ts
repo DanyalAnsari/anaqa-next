@@ -52,7 +52,21 @@ export const productInputSchema = createInsertSchema(product, {
     isFeatured: true,
   })
   .extend({
-    variants: z.array(productVariantInputSchema).min(1, "At least one variant is required"),
+    variants: z
+      .array(productVariantInputSchema)
+      .min(1, "At least one variant is required")
+      .refine(
+        (variants) =>
+          new Set(variants.map((v) => v.size)).size === variants.length,
+        "Each size can only be used once",
+      )
+      .refine(
+        (variants) =>
+          new Set(variants.map((v) => v.sku)).size === variants.length,
+        "Each SKU can only be used once",
+      ),
+    /** Stock per size when the edit form loaded, to detect sales since then. */
+    loadedStock: z.partialRecord(z.enum(SIZES), z.number().int()).optional(),
   });
 
 export type ProductInput = z.infer<typeof productInputSchema>;

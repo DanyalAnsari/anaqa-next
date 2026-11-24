@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/database";
-import { product, productVariant } from "@/database/schemas";
+import { product } from "@/database/schemas";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/server";
@@ -12,6 +12,7 @@ import {
   type ProductInput,
 } from "../../../_lib/validations";
 import { revalidateStorefrontCatalog, revalidateProduct } from "@/lib/cache/revalidate";
+import { saveVariants } from "./variants";
 import type { ActionResult } from "@/types";
 
 function revalidateProducts(id: string, slug?: string) {
@@ -48,6 +49,22 @@ export async function updateProduct(
       "";
 
     const updatedSlug = await db.transaction(async (tx) => {
+      const [found] = await tx
+        .select({ id: product.id })
+        .from(product)
+        .where(eq(product.id, validId.data))
+        .limit(1);
+      if (!found) {
+        throw new NotFoundError("Product", validId.data);
+      }
+
+      const totalStock = await saveVariants(
+        tx,
+        validId.data,
+        data.variants,
+        data.loadedStock,
+      );
+
       const [updated] = await tx
         .update(product)
         .set({
@@ -61,10 +78,7 @@ export async function updateProduct(
           collectionId: data.collectionId ?? null,
           tags: data.tags,
           gender: data.gender,
-          totalStock: data.variants.reduce(
-            (sum, variant) => sum + variant.stock,
-            0,
-          ),
+          totalStock,
           isActive: data.isActive,
           isFeatured: data.isFeatured,
           updatedAt: new Date(),
@@ -74,42 +88,6 @@ export async function updateProduct(
 
       if (!updated) {
         throw new NotFoundError("Product", validId.data);
-      }
-
-      const existingVariants = await tx
-        .select()
-        .from(productVariant)
-        .where(eq(productVariant.productId, validId.data));
-
-      const existingBySize = new Map(existingVariants.map((v) => [v.size, v]));
-      const newSizes = new Set<string>(data.variants.map((v) => v.size));
-
-      for (const variant of data.variants) {
-        const existing = existingBySize.get(variant.size);
-        if (existing) {
-          await tx
-            .update(productVariant)
-            .set({
-              sku: variant.sku,
-              stock: variant.stock,
-              variantImages: variant.variantImages,
-            })
-            .where(eq(productVariant.id, existing.id));
-        } else {
-          await tx.insert(productVariant).values({
-            ...variant,
-            productId: validId.data,
-          });
-        }
-      }
-
-      const toRemove = existingVariants.filter((v) => !newSizes.has(v.size));
-      if (toRemove.length > 0) {
-        for (const rem of toRemove) {
-          await tx
-            .delete(productVariant)
-            .where(eq(productVariant.id, rem.id));
-        }
       }
 
       return updated.slug;
