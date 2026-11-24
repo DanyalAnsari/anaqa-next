@@ -3,7 +3,7 @@
 import path from "node:path";
 import { auth, User } from "@/lib/auth";
 import { requireUserSession } from "@/lib/auth/server";
-import { savePublicFile, deletePublicFile } from "@/lib/storage";
+import { saveOptimizedImage, deletePublicFile } from "@/lib/storage";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/types";
@@ -18,7 +18,11 @@ function revalidateProfile() {
 async function CleanOldProfileImage(user: User) {
 	if (user.image && user.image.startsWith("/avatars/")) {
 		try {
-			await deletePublicFile(user.image);
+			const avatarFolder = path.resolve(process.cwd(), "public", "avatars");
+			const targetPath = path.resolve(process.cwd(), "public", `.${user.image}`);
+			if (targetPath.startsWith(avatarFolder)) {
+				await deletePublicFile(user.image);
+			}
 		} catch (cleanupError) {
 			console.warn("Failed to delete previous avatar file:", cleanupError);
 		}
@@ -41,12 +45,14 @@ export async function uploadAvatar(formData: FormData): Promise<ActionResult> {
 		const bytes = await file.arrayBuffer();
 		const buffer = Buffer.from(bytes);
 
-		const ext = path.extname(file.name).toLowerCase() ?? ".jpg";
-		const fileName = `${user.id}-${Date.now()}${ext}`;
-
 		await CleanOldProfileImage(user);
 
-		const { url } = await savePublicFile(buffer, "avatars", fileName);
+		const { url } = await saveOptimizedImage(
+			buffer,
+			"avatars",
+			`${user.id}-${Date.now()}`,
+			{ maxWidth: 512, maxHeight: 512, quality: 85, format: "webp" },
+		);
 
 		try {
 			await auth.api.updateUser({

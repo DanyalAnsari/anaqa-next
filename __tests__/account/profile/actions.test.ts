@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { uploadAvatar, deleteAvatar } from "@/app/account/profile/_lib/actions";
 import { requireUserSession } from "@/lib/auth/server";
 import { auth } from "@/lib/auth";
-import { savePublicFile, deletePublicFile } from "@/lib/storage";
+import { saveOptimizedImage, deletePublicFile } from "@/lib/storage";
 import { revalidatePath } from "next/cache";
 
 vi.mock("@/lib/auth/server", () => ({
@@ -18,7 +18,7 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 vi.mock("@/lib/storage", () => ({
-  savePublicFile: vi.fn(),
+  saveOptimizedImage: vi.fn(),
   deletePublicFile: vi.fn(),
 }));
 
@@ -89,9 +89,12 @@ describe("Profile Server Actions", () => {
         user: mockUser as any,
         session: {} as any,
       });
-      vi.mocked(savePublicFile).mockResolvedValue({
-        url: "/avatars/user-123-123456789.jpg",
-        absolutePath: "/public/avatars/user-123-123456789.jpg",
+      vi.mocked(saveOptimizedImage).mockResolvedValue({
+        url: "/avatars/user-123-123456789.webp",
+        absolutePath: "/public/avatars/user-123-123456789.webp",
+        width: 512,
+        height: 512,
+        format: "webp",
       });
       vi.mocked(auth.api.updateUser).mockResolvedValue({} as any);
 
@@ -105,15 +108,16 @@ describe("Profile Server Actions", () => {
 
       expect(result.success).toBe(true);
       expect(deletePublicFile).toHaveBeenCalledWith("/avatars/old-avatar.jpg");
-      expect(savePublicFile).toHaveBeenCalledWith(
+      expect(saveOptimizedImage).toHaveBeenCalledWith(
         expect.any(Buffer),
         "avatars",
-        expect.stringMatching(/^user-123-\d+\.png$/),
+        expect.stringMatching(/^user-123-\d+$/),
+        expect.objectContaining({ format: "webp" }),
       );
       expect(auth.api.updateUser).toHaveBeenCalledWith({
         headers: expect.any(Headers),
         body: {
-          image: "/avatars/user-123-123456789.jpg",
+          image: "/avatars/user-123-123456789.webp",
         },
       });
       expect(revalidatePath).toHaveBeenCalledWith("/account/profile");
@@ -125,9 +129,12 @@ describe("Profile Server Actions", () => {
         user: mockUser as any,
         session: {} as any,
       });
-      vi.mocked(savePublicFile).mockResolvedValue({
-        url: "/avatars/newly-saved.jpg",
-        absolutePath: "/public/avatars/newly-saved.jpg",
+      vi.mocked(saveOptimizedImage).mockResolvedValue({
+        url: "/avatars/newly-saved.webp",
+        absolutePath: "/public/avatars/newly-saved.webp",
+        width: 512,
+        height: 512,
+        format: "webp",
       });
       vi.mocked(auth.api.updateUser).mockRejectedValue(
         new Error("Database connection error"),
@@ -142,7 +149,7 @@ describe("Profile Server Actions", () => {
       const result = await uploadAvatar(formData);
 
       expect(result.success).toBe(false);
-      expect(deletePublicFile).toHaveBeenCalledWith("/avatars/newly-saved.jpg");
+      expect(deletePublicFile).toHaveBeenCalledWith("/avatars/newly-saved.webp");
       if (!result.success) {
         expect(result.error).toBe("Failed to update user avatar");
       }

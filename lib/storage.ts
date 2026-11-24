@@ -85,9 +85,14 @@ export async function saveOptimizedImage(
 export async function deletePublicFile(publicUrl: string): Promise<void> {
   if (!publicUrl || !publicUrl.startsWith("/")) return;
 
-  // Normalize and guard against path traversal
   const normalized = path.normalize(publicUrl).replace(/^(\.\.[\/\\])+/, "");
-  const fullPath = path.join(PUBLIC_ROOT, normalized);
+  const fullPath = path.resolve(PUBLIC_ROOT, `.${normalized}`);
+
+  // Prevent directory traversal outside of PUBLIC_ROOT
+  if (!fullPath.startsWith(PUBLIC_ROOT)) {
+    console.warn("Attempted path traversal deletion:", publicUrl);
+    return;
+  }
 
   try {
     await fs.unlink(fullPath);
