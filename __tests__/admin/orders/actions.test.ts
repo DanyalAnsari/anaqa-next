@@ -38,16 +38,20 @@ describe("Admin Orders Server Actions", () => {
       const mockSelect = vi.fn().mockReturnValue({
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([{ status: "pending" }]),
+            limit: vi.fn().mockReturnValue({
+              for: vi.fn().mockResolvedValue([{ status: "pending" }]),
+            }),
           }),
         }),
       });
-      (db as any).select = mockSelect;
 
       const mockTx = {
+        select: mockSelect,
         update: vi.fn().mockReturnValue({
           set: vi.fn().mockReturnValue({
-            where: vi.fn().mockResolvedValue([]),
+            where: vi.fn().mockReturnValue({
+              returning: vi.fn().mockResolvedValue([{ id: validOrderId }]),
+            }),
           }),
         }),
         insert: vi.fn().mockReturnValue({
@@ -74,11 +78,15 @@ describe("Admin Orders Server Actions", () => {
       const mockSelect = vi.fn().mockReturnValue({
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({
-            limit: vi.fn().mockResolvedValue([{ status: "pending" }]),
+            limit: vi.fn().mockReturnValue({
+              for: vi.fn().mockResolvedValue([{ status: "pending" }]),
+            }),
           }),
         }),
       });
-      (db as any).select = mockSelect;
+      vi.mocked(db.transaction).mockImplementation(async (cb: any) =>
+        cb({ select: mockSelect }),
+      );
 
       const result = await updateOrderStatus({
         orderId: validOrderId,

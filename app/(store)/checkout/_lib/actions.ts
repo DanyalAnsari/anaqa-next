@@ -23,6 +23,9 @@ import {
   checkoutFormSchema,
   orderInsertSchema,
 } from "./validations";
+import { cancelOrder } from "@/lib/orders/cancel";
+import { releaseUnpaidOrders } from "@/lib/orders/payment";
+import type { UserDTO } from "@/lib/auth/dto";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import {
@@ -57,6 +60,111 @@ type OrderTransactionResult = {
     totalPrice: string;
   }>;
 };
+
+// Stripe's minimum is 30 minutes; the extra minute covers clock differences
+const SESSION_LIFETIME_SECONDS = 31 * 60;
+
+async function createCheckoutSession(
+  order: OrderTransactionResult,
+  user: UserDTO,
+): Promise<string> {
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+  ).replace(/\/$/, "");
+
+  let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
+  if (Number(order.discount) > 0) {
+    const stripeCoupon = await stripe.coupons.create({
+      amount_off: Math.round(Number(order.discount) * 100),
+      currency: "sar",
+      duration: "once",
+      name: `Discount (${order.orderNumber})`,
+    });
+    discounts = [{ coupon: stripeCoupon.id }];
+  }
+
+  const session = await stripe.checkout.sessions.create({
+    payment_method_types: ["card"],
+    mode: "payment",
+    customer_email: user.email,
+    client_reference_id: order.id,
+    expires_at: Math.floor(Date.now() / 1000) + SESSION_LIFETIME_SECONDS,
+    payment_intent_data: { metadata: { orderId: order.id } },
+    metadata: {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      userId: user.id,
+    },
+    line_items: [
+      ...order.items.map((item) => ({
+        price_data: {
+          currency: "sar",
+          product_data: {
+            name: item.title,
+            description: `Size: ${item.sizeLabel}`,
+          },
+          unit_amount: Math.round(Number(item.unitPrice) * 100),
+        },
+        quantity: item.quantity,
+      })),
+      ...(Number(order.tax) > 0
+        ? [
+            {
+              price_data: {
+                currency: "sar",
+                product_data: {
+                  name: "VAT (15%)",
+                },
+                unit_amount: Math.round(Number(order.tax) * 100),
+              },
+              quantity: 1,
+            },
+          ]
+        : []),
+    ],
+    ...(discounts ? { discounts } : {}),
+    ...(Number(order.shipping) > 0
+      ? {
+          shipping_options: [
+            {
+              shipping_rate_data: {
+                type: "fixed_amount" as const,
+                fixed_amount: {
+                  amount: Math.round(Number(order.shipping) * 100),
+                  currency: "sar",
+                },
+                display_name: "Standard Delivery",
+              },
+            },
+          ],
+        }
+      : {}),
+    success_url: `${appUrl}/checkout/${order.id}?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${appUrl}/checkout?canceled=true`,
+  });
+
+  if (!session.url) {
+    throw new Error("Unable to initialize Stripe checkout session");
+  }
+  return session.url;
+}
+
+/** Cancels an order whose payment could not be started. */
+async function releaseOrder(orderId: string) {
+  try {
+    await db.transaction((tx) =>
+      cancelOrder(tx, {
+        orderId,
+        expectedStatus: "pending",
+        expectedPaymentStatus: "pending",
+        paymentStatus: "failed",
+        note: "Payment could not be started",
+      }),
+    );
+  } catch (error) {
+    console.error(`Failed to release order ${orderId}:`, error);
+  }
+}
 
 export async function placeOrder(
   _previous: CheckoutState,
@@ -105,6 +213,9 @@ export async function placeOrder(
       if (!shippingAddress || !userCart) {
         throw new NotFoundError("Your cart or shipping address is unavailable");
       }
+
+      // Must run before stock and coupon limits are read
+      await releaseUnpaidOrders(tx, user.id);
 
       const items = await tx
         .select({
@@ -198,6 +309,12 @@ export async function placeOrder(
         }
       }
 
+      if (userCart.couponCode && !appliedCoupon) {
+        throw new ValidationError(
+          "Your coupon can't be used for this order. Remove it to continue.",
+        );
+      }
+
       const { shipping, tax, total } = calculateOrderTotals(subtotal, discountAmount);
 
       const orderNumber = `ORD-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
@@ -288,7 +405,10 @@ export async function placeOrder(
 
         await tx
           .update(product)
-          .set({ totalStock: sql`${product.totalStock} - ${item.quantity}` })
+          .set({
+            totalStock: sql`${product.totalStock} - ${item.quantity}`,
+            soldCount: sql`${product.soldCount} + ${item.quantity}`,
+          })
           .where(eq(product.id, item.productId));
       }
 
@@ -296,7 +416,14 @@ export async function placeOrder(
         .insert(orderStatusHistory)
         .values({ orderId: order.id, status: "pending", note: "Order placed" });
 
-      await tx.delete(cartItem).where(eq(cartItem.cartId, userCart.id));
+      // Card orders keep the cart until Stripe confirms the payment
+      if (parsed.data.paymentMethod === "cod") {
+        await tx.delete(cartItem).where(eq(cartItem.cartId, userCart.id));
+        await tx
+          .update(cart)
+          .set({ couponCode: null })
+          .where(eq(cart.id, userCart.id));
+      }
 
       return {
         id: order.id,
@@ -325,92 +452,19 @@ export async function placeOrder(
     });
 
     if (parsed.data.paymentMethod === "card") {
-      const appUrl = (
-        process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-      ).replace(/\/$/, "");
-
-      let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
-      if (Number(orderResult.discount) > 0) {
-        try {
-          const coupon = await stripe.coupons.create({
-            amount_off: Math.round(Number(orderResult.discount) * 100),
-            currency: "sar",
-            duration: "once",
-            name: `Discount (${orderResult.orderNumber})`,
-          });
-          discounts = [{ coupon: coupon.id }];
-        } catch (couponError) {
-          console.error("Failed to create Stripe coupon:", couponError);
-          throw new Error("Unable to apply discount to payment. Please try again.");
-        }
-      }
-
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types: ["card"],
-        mode: "payment",
-        customer_email: user.email,
-        client_reference_id: orderResult.id,
-        metadata: {
-          orderId: orderResult.id,
-          orderNumber: orderResult.orderNumber,
-          userId: user.id,
-        },
-        line_items: [
-          ...orderResult.items.map((item) => ({
-            price_data: {
-              currency: "sar",
-              product_data: {
-                name: item.title,
-                description: `Size: ${item.sizeLabel}`,
-              },
-              unit_amount: Math.round(Number(item.unitPrice) * 100),
-            },
-            quantity: item.quantity,
-          })),
-          ...(Number(orderResult.tax) > 0
-            ? [
-                {
-                  price_data: {
-                    currency: "sar",
-                    product_data: {
-                      name: "VAT (15%)",
-                    },
-                    unit_amount: Math.round(Number(orderResult.tax) * 100),
-                  },
-                  quantity: 1,
-                },
-              ]
-            : []),
-        ],
-        ...(discounts ? { discounts } : {}),
-        ...(Number(orderResult.shipping) > 0
-          ? {
-              shipping_options: [
-                {
-                  shipping_rate_data: {
-                    type: "fixed_amount" as const,
-                    fixed_amount: {
-                      amount: Math.round(Number(orderResult.shipping) * 100),
-                      currency: "sar",
-                    },
-                    display_name: "Standard Delivery",
-                  },
-                },
-              ],
-            }
-          : {}),
-        success_url: `${appUrl}/checkout/${orderResult.id}?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${appUrl}/checkout?canceled=true`,
-      });
-
-      if (!session.url) {
-        throw new Error("Unable to initialize Stripe checkout session");
+      let sessionUrl: string;
+      try {
+        sessionUrl = await createCheckoutSession(orderResult, user);
+      } catch (stripeError) {
+        console.error("Stripe checkout failed:", stripeError);
+        await releaseOrder(orderResult.id);
+        return { error: "Unable to start the payment. Please try again." };
       }
 
       revalidatePath("/", "layout");
       revalidatePath("/cart");
       revalidatePath("/account/orders");
-      redirect(session.url);
+      redirect(sessionUrl);
     }
 
     if (orderResult.customerEmail) {

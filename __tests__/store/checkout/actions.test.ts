@@ -20,6 +20,10 @@ vi.mock("@/database", () => {
   return { db: mockDb };
 });
 
+vi.mock("@/lib/orders/payment", () => ({
+  releaseUnpaidOrders: vi.fn(),
+}));
+
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
@@ -192,6 +196,12 @@ describe("Store Checkout Server Actions", () => {
     formData.append("terms", "on");
 
     await placeOrder({ error: null }, formData);
+
+    const setCalls = mockTx.update.mock.results.flatMap(
+      (r: any) => r.value.set.mock.calls,
+    );
+    const productUpdate = setCalls.find(([v]: any) => "totalStock" in v)?.[0];
+    expect(productUpdate).toHaveProperty("soldCount");
 
     expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
     expect(revalidatePath).toHaveBeenCalledWith("/cart");

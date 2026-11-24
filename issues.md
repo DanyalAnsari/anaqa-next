@@ -50,7 +50,7 @@ Report: issues fixed, files changed, tests added, check results, and anything no
 
 ## Batch 0: Lint
 
-- [ ] **B4.** Remove the two `any` types.
+- [x] **B4.** Remove the two `any` types.
   - `app/admin/customers/_lib/queries.ts:51`: handle together with issue 25 if simpler.
   - `app/admin/products/[id]/edit/_lib/actions.ts:106`: type the `Set` so no cast is needed.
 
@@ -64,24 +64,24 @@ Create one shared helper, for example `lib/orders/cancel.ts`, that takes a trans
 4. If the order used a coupon, decrease `usedCount` (never below 0) and delete **one** `couponUsage` row for that coupon **and that order's user**.
 5. Insert the status history row.
 
-- [ ] **N1. Cancelling one order wipes coupon usage for all customers** (`app/admin/orders/_lib/actions.ts`, `updateOrderStatus`). The delete filters only by `couponId`.
+- [x] **N1. Cancelling one order wipes coupon usage for all customers** (`app/admin/orders/_lib/actions.ts`, `updateOrderStatus`). The delete filters only by `couponId`.
   - Fix: step 4. Select one usage row ID by `couponId` and `userId` (latest `usedAt`), then delete by that ID.
   - Test: two users used the coupon; cancelling one user's order leaves the other's row.
-- [ ] **N2. Failed refunds are recorded as refunded** (same function). `refunded` is saved before Stripe is called and the error is only logged.
-  - Fix: for a paid card order, call `stripe.refunds.create` **before** the cancel transaction, with an `idempotencyKey` based on the order ID. Treat Stripe's `charge_already_refunded` as success. On any other error, change nothing and return an error to the admin. Set `refunded` only after success.
+- [x] **N2. Failed refunds are recorded as refunded** (same function). `refunded` is saved before Stripe is called and the error is only logged.
+  - Fix: for a paid card order, lock the order row, then call `stripe.refunds.create` inside the transaction **before** any write. No fixed `idempotencyKey`: Stripe would replay a failed refund for 24 hours, and a second full refund is rejected anyway. Treat Stripe's `charge_already_refunded` as success. On any other error, change nothing and return an error to the admin. Set `refunded` only after success.
   - If the refund works but the database update then fails, log it clearly and return an error; retrying must be safe.
   - Test: refund rejects, order is unchanged and the action returns `success: false`.
-- [ ] **N6. Two cancellations at once restore stock twice.** Status is read outside the transaction.
+- [x] **N6. Two cancellations at once restore stock twice.** Status is read outside the transaction.
   - Fix: step 1. Also make the normal (non-cancel) status update conditional on the current status.
   - Test: if the conditional update returns no row, stock and coupon are not touched.
-- [ ] **N13 / 8. `soldCount` is lowered on cancel but never raised.**
+- [x] **N13 / 8. `soldCount` is lowered on cancel but never raised.**
   - Fix: in `placeOrder` (`app/(store)/checkout/_lib/actions.ts`), increase `soldCount` in the same update that lowers `totalStock`.
 
 ## Batch 2: Checkout and Stripe (critical)
 
 Do these together; they depend on each other and on the Batch 1 helper.
 
-- [ ] **4 / 9. A Stripe failure loses the stock and cart.** The order is committed before Stripe is called, then the user is told to try again with an empty cart.
+- [x] **4 / 9. A Stripe failure loses the stock and cart.** The order is committed before Stripe is called, then the user is told to try again with an empty cart.
   - Fix, in `placeOrder`:
     - For card orders, do not delete cart items in the transaction. Keep that delete for COD.
     - Set `expires_at` on the Stripe session to slightly over 30 minutes from now (Stripe's minimum is 30 minutes).
@@ -89,15 +89,18 @@ Do these together; they depend on each other and on the Batch 1 helper.
   - In the webhook, when a card payment succeeds, remove the ordered items from that user's cart in the same transaction. Keep items added after ordering: subtract the ordered quantity and delete rows that reach 0.
   - Clear `cart.couponCode` when the order is completed: in the transaction for COD, in the webhook for card. Only clear it if it still equals the order's coupon.
   - Test: session creation rejects, so the order is cancelled, stock restored and cart kept.
-- [ ] **N3. Expired sessions lose stock permanently** (`app/api/webhooks/stripe/route.ts`, `checkout.session.expired`).
+- [x] **N3. Expired sessions lose stock permanently** (`app/api/webhooks/stripe/route.ts`, `checkout.session.expired`).
   - Fix: use the cancel helper, requiring status `pending` and payment not `paid`; also set `paymentStatus` to `failed`.
-- [ ] **N4. Customers can pay for a cancelled order.** The webhook ignores payment on a cancelled order, so the customer is charged with no refund.
+- [x] **N4. Customers can pay for a cancelled order.** The webhook ignores payment on a cancelled order, so the customer is charged with no refund.
   - Fix: if a paid session arrives for a cancelled order, refund its payment intent with an idempotency key, then save the intent ID, `refunded` and a history note. If the refund fails, return 500 so Stripe retries.
-- [ ] **6. Webhook gaps.**
+- [x] **6. Webhook gaps.**
   - Add `payment_intent_data: { metadata: { orderId } }` in `placeOrder`; without it `payment_failed` never finds the order.
   - In `payment_failed`, update only if the order is `pending` and not already `paid`.
   - In `checkout.session.completed`, make the paid update conditional inside the transaction (`status = pending`, not `paid`) and stop if no row returns, so duplicate events are harmless. If no row returned because the order was just cancelled, use the N4 refund path.
   - Send the email only if the update happened.
+
+- [x] **N19.** (New) After leaving Stripe, the unpaid order holds its stock and coupon use for up to 31 minutes. Retrying with the last unit or a single-use coupon is refused until then.
+  - Decided: a new order cancels the customer's earlier unpaid card orders. A late payment on one is refunded automatically.
 
 ## Batch 3: Cart
 
@@ -114,7 +117,7 @@ Do these together; they depend on each other and on the Batch 1 helper.
   - Cart and drawer totals must include the discount.
   - Guests must see "Sign in to use a coupon", not "Applied".
   - In `placeOrder`, increase `usedCount` with a `WHERE usedCount < usageLimit` and `.returning()`; if no row returns, fail the order. Lock the coupon row (`.for("update")`) before counting per-user usage.
-  - If a saved coupon is no longer valid, `placeOrder` must return an error instead of silently charging full price.
+  - Done in Batch 2: `placeOrder` returns an error if a saved coupon is no longer valid.
 - [ ] **14. Order total can differ from what was shown.** The cart uses the saved price and the order uses the live price; inactive products are silently dropped.
   - Fix: show live `product.price` in `getCartData`. In `placeOrder`, return an error if any cart item is inactive. Submit the total the user saw as a hidden field and return "Prices changed, please review" if it differs from the server total. Never use the submitted value for charging.
 

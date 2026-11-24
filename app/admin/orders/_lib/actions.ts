@@ -1,20 +1,19 @@
 "use server";
 
 import { db } from "@/database";
-import {
-  shopOrder,
-  orderStatusHistory,
-  orderItem,
-  productVariant,
-  product,
-  coupon,
-  couponUsage,
-} from "@/database/schemas";
-import { eq, sql } from "drizzle-orm";
+import { shopOrder, orderStatusHistory } from "@/database/schemas";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/server";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
-import { stripe } from "@/lib/stripe";
+import {
+  AppError,
+  ConflictError,
+  isAppError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
+import { cancelOrder } from "@/lib/orders/cancel";
+import { refundPayment } from "@/lib/orders/refund";
 import { VALID_TRANSITIONS, type OrderStatus } from "./dto";
 import {
   updateOrderStatusSchema,
@@ -24,10 +23,25 @@ import {
 } from "./validations";
 import type { ActionResult } from "@/types";
 
+const ORDER_CHANGED = "This order has changed. Refresh and try again.";
+
 function revalidateOrder(orderId: string) {
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
+}
+
+async function refundOrder(orderId: string, paymentIntentId: string | null) {
+  try {
+    await refundPayment(paymentIntentId);
+  } catch (error) {
+    console.error(`Refund failed for order ${orderId}:`, error);
+    throw new AppError(
+      "Refund failed. The order was not cancelled.",
+      "EXTERNAL_SERVICE_ERROR",
+      502,
+    );
+  }
 }
 
 export async function updateOrderStatus(
@@ -44,130 +58,93 @@ export async function updateOrderStatus(
     }
     const { orderId, status: newStatus, note } = parsed.data;
 
-    const [order] = await db
-      .select({
-        status: shopOrder.status,
-        paymentMethod: shopOrder.paymentMethod,
-        paymentStatus: shopOrder.paymentStatus,
-        stripePaymentIntentId: shopOrder.stripePaymentIntentId,
-        couponCode: shopOrder.couponCode,
-        userId: shopOrder.userId,
-      })
-      .from(shopOrder)
-      .where(eq(shopOrder.id, orderId))
-      .limit(1);
+    let refunded = false;
 
-    if (!order) {
-      throw new NotFoundError("Order", orderId);
-    }
-
-    const currentStatus = order.status as OrderStatus;
-    const allowedTransitions = VALID_TRANSITIONS[currentStatus] ?? [];
-    if (!allowedTransitions.includes(newStatus)) {
-      throw new ValidationError(
-        `Cannot transition from ${currentStatus} to ${newStatus}`,
-      );
-    }
-
-    await db.transaction(async (tx) => {
-      // If marking delivered or paid on COD orders, mark paymentStatus as paid and set paidAt
-      const updateData: Partial<typeof shopOrder.$inferInsert> = {
-        status: newStatus,
-        updatedAt: new Date(),
-      };
-
-      if (
-        newStatus === "delivered" &&
-        order.paymentMethod === "cod" &&
-        order.paymentStatus !== "paid"
-      ) {
-        updateData.paymentStatus = "paid";
-        updateData.paidAt = new Date();
-      } else if (newStatus === "cancelled") {
-        updateData.status = "cancelled";
-        if (order.paymentStatus === "paid") {
-          updateData.paymentStatus = "refunded";
-        }
-      }
-
-      await tx
-        .update(shopOrder)
-        .set(updateData)
-        .where(eq(shopOrder.id, orderId));
-
-      await tx.insert(orderStatusHistory).values({
-        orderId,
-        status: newStatus,
-        note: note || null,
-        occurredAt: new Date(),
-      });
-
-      // If order is cancelled, restore stock, decrement soldCount if applied, and restore coupon usage
-      if (newStatus === "cancelled" && currentStatus !== "cancelled") {
-        const items = await tx
+    try {
+      await db.transaction(async (tx) => {
+        // Lock the order so concurrent updates cannot refund or restock it twice
+        const [order] = await tx
           .select({
-            productVariantId: orderItem.productVariantId,
-            quantity: orderItem.quantity,
+            status: shopOrder.status,
+            paymentMethod: shopOrder.paymentMethod,
+            paymentStatus: shopOrder.paymentStatus,
+            stripePaymentIntentId: shopOrder.stripePaymentIntentId,
           })
-          .from(orderItem)
-          .where(eq(orderItem.orderId, orderId));
+          .from(shopOrder)
+          .where(eq(shopOrder.id, orderId))
+          .limit(1)
+          .for("update");
 
-        for (const item of items) {
-          if (item.productVariantId) {
-            const [v] = await tx
-              .update(productVariant)
-              .set({ stock: sql`${productVariant.stock} + ${item.quantity}` })
-              .where(eq(productVariant.id, item.productVariantId))
-              .returning({ productId: productVariant.productId });
-
-            if (v?.productId) {
-              await tx
-                .update(product)
-                .set({
-                  totalStock: sql`${product.totalStock} + ${item.quantity}`,
-                  soldCount: sql`GREATEST(0, ${product.soldCount} - ${item.quantity})`,
-                })
-                .where(eq(product.id, v.productId));
-            }
-          }
+        if (!order) {
+          throw new NotFoundError("Order", orderId);
         }
 
-        if (order.couponCode) {
-          const [cpn] = await tx
-            .select({ id: coupon.id })
-            .from(coupon)
-            .where(eq(coupon.code, order.couponCode))
-            .limit(1);
-
-          if (cpn) {
-            await tx
-              .update(coupon)
-              .set({ usedCount: sql`GREATEST(0, ${coupon.usedCount} - 1)` })
-              .where(eq(coupon.id, cpn.id));
-
-            await tx
-              .delete(couponUsage)
-              .where(
-                eq(couponUsage.couponId, cpn.id),
-              );
-          }
+        const currentStatus: OrderStatus = order.status;
+        if (!VALID_TRANSITIONS[currentStatus].includes(newStatus)) {
+          throw new ValidationError(
+            `Cannot transition from ${currentStatus} to ${newStatus}`,
+          );
         }
-      }
-    });
 
-    // If order was paid via card with Stripe payment intent and cancelled, process refund
-    if (
-      newStatus === "cancelled" &&
-      order.stripePaymentIntentId &&
-      order.paymentStatus === "paid"
-    ) {
-      try {
-        await stripe.refunds.create({
-          payment_intent: order.stripePaymentIntentId,
+        if (newStatus === "cancelled") {
+          if (
+            order.paymentMethod === "card" &&
+            order.paymentStatus === "paid"
+          ) {
+            await refundOrder(orderId, order.stripePaymentIntentId);
+            refunded = true;
+          }
+
+          const cancelled = await cancelOrder(tx, {
+            orderId,
+            expectedStatus: currentStatus,
+            expectedPaymentStatus: order.paymentStatus,
+            paymentStatus: refunded ? "refunded" : undefined,
+            note: note || null,
+          });
+          if (!cancelled) throw new ConflictError(ORDER_CHANGED);
+          return;
+        }
+
+        // Cash is collected on delivery
+        const collectedCash =
+          newStatus === "delivered" &&
+          order.paymentMethod === "cod" &&
+          order.paymentStatus !== "paid";
+
+        const [updated] = await tx
+          .update(shopOrder)
+          .set({
+            status: newStatus,
+            updatedAt: new Date(),
+            ...(collectedCash
+              ? { paymentStatus: "paid" as const, paidAt: new Date() }
+              : {}),
+          })
+          .where(
+            and(eq(shopOrder.id, orderId), eq(shopOrder.status, currentStatus)),
+          )
+          .returning({ id: shopOrder.id });
+        if (!updated) throw new ConflictError(ORDER_CHANGED);
+
+        await tx.insert(orderStatusHistory).values({
+          orderId,
+          status: newStatus,
+          note: note || null,
+          occurredAt: new Date(),
         });
-      } catch (refundError) {
-        console.error("Failed to issue Stripe refund for cancelled order:", refundError);
+      });
+    } catch (error) {
+      if (refunded) {
+        console.error(
+          `Order ${orderId} was refunded in Stripe but not cancelled:`,
+          error,
+        );
+        throw new AppError(
+          "Payment was refunded but the order was not cancelled. Please retry.",
+        );
       }
+      throw error;
     }
 
     revalidateOrder(orderId);
