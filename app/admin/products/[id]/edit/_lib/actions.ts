@@ -82,7 +82,7 @@ export async function updateProduct(
         .where(eq(productVariant.productId, validId.data));
 
       const existingBySize = new Map(existingVariants.map((v) => [v.size, v]));
-      const newSizes = new Set(data.variants.map((v) => v.size));
+      const newSizes = new Set<string>(data.variants.map((v) => v.size));
 
       for (const variant of data.variants) {
         const existing = existingBySize.get(variant.size);
@@ -103,7 +103,7 @@ export async function updateProduct(
         }
       }
 
-      const toRemove = existingVariants.filter((v) => !newSizes.has(v.size as any));
+      const toRemove = existingVariants.filter((v) => !newSizes.has(v.size));
       if (toRemove.length > 0) {
         for (const rem of toRemove) {
           await tx

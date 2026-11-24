@@ -48,19 +48,32 @@ export async function getCustomers(filters: CustomersFilters = {}): Promise<{
     sortDirection = "desc",
   } = filters;
 
-  const filterParams: Record<string, any> = {};
+  let filterParams:
+    | {
+        filterField: string;
+        filterValue: string | boolean;
+        filterOperator: "eq";
+      }
+    | undefined;
+
   if (role !== "all") {
-    filterParams.filterField = "role";
-    filterParams.filterValue = role;
-    filterParams.filterOperator = "eq";
+    filterParams = {
+      filterField: "role",
+      filterValue: role,
+      filterOperator: "eq",
+    };
   } else if (status === "banned") {
-    filterParams.filterField = "banned";
-    filterParams.filterValue = true;
-    filterParams.filterOperator = "eq";
+    filterParams = {
+      filterField: "banned",
+      filterValue: true,
+      filterOperator: "eq",
+    };
   } else if (status === "active") {
-    filterParams.filterField = "banned";
-    filterParams.filterValue = false;
-    filterParams.filterOperator = "eq";
+    filterParams = {
+      filterField: "banned",
+      filterValue: false,
+      filterOperator: "eq",
+    };
   }
 
   const response = await auth.api.listUsers({
