@@ -78,7 +78,6 @@ describe("SignInForm Component", () => {
       expect(authClient.signIn.email).toHaveBeenCalledWith({
         email: "user@example.com",
         password: "Password123!",
-        callbackURL: "/",
       });
       expect(toast.success).toHaveBeenCalledWith("Welcome back, John Doe!");
     });

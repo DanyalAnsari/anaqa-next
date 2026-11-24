@@ -29,7 +29,17 @@ export const requireUserSession = cache(
 );
 
 export async function requireAdmin() {
-  const session = await requireUserSession("/auth/sign-in");
-  if (!isAdmin(session.user.role)) redirect("/");
+  const session = await auth.api.getSession({
+    headers: await headers(),
+    query: {
+      disableCookieCache: true,
+    },
+  });
+  if (!session?.user) {
+    redirect("/auth/sign-in");
+  }
+  if (!isAdmin(session.user.role)) {
+    redirect("/");
+  }
   return session;
 }

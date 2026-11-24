@@ -49,7 +49,6 @@ export function SignInForm() {
       const { data: authData, error } = await authClient.signIn.email({
         email: data.email,
         password: data.password,
-        callbackURL: callbackUrl,
       });
 
       if (error) {
@@ -70,7 +69,14 @@ export function SignInForm() {
 
       const userName = authData?.user?.name?.trim();
       toast.success(userName ? `Welcome back, ${userName}!` : "Welcome back!");
-      router.push(callbackUrl);
+
+      // Validate callbackUrl as a relative path to prevent open redirects
+      const safeCallbackUrl =
+        callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+          ? callbackUrl
+          : "/";
+
+      router.push(safeCallbackUrl);
       router.refresh();
     } catch {
       toast.error("An unexpected error occurred");

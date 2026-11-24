@@ -27,7 +27,7 @@ export const auth = betterAuth({
         required: false,
       },
       orderUpdates: { type: "boolean", required: false, defaultValue: true },
-      deletedAt: { type: "date", required: false },
+      deletedAt: { type: "date", required: false, input: false },
     },
   },
   databaseHooks: {
@@ -60,6 +60,9 @@ export const auth = betterAuth({
           await db
             .delete(schema.waitlist)
             .where(eq(schema.waitlist.userId, user.id));
+          await db
+            .delete(schema.review)
+            .where(eq(schema.review.userId, user.id));
 
           // Return false to prevent physical DELETE FROM "user" (preserves FK constraints on shopOrder)
           return false;
