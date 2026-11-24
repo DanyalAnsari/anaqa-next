@@ -109,7 +109,7 @@ Do these together; they depend on each other and on the Batch 1 helper.
   - Carts saved before this change have no marker. For a signed-in user, treat them as not guest.
   - Make sure sign-in and OTP verification (auto sign-in) both sync a guest cart.
   - Tests: signed-in + empty server cart + old local items = empty cart; guest cart + sign-in = synced once.
-- [ ] **N5. Opening an old confirmation page empties the current cart** (`app/(store)/checkout/[orderId]/_components/copy-order-number.tsx`).
+- [x] **N5. Opening an old confirmation page empties the current cart** (`app/(store)/checkout/[orderId]/_components/copy-order-number.tsx`).
   - Fix: remove `clearItems()` there. On the page, load `getCartData(session.user.id)` and pass it to a small client component that calls `setItems` and `setCouponCode`. Never clear the database cart from this page.
 - [ ] **10. Coupons are inconsistent.**
   - Put the discount calculation and eligibility checks in one shared function; use it in `applyCoupon`, the checkout preview and `placeOrder`.

@@ -7,8 +7,10 @@ import { CheckCircle, Package, Truck, Mail, ArrowRight } from "lucide-react";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { requireUserSession } from "@/lib/auth/server";
 import { CopyOrderNumber } from "./_components/copy-order-number";
+import { SyncCartState } from "./_components/sync-cart-state";
 
 import { getOrderConfirmation } from "../_lib/queries";
+import { getCartData } from "@/app/(store)/cart/_lib/queries";
 import { GsapReveal } from "@/components/ui/gsap-reveal";
 
 interface OrderConfirmationProps {
@@ -22,13 +24,17 @@ export default async function OrderConfirmationPage({
 
   const session = await requireUserSession("/auth/sign-in");
 
-  const order = await getOrderConfirmation(orderId, session.user.id);
+  const [order, currentCart] = await Promise.all([
+    getOrderConfirmation(orderId, session.user.id),
+    getCartData(session.user.id),
+  ]);
   if (!order) return notFound();
 
   const items = order.items;
 
   return (
     <GsapReveal direction="up" duration={0.8} className="animate-in fade-in duration-500">
+      <SyncCartState cart={currentCart} />
       <div className="container-narrow py-12 md:py-16">
         {/* Success Header */}
         <div className="text-center mb-12">
