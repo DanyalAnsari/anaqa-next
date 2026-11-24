@@ -11,9 +11,15 @@ import { useCartStore } from "@/components/providers/cart-store-provider";
 interface CouponFormProps {
   variant?: "cart" | "drawer" | "compact";
   className?: string;
+  asSection?: boolean;
 }
 
-export function CouponForm({ variant = "cart", className = "" }: CouponFormProps) {
+export function CouponForm({
+  variant = "cart",
+  className = "",
+  asSection = false,
+}: CouponFormProps) {
+  void variant;
   const [code, setCode] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -21,8 +27,11 @@ export function CouponForm({ variant = "cart", className = "" }: CouponFormProps
   const applyCoupon = useCartStore((s) => s.applyCoupon);
   const removeCoupon = useCartStore((s) => s.removeCoupon);
 
-  const handleApply = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleApply = (e?: React.SyntheticEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     const cleanCode = code.trim().toUpperCase();
     if (!cleanCode) {
       toast.error("Please enter a coupon code");
@@ -40,7 +49,11 @@ export function CouponForm({ variant = "cart", className = "" }: CouponFormProps
     });
   };
 
-  const handleRemove = () => {
+  const handleRemove = (e?: React.SyntheticEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     startTransition(async () => {
       const result = await removeCoupon();
       if (result.success) {
@@ -84,31 +97,47 @@ export function CouponForm({ variant = "cart", className = "" }: CouponFormProps
     );
   }
 
+  const inputGroup = (
+    <div className="flex gap-2">
+      <div className="relative flex-1">
+        <Tag className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+        <Input
+          type="text"
+          placeholder="Promo code"
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              e.stopPropagation();
+              handleApply();
+            }
+          }}
+          disabled={isPending}
+          className="pl-9 h-10 font-mono text-xs uppercase tracking-wider rounded-xl bg-background"
+          autoCapitalize="characters"
+        />
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={handleApply}
+        disabled={isPending || !code.trim()}
+        className="h-10 px-4 rounded-xl shrink-0 font-medium text-xs"
+      >
+        {isPending && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
+        Apply
+      </Button>
+    </div>
+  );
+
+  if (asSection) {
+    return <div className={`space-y-2 ${className}`}>{inputGroup}</div>;
+  }
+
   return (
     <form onSubmit={handleApply} className={`space-y-2 ${className}`}>
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Tag className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-          <Input
-            type="text"
-            placeholder="Promo code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-            disabled={isPending}
-            className="pl-9 h-10 font-mono text-xs uppercase tracking-wider rounded-xl bg-background"
-            autoCapitalize="characters"
-          />
-        </div>
-        <Button
-          type="submit"
-          variant="outline"
-          disabled={isPending || !code.trim()}
-          className="h-10 px-4 rounded-xl shrink-0 font-medium text-xs"
-        >
-          {isPending && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
-          Apply
-        </Button>
-      </div>
+      {inputGroup}
     </form>
   );
 }

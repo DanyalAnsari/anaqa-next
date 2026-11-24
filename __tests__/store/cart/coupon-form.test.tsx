@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CouponForm } from "@/app/(store)/cart/_components/coupon-form";
 import { CartStoreProvider } from "@/components/providers/cart-store-provider";
@@ -32,7 +32,7 @@ describe("CouponForm Component", () => {
   });
 
   it("renders input field and apply button when no coupon is applied", () => {
-    const store = createCartStore({
+    createCartStore({
       items: [],
       isDrawerOpen: false,
       couponCode: null,

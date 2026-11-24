@@ -21,6 +21,7 @@ export type CartStoreApi = ReturnType<typeof createCartStore>;
 export const CartStoreContext = createContext<CartStoreApi | undefined>(
   undefined,
 );
+const fallbackCartStore = createCartStore();
 
 export interface CartStoreProviderProps {
   children: ReactNode;
@@ -66,12 +67,17 @@ export const useCartStore = <T,>(
   defaultValue?: T,
 ): T => {
   const cartStoreContext = useContext(CartStoreContext);
+  const selectedValue = useStore(
+    cartStoreContext ?? fallbackCartStore,
+    selector,
+  );
+
   if (!cartStoreContext) {
     if (defaultValue !== undefined) return defaultValue;
     throw new Error(`useCartStore must be used within CartStoreProvider`);
   }
 
-  return useStore(cartStoreContext, selector);
+  return selectedValue;
 };
 
 export const useCartItemsCount = () =>

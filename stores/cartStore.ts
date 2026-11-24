@@ -1,4 +1,5 @@
 import type { CartItemData } from "@/app/(store)/cart/_lib/types";
+import type { SyncCartInput } from "@/app/(store)/cart/_lib/validations";
 import {
   addToCart,
   clearCart,
@@ -260,10 +261,10 @@ export const createCartStore = (
 
         syncWithDb: async () => {
           const currentItems = get().items;
-          const payload = currentItems.map((i) => ({
+          const payload: SyncCartInput["items"] = currentItems.map((i) => ({
             variantId: i.variantId,
             productId: i.productId,
-            size: i.size as any,
+            size: i.size as SyncCartInput["items"][number]["size"],
             quantity: i.quantity,
           }));
 
@@ -294,13 +295,20 @@ export const createCartStore = (
           items: state.items,
           couponCode: state.couponCode,
         }),
-        merge: (persistedState: any, currentState: CartStore) => {
-          const persistedItems: CartItemData[] = persistedState?.items ?? [];
+        merge: (persistedState: unknown, currentState: CartStore) => {
+          const persistedObj =
+            persistedState && typeof persistedState === "object"
+              ? (persistedState as {
+                  items?: CartItemData[];
+                  couponCode?: string | null;
+                })
+              : null;
+          const persistedItems: CartItemData[] = persistedObj?.items ?? [];
           if (!currentState.items.length) {
             return {
               ...currentState,
               items: persistedItems,
-              couponCode: persistedState?.couponCode ?? currentState.couponCode,
+              couponCode: persistedObj?.couponCode ?? currentState.couponCode,
             };
           }
           const merged = [...currentState.items];
@@ -318,7 +326,7 @@ export const createCartStore = (
             ...currentState,
             items: merged,
             couponCode:
-              currentState.couponCode ?? persistedState?.couponCode ?? null,
+              currentState.couponCode ?? persistedObj?.couponCode ?? null,
           };
         },
       },

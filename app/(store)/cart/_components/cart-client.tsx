@@ -27,13 +27,6 @@ import {
   useCartStore,
   useCartSubtotal,
 } from "@/components/providers/cart-store-provider";
-import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 interface CartClientProps {
   isAuthenticated: boolean;
@@ -43,7 +36,6 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
   const [isClearing, startClearTransition] = useTransition();
   const items = useCartStore((s) => s.items);
   const subtotal = useCartSubtotal();
-  const couponCode = useCartStore((s) => s.couponCode);
   const clearItems = useCartStore((s) => s.clearItems);
 
   // Empty state
@@ -122,22 +114,13 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
             </AlertDialog>
           </div>
 
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[45%]">Product</TableHead>
-                <TableHead className="w-[15%]">Price</TableHead>
-                <TableHead className="w-[20%]">Quantity</TableHead>
-                <TableHead className="w-[15%]">Total</TableHead>
-                <TableHead className="w-[5%]" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((item) => (
-                <CartItemRow key={item.id} item={item} variant="page" />
-              ))}
-            </TableBody>
-          </Table>
+          <div className="rounded-xl border divide-y">
+            {items.map((item) => (
+              <div key={item.id} className="p-4">
+                <CartItemRow item={item} variant="page" />
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="mt-6">
