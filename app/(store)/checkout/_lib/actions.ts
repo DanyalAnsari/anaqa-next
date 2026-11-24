@@ -26,13 +26,37 @@ import {
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import {
-  isAppError,
   ValidationError,
   UnauthorizedError,
   NotFoundError,
 } from "@/lib/errors";
 
 export type CheckoutState = { error: string | null };
+
+type OrderTransactionResult = {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  customerEmail?: string | null;
+  subtotal: string;
+  shipping: string;
+  discount: string;
+  tax: string;
+  total: string;
+  shippingAddress: {
+    fullName: string;
+    street: string;
+    city: string;
+    country: string;
+  };
+  items: Array<{
+    title: string;
+    sizeLabel: string;
+    quantity: number;
+    unitPrice: string;
+    totalPrice: string;
+  }>;
+};
 
 export async function placeOrder(
   _previous: CheckoutState,
@@ -317,6 +341,7 @@ export async function placeOrder(
           discounts = [{ coupon: coupon.id }];
         } catch (couponError) {
           console.error("Failed to create Stripe coupon:", couponError);
+          throw new Error("Unable to apply discount to payment. Please try again.");
         }
       }
 

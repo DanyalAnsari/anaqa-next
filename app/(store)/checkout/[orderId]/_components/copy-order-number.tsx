@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Copy, Check } from "lucide-react";
 import { toast } from "sonner";
+import { useCartStore } from "@/components/providers/cart-store-provider";
 
 export function CopyOrderNumber({ orderNumber }: { orderNumber: string }) {
   const [copied, setCopied] = useState(false);
+  const clearItems = useCartStore((s) => s.clearItems);
+
+  useEffect(() => {
+    // Clear local Zustand cart and localStorage after confirmed order load
+    clearItems();
+  }, [clearItems]);
 
   const handleCopy = async () => {
     try {

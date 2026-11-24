@@ -255,7 +255,7 @@ export function CheckoutForm({
             )}
             <Separator />
             <div className="py-0.5">
-              <CouponForm />
+              <CouponForm asSection />
             </div>
             <Separator />
             <div className="flex justify-between pt-2 text-base font-semibold">

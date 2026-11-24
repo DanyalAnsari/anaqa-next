@@ -52,6 +52,14 @@ export async function POST(req: Request) {
           break;
         }
 
+        // Only mark paid if Stripe confirms payment_status is 'paid'
+        if (session.payment_status !== "paid") {
+          console.info(
+            `Stripe Checkout completed for order ${orderId} but payment_status is ${session.payment_status}`,
+          );
+          break;
+        }
+
         const paymentIntentId =
           typeof session.payment_intent === "string"
             ? session.payment_intent
@@ -63,21 +71,27 @@ export async function POST(req: Request) {
           .where(eq(shopOrder.id, orderId))
           .limit(1);
 
-        if (existingOrder && existingOrder.paymentStatus !== "paid") {
-          await db
-            .update(shopOrder)
-            .set({
-              paymentStatus: "paid",
-              status: "confirmed",
-              stripePaymentIntentId: paymentIntentId,
-              paidAt: new Date(),
-            })
-            .where(eq(shopOrder.id, orderId));
+        if (
+          existingOrder &&
+          existingOrder.status !== "cancelled" &&
+          existingOrder.paymentStatus !== "paid"
+        ) {
+          await db.transaction(async (tx) => {
+            await tx
+              .update(shopOrder)
+              .set({
+                paymentStatus: "paid",
+                status: "confirmed",
+                stripePaymentIntentId: paymentIntentId,
+                paidAt: new Date(),
+              })
+              .where(eq(shopOrder.id, orderId));
 
-          await db.insert(orderStatusHistory).values({
-            orderId,
-            status: "confirmed",
-            note: `Payment confirmed via Stripe (Session: ${session.id})`,
+            await tx.insert(orderStatusHistory).values({
+              orderId,
+              status: "confirmed",
+              note: `Payment confirmed via Stripe (Session: ${session.id})`,
+            });
           });
 
           // Fetch user and order items for email notification
@@ -128,24 +142,65 @@ export async function POST(req: Request) {
         break;
       }
 
+      case "checkout.session.expired": {
+        const session = event.data.object as Stripe.Checkout.Session;
+        const orderId =
+          session.metadata?.orderId || session.client_reference_id;
+
+        if (orderId) {
+          const [existingOrder] = await db
+            .select()
+            .from(shopOrder)
+            .where(eq(shopOrder.id, orderId))
+            .limit(1);
+
+          if (
+            existingOrder &&
+            existingOrder.paymentStatus !== "paid" &&
+            existingOrder.status !== "cancelled"
+          ) {
+            await db.transaction(async (tx) => {
+              await tx
+                .update(shopOrder)
+                .set({ status: "cancelled", paymentStatus: "failed" })
+                .where(eq(shopOrder.id, orderId));
+
+              await tx.insert(orderStatusHistory).values({
+                orderId,
+                status: "cancelled",
+                note: `Stripe checkout session expired (${session.id})`,
+              });
+            });
+          }
+        }
+        break;
+      }
+
       case "payment_intent.payment_failed": {
         const paymentIntent = event.data.object as Stripe.PaymentIntent;
+        const orderId = paymentIntent.metadata?.orderId;
         const [failedOrder] = await db
           .select({ id: shopOrder.id })
           .from(shopOrder)
-          .where(eq(shopOrder.stripePaymentIntentId, paymentIntent.id))
+          .where(
+            orderId
+              ? eq(shopOrder.id, orderId)
+              : eq(shopOrder.stripePaymentIntentId, paymentIntent.id),
+          )
           .limit(1);
 
         if (failedOrder) {
-          await db
-            .update(shopOrder)
-            .set({ paymentStatus: "failed" })
-            .where(eq(shopOrder.id, failedOrder.id));
+          await db.transaction(async (tx) => {
+            await tx
+              .update(shopOrder)
+              .set({ paymentStatus: "failed" })
+              .where(eq(shopOrder.id, failedOrder.id));
 
-          await db.insert(orderStatusHistory).values({
-            orderId: failedOrder.id,
-            status: "pending",
-            note: `Stripe payment failed: ${paymentIntent.last_payment_error?.message ?? "Declined"}`,
+            await tx.insert(orderStatusHistory).values({
+              orderId: failedOrder.id,
+              status: "pending",
+              note: `Stripe payment failed: ${paymentIntent.last_payment_error?.message ?? "Declined"}`,
+            });
           });
         }
         break;
