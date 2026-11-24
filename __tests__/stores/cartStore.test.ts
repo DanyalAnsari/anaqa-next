@@ -7,12 +7,16 @@ vi.mock("@/app/(store)/cart/actions", () => ({
   removeCartItem: vi.fn(),
   updateCartItemQuantity: vi.fn(),
   clearCart: vi.fn(),
+  applyCoupon: vi.fn(),
+  removeCoupon: vi.fn(),
 }));
 
 import {
   addToCart,
   removeCartItem,
   clearCart,
+  applyCoupon,
+  removeCoupon,
 } from "@/app/(store)/cart/actions";
 
 const mockItem: CartItemData = {
@@ -176,6 +180,66 @@ describe("stores/cartStore", () => {
       expect(res.success).toBe(true);
       expect(store.getState().items).toEqual([]);
       expect(store.getState().couponCode).toBeNull();
+    });
+  });
+
+  describe("applyCoupon & removeCoupon actions", () => {
+    it("applies coupon code successfully", async () => {
+      vi.mocked(applyCoupon).mockResolvedValueOnce({ success: true });
+
+      const store = createCartStore();
+      const res = await store.getState().applyCoupon("welcome10");
+
+      expect(res.success).toBe(true);
+      expect(store.getState().couponCode).toBe("WELCOME10");
+      expect(applyCoupon).toHaveBeenCalledWith("WELCOME10");
+    });
+
+    it("rejects empty coupon code", async () => {
+      const store = createCartStore();
+      const res = await store.getState().applyCoupon("   ");
+
+      expect(res.success).toBe(false);
+      expect(res.error).toBe("Please enter a coupon code");
+      expect(applyCoupon).not.toHaveBeenCalled();
+    });
+
+    it("handles apply coupon server failure without changing couponCode", async () => {
+      vi.mocked(applyCoupon).mockResolvedValueOnce({
+        success: false,
+        error: "Coupon expired",
+      });
+
+      const store = createCartStore({
+        items: [],
+        isDrawerOpen: false,
+        couponCode: null,
+        status: "idle",
+        error: null,
+      });
+
+      const res = await store.getState().applyCoupon("EXPIRED10");
+      expect(res.success).toBe(false);
+      expect(res.error).toBe("Coupon expired");
+      expect(store.getState().couponCode).toBeNull();
+      expect(store.getState().status).toBe("error");
+    });
+
+    it("removes coupon successfully", async () => {
+      vi.mocked(removeCoupon).mockResolvedValueOnce({ success: true });
+
+      const store = createCartStore({
+        items: [],
+        isDrawerOpen: false,
+        couponCode: "SAVE10",
+        status: "idle",
+        error: null,
+      });
+
+      const res = await store.getState().removeCoupon();
+      expect(res.success).toBe(true);
+      expect(store.getState().couponCode).toBeNull();
+      expect(removeCoupon).toHaveBeenCalled();
     });
   });
 });

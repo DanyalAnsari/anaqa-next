@@ -14,6 +14,7 @@ import { ShoppingBag, ArrowRight } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { calculateOrderTotals } from "@/lib/checkout";
 import { CartItemRow } from "@/app/(store)/cart/_components/cart-item-row";
+import { CouponForm } from "@/app/(store)/cart/_components/coupon-form";
 import {
   useCartItemsCount,
   useCartStore,
@@ -86,6 +87,10 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
                       formatPrice(shipping)
                     )}
                   </span>
+                </div>
+                <Separator />
+                <div className="py-0.5">
+                  <CouponForm variant="drawer" />
                 </div>
                 <Separator />
                 <div className="flex justify-between font-semibold">

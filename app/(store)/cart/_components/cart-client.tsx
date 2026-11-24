@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import { calculateOrderTotals, SHIPPING_THRESHOLD } from "@/lib/checkout";
 import { CartItemRow } from "./cart-item-row";
+import { CouponForm } from "./coupon-form";
 import {
   useCartStore,
   useCartSubtotal,
@@ -184,12 +185,10 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
               <span className="text-muted-foreground">VAT (15%)</span>
               <span>{formatPrice(tax)}</span>
             </div>
-            {couponCode && (
-              <div className="flex justify-between text-green-600">
-                <span>Coupon: {couponCode}</span>
-                <span>Applied</span>
-              </div>
-            )}
+            <Separator />
+            <div className="py-1">
+              <CouponForm />
+            </div>
             <Separator />
             <div className="flex justify-between font-semibold text-base pt-1">
               <span>Total</span>

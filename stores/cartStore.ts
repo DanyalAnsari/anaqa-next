@@ -5,6 +5,8 @@ import {
   removeCartItem,
   updateCartItemQuantity,
   syncLocalCartToDb,
+  applyCoupon as serverApplyCoupon,
+  removeCoupon as serverRemoveCoupon,
 } from "@/app/(store)/cart/actions";
 import { createStore } from "zustand/vanilla";
 import { persist, createJSONStorage } from "zustand/middleware";
@@ -24,6 +26,8 @@ export type CartActions = {
   openDrawer: () => void;
   closeDrawer: () => void;
   setCouponCode: (code: string | null) => void;
+  applyCoupon: (code: string) => Promise<{ success: boolean; error?: string }>;
+  removeCoupon: () => Promise<{ success: boolean; error?: string }>;
   addItem: (
     item: CartItemData,
   ) => Promise<{ success: boolean; error?: string }>;
@@ -57,6 +61,56 @@ export const createCartStore = (
         openDrawer: () => set({ isDrawerOpen: true }),
         closeDrawer: () => set({ isDrawerOpen: false }),
         setCouponCode: (code) => set({ couponCode: code }),
+
+        applyCoupon: async (code: string) => {
+          const trimmed = code.trim().toUpperCase();
+          if (!trimmed) {
+            return { success: false, error: "Please enter a coupon code" };
+          }
+          const prevCoupon = get().couponCode;
+          set({ status: "pending", error: null });
+
+          const result = await serverApplyCoupon(trimmed);
+
+          const isGuestAuthError =
+            !result.success &&
+            result.error?.toLowerCase().includes("sign in");
+
+          if (result.success || isGuestAuthError) {
+            set({ couponCode: trimmed, status: "idle" });
+            return { success: true };
+          }
+
+          set({
+            couponCode: prevCoupon,
+            status: "error",
+            error: result.error ?? "Failed to apply coupon",
+          });
+          return { success: false, error: result.error };
+        },
+
+        removeCoupon: async () => {
+          const prevCoupon = get().couponCode;
+          set({ status: "pending", error: null });
+
+          const result = await serverRemoveCoupon();
+
+          const isGuestAuthError =
+            !result.success &&
+            result.error?.toLowerCase().includes("sign in");
+
+          if (result.success || isGuestAuthError) {
+            set({ couponCode: null, status: "idle" });
+            return { success: true };
+          }
+
+          set({
+            couponCode: prevCoupon,
+            status: "error",
+            error: result.error ?? "Failed to remove coupon",
+          });
+          return { success: false, error: result.error };
+        },
 
         addItem: async (newItem) => {
           const prevItems = get().items;

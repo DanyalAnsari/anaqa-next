@@ -29,6 +29,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { formatPrice } from "@/lib/utils";
+import { CouponForm } from "@/app/(store)/cart/_components/coupon-form";
 import { placeOrder, type CheckoutState } from "../actions";
 
 type Address = {
@@ -252,6 +253,11 @@ export function CheckoutForm({
                 <span>-{formatPrice(discount)}</span>
               </div>
             )}
+            <Separator />
+            <div className="py-0.5">
+              <CouponForm />
+            </div>
+            <Separator />
             <div className="flex justify-between pt-2 text-base font-semibold">
               <span>Total</span>
               <span>{formatPrice(total)}</span>
