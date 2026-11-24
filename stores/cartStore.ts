@@ -39,9 +39,15 @@ export type CartActions = {
   ) => Promise<{ success: boolean; error?: string }>;
   clearItems: () => Promise<{ success: boolean; error?: string }>;
   syncWithDb: () => Promise<{ success: boolean; error?: string }>;
+  /** Drops an account's cart once it is signed out. */
+  resetToGuest: () => void;
 };
 
-export type CartStore = CartState & CartActions;
+export type CartStore = CartState &
+  CartActions & {
+    /** The items are not saved to an account yet. */
+    isGuest: boolean;
+  };
 
 export const defaultInitialCartState: CartState = {
   items: [],
@@ -53,11 +59,15 @@ export const defaultInitialCartState: CartState = {
 
 export const createCartStore = (
   initState: CartState = defaultInitialCartState,
+  isAuthenticated = false,
 ) => {
+  let pendingSync: ReturnType<CartActions["syncWithDb"]> | null = null;
+
   return createStore<CartStore>()(
     persist(
       (set, get) => ({
         ...initState,
+        isGuest: !isAuthenticated,
         setItems: (items) => set({ items }),
         openDrawer: () => set({ isDrawerOpen: true }),
         closeDrawer: () => set({ isDrawerOpen: false }),
@@ -259,26 +269,51 @@ export const createCartStore = (
           return { success: false, error: result.error };
         },
 
-        syncWithDb: async () => {
-          const currentItems = get().items;
-          const payload: SyncCartInput["items"] = currentItems.map((i) => ({
-            variantId: i.variantId,
-            productId: i.productId,
-            size: i.size as SyncCartInput["items"][number]["size"],
-            quantity: i.quantity,
-          }));
+        syncWithDb: () => {
+          const sync = async () => {
+            // Only guest items are pushed; an account's cart lives in the DB
+            const { items, isGuest } = get();
+            const payload: SyncCartInput["items"] = isGuest
+              ? items.map((i) => ({
+                  variantId: i.variantId,
+                  productId: i.productId,
+                  size: i.size as SyncCartInput["items"][number]["size"],
+                  quantity: i.quantity,
+                }))
+              : [];
 
-          const res = await syncLocalCartToDb(payload);
-          if (res.success && res.data) {
-            set({
-              items: res.data.items,
-              couponCode: res.data.couponCode ?? get().couponCode,
-              status: "idle",
-            });
-            return { success: true };
-          }
-          return { success: false, error: res.success ? undefined : res.error };
+            try {
+              const res = await syncLocalCartToDb(payload);
+              if (!res.success) return { success: false, error: res.error };
+              if (!res.data) return { success: false };
+              set({
+                items: res.data.items,
+                couponCode: res.data.couponCode,
+                isGuest: false,
+                status: "idle",
+              });
+              return { success: true };
+            } catch (error) {
+              console.error("Cart sync failed:", error);
+              return { success: false, error: "Failed to sync cart" };
+            }
+          };
+
+          // Sign-in and the provider may both ask at the same time
+          pendingSync ??= sync().finally(() => {
+            pendingSync = null;
+          });
+          return pendingSync;
         },
+
+        resetToGuest: () =>
+          set({
+            items: [],
+            couponCode: null,
+            isGuest: true,
+            status: "idle",
+            error: null,
+          }),
       }),
       {
         name: "anaqa_cart",
@@ -294,6 +329,7 @@ export const createCartStore = (
         partialize: (state) => ({
           items: state.items,
           couponCode: state.couponCode,
+          isGuest: state.isGuest,
         }),
         merge: (persistedState: unknown, currentState: CartStore) => {
           const persistedObj =
@@ -301,12 +337,21 @@ export const createCartStore = (
               ? (persistedState as {
                   items?: CartItemData[];
                   couponCode?: string | null;
+                  isGuest?: boolean;
                 })
               : null;
           const persistedItems: CartItemData[] = persistedObj?.items ?? [];
+          // Carts saved before the marker existed count as guest carts only
+          // while signed out
+          const usePersisted = isAuthenticated
+            ? persistedObj?.isGuest === true && persistedItems.length > 0
+            : persistedObj?.isGuest !== false;
+          if (!usePersisted) return currentState;
+
           if (!currentState.items.length) {
             return {
               ...currentState,
+              isGuest: true,
               items: persistedItems,
               couponCode: persistedObj?.couponCode ?? currentState.couponCode,
             };
@@ -324,6 +369,7 @@ export const createCartStore = (
           }
           return {
             ...currentState,
+            isGuest: true,
             items: merged,
             couponCode:
               currentState.couponCode ?? persistedObj?.couponCode ?? null,

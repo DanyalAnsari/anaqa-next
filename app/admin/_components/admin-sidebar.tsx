@@ -100,6 +100,7 @@ export function AdminSidebar({
       fetchOptions: {
         onSuccess: () => {
           router.push("/auth/sign-in");
+          router.refresh();
         },
       },
     });

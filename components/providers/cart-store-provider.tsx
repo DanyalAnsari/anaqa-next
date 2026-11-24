@@ -6,7 +6,6 @@ import {
   useState,
   useContext,
   useEffect,
-  useRef,
 } from "react";
 import { useStore } from "zustand";
 import {
@@ -35,25 +34,20 @@ export const CartStoreProvider = ({
   isAuthenticated = false,
 }: CartStoreProviderProps) => {
   const [store] = useState(() =>
-    createCartStore(initialState ?? defaultInitialCartState),
+    createCartStore(initialState ?? defaultInitialCartState, isAuthenticated),
   );
 
-  const syncedRef = useRef(false);
-
   useEffect(() => {
-    if (!isAuthenticated || syncedRef.current) return;
-
-    // Check if there are local guest items needing sync
-    const currentItems = store.getState().items;
-    const hasClientTempItems = currentItems.some((i) =>
-      i.id.includes("-") && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(i.id),
-    );
-
-    if (hasClientTempItems || (currentItems.length > 0 && (!initialState?.items || initialState.items.length === 0))) {
-      syncedRef.current = true;
-      store.getState().syncWithDb();
+    const { isGuest, syncWithDb, resetToGuest } = store.getState();
+    if (!isAuthenticated) {
+      if (!isGuest) resetToGuest();
+    } else if (isGuest) {
+      syncWithDb();
+    } else {
+      // Overwrite any older saved cart, so it cannot return later
+      store.setState({ isGuest: false });
     }
-  }, [isAuthenticated, store, initialState]);
+  }, [isAuthenticated, store]);
 
   return (
     <CartStoreContext.Provider value={store}>

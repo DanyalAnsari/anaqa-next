@@ -104,7 +104,7 @@ Do these together; they depend on each other and on the Batch 1 helper.
 
 ## Batch 3: Cart
 
-- [ ] **3 / 23. Bought or deleted items return to the cart** (`stores/cartStore.ts`, `components/providers/cart-store-provider.tsx`). The merge adds localStorage items to server items, and the provider syncs whenever the DB cart is empty.
+- [x] **3 / 23. Bought or deleted items return to the cart** (`stores/cartStore.ts`, `components/providers/cart-store-provider.tsx`). The merge adds localStorage items to server items, and the provider syncs whenever the DB cart is empty.
   - Fix: save an `isGuest` marker with the persisted cart. For signed-in users, server items replace local items. Sync local items once, only if the saved cart is marked guest, then clear the marker. Remove the `hasClientTempItems` ID check.
   - Carts saved before this change have no marker. For a signed-in user, treat them as not guest.
   - Make sure sign-in and OTP verification (auto sign-in) both sync a guest cart.
