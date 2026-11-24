@@ -48,6 +48,21 @@ export async function getCustomers(filters: CustomersFilters = {}): Promise<{
     sortDirection = "desc",
   } = filters;
 
+  const filterParams: Record<string, any> = {};
+  if (role !== "all") {
+    filterParams.filterField = "role";
+    filterParams.filterValue = role;
+    filterParams.filterOperator = "eq";
+  } else if (status === "banned") {
+    filterParams.filterField = "banned";
+    filterParams.filterValue = true;
+    filterParams.filterOperator = "eq";
+  } else if (status === "active") {
+    filterParams.filterField = "banned";
+    filterParams.filterValue = false;
+    filterParams.filterOperator = "eq";
+  }
+
   const response = await auth.api.listUsers({
     headers: await headers(),
     query: {
@@ -60,21 +75,7 @@ export async function getCustomers(filters: CustomersFilters = {}): Promise<{
         searchField: "email",
         searchOperator: "contains",
       }),
-      ...(status === "banned" && {
-        filterField: "banned",
-        filterValue: true,
-        filterOperator: "eq",
-      }),
-      ...(status === "active" && {
-        filterField: "banned",
-        filterValue: false,
-        filterOperator: "eq",
-      }),
-      ...(role !== "all" && {
-        filterField: "role",
-        filterValue: role,
-        filterOperator: "eq",
-      }),
+      ...filterParams,
     },
   });
 

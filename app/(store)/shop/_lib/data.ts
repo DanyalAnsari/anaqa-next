@@ -84,6 +84,9 @@ export async function getFilteredProducts(filters: ShopFilters) {
     if (cat) {
       categoryId = cat.id;
       categoryName = cat.name;
+    } else {
+      // Specified unknown category slug should match no products
+      categoryId = "00000000-0000-0000-0000-000000000000";
     }
   }
 

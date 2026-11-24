@@ -18,19 +18,33 @@ export const couponMutationSchema = createInsertSchema(coupon, {
   validFrom: z.coerce.date(),
   validUntil: z.coerce.date(),
   isActive: z.boolean().default(true),
-}).pick({
-  code: true,
-  description: true,
-  discountType: true,
-  discountValue: true,
-  minimumPurchase: true,
-  maximumDiscount: true,
-  usageLimit: true,
-  perUserLimit: true,
-  validFrom: true,
-  validUntil: true,
-  isActive: true,
-});
+})
+  .pick({
+    code: true,
+    description: true,
+    discountType: true,
+    discountValue: true,
+    minimumPurchase: true,
+    maximumDiscount: true,
+    usageLimit: true,
+    perUserLimit: true,
+    validFrom: true,
+    validUntil: true,
+    isActive: true,
+  })
+  .refine(
+    (data) => {
+      if (data.discountType === "percentage" && data.discountValue > 100) {
+        return false;
+      }
+      return true;
+    },
+    { message: "Percentage discount cannot exceed 100%", path: ["discountValue"] },
+  )
+  .refine(
+    (data) => data.validUntil >= data.validFrom,
+    { message: "End date must be on or after start date", path: ["validUntil"] },
+  );
 
 export type CouponInput = z.input<typeof couponMutationSchema>;
 export type CouponOutput = z.output<typeof couponMutationSchema>;

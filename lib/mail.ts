@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 import { Resend } from "resend";
 import { createElement } from "react";
 import { User } from "better-auth";
@@ -86,12 +86,18 @@ export async function sendNewsletterEmail(
   subject: string,
   content: string,
 ) {
-  return resend.emails.send({
+  const result = await resend.emails.send({
     from: process.env.EMAIL_FROM ?? "Anaqa <noreply@anaqa.com>",
     to,
     subject,
     html: `<div style="font-family:Arial,sans-serif;white-space:pre-wrap">${content.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!)}</div>`,
   });
+
+  if (result.error) {
+    throw new Error(`Resend error: ${result.error.message}`);
+  }
+
+  return result;
 }
 
 export async function sendOrderConfirmationEmail(

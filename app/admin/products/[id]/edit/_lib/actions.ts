@@ -76,16 +76,41 @@ export async function updateProduct(
         throw new NotFoundError("Product", validId.data);
       }
 
-      await tx
-        .delete(productVariant)
+      const existingVariants = await tx
+        .select()
+        .from(productVariant)
         .where(eq(productVariant.productId, validId.data));
 
-      await tx.insert(productVariant).values(
-        data.variants.map((variant) => ({
-          ...variant,
-          productId: validId.data,
-        })),
-      );
+      const existingBySize = new Map(existingVariants.map((v) => [v.size, v]));
+      const newSizes = new Set(data.variants.map((v) => v.size));
+
+      for (const variant of data.variants) {
+        const existing = existingBySize.get(variant.size);
+        if (existing) {
+          await tx
+            .update(productVariant)
+            .set({
+              sku: variant.sku,
+              stock: variant.stock,
+              variantImages: variant.variantImages,
+            })
+            .where(eq(productVariant.id, existing.id));
+        } else {
+          await tx.insert(productVariant).values({
+            ...variant,
+            productId: validId.data,
+          });
+        }
+      }
+
+      const toRemove = existingVariants.filter((v) => !newSizes.has(v.size as any));
+      if (toRemove.length > 0) {
+        for (const rem of toRemove) {
+          await tx
+            .delete(productVariant)
+            .where(eq(productVariant.id, rem.id));
+        }
+      }
 
       return updated.slug;
     });

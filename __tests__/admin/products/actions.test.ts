@@ -119,6 +119,11 @@ describe("Product Server Actions", () => {
           }),
         }),
       });
+      const mockSelect = vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([]),
+        }),
+      });
       const mockDelete = vi.fn().mockReturnValue({
         where: vi.fn().mockResolvedValue([]),
       });
@@ -127,6 +132,7 @@ describe("Product Server Actions", () => {
       });
 
       (db as any).update = mockUpdate;
+      (db as any).select = mockSelect;
       (db as any).delete = mockDelete;
       (db as any).insert = mockInsert;
 

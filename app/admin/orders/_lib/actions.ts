@@ -1,11 +1,20 @@
 "use server";
 
 import { db } from "@/database";
-import { shopOrder, orderStatusHistory } from "@/database/schemas";
-import { eq } from "drizzle-orm";
+import {
+  shopOrder,
+  orderStatusHistory,
+  orderItem,
+  productVariant,
+  product,
+  coupon,
+  couponUsage,
+} from "@/database/schemas";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/server";
 import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import { stripe } from "@/lib/stripe";
 import { VALID_TRANSITIONS, type OrderStatus } from "./dto";
 import {
   updateOrderStatusSchema,
@@ -36,7 +45,14 @@ export async function updateOrderStatus(
     const { orderId, status: newStatus, note } = parsed.data;
 
     const [order] = await db
-      .select({ status: shopOrder.status })
+      .select({
+        status: shopOrder.status,
+        paymentMethod: shopOrder.paymentMethod,
+        paymentStatus: shopOrder.paymentStatus,
+        stripePaymentIntentId: shopOrder.stripePaymentIntentId,
+        couponCode: shopOrder.couponCode,
+        userId: shopOrder.userId,
+      })
       .from(shopOrder)
       .where(eq(shopOrder.id, orderId))
       .limit(1);
@@ -54,9 +70,29 @@ export async function updateOrderStatus(
     }
 
     await db.transaction(async (tx) => {
+      // If marking delivered or paid on COD orders, mark paymentStatus as paid and set paidAt
+      const updateData: Partial<typeof shopOrder.$inferInsert> = {
+        status: newStatus,
+        updatedAt: new Date(),
+      };
+
+      if (
+        newStatus === "delivered" &&
+        order.paymentMethod === "cod" &&
+        order.paymentStatus !== "paid"
+      ) {
+        updateData.paymentStatus = "paid";
+        updateData.paidAt = new Date();
+      } else if (newStatus === "cancelled") {
+        updateData.status = "cancelled";
+        if (order.paymentStatus === "paid") {
+          updateData.paymentStatus = "refunded";
+        }
+      }
+
       await tx
         .update(shopOrder)
-        .set({ status: newStatus, updatedAt: new Date() })
+        .set(updateData)
         .where(eq(shopOrder.id, orderId));
 
       await tx.insert(orderStatusHistory).values({
@@ -65,7 +101,74 @@ export async function updateOrderStatus(
         note: note || null,
         occurredAt: new Date(),
       });
+
+      // If order is cancelled, restore stock, decrement soldCount if applied, and restore coupon usage
+      if (newStatus === "cancelled" && currentStatus !== "cancelled") {
+        const items = await tx
+          .select({
+            productVariantId: orderItem.productVariantId,
+            quantity: orderItem.quantity,
+          })
+          .from(orderItem)
+          .where(eq(orderItem.orderId, orderId));
+
+        for (const item of items) {
+          if (item.productVariantId) {
+            const [v] = await tx
+              .update(productVariant)
+              .set({ stock: sql`${productVariant.stock} + ${item.quantity}` })
+              .where(eq(productVariant.id, item.productVariantId))
+              .returning({ productId: productVariant.productId });
+
+            if (v?.productId) {
+              await tx
+                .update(product)
+                .set({
+                  totalStock: sql`${product.totalStock} + ${item.quantity}`,
+                  soldCount: sql`GREATEST(0, ${product.soldCount} - ${item.quantity})`,
+                })
+                .where(eq(product.id, v.productId));
+            }
+          }
+        }
+
+        if (order.couponCode) {
+          const [cpn] = await tx
+            .select({ id: coupon.id })
+            .from(coupon)
+            .where(eq(coupon.code, order.couponCode))
+            .limit(1);
+
+          if (cpn) {
+            await tx
+              .update(coupon)
+              .set({ usedCount: sql`GREATEST(0, ${coupon.usedCount} - 1)` })
+              .where(eq(coupon.id, cpn.id));
+
+            await tx
+              .delete(couponUsage)
+              .where(
+                eq(couponUsage.couponId, cpn.id),
+              );
+          }
+        }
+      }
     });
+
+    // If order was paid via card with Stripe payment intent and cancelled, process refund
+    if (
+      newStatus === "cancelled" &&
+      order.stripePaymentIntentId &&
+      order.paymentStatus === "paid"
+    ) {
+      try {
+        await stripe.refunds.create({
+          payment_intent: order.stripePaymentIntentId,
+        });
+      } catch (refundError) {
+        console.error("Failed to issue Stripe refund for cancelled order:", refundError);
+      }
+    }
 
     revalidateOrder(orderId);
     return { success: true };

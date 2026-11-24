@@ -63,7 +63,10 @@ export async function addToCart(
     const isVariantFirst = typeof sizeOrQuantity === "number";
     const variantId = isVariantFirst ? productIdOrVariantId : undefined;
     const productId = !isVariantFirst ? productIdOrVariantId : undefined;
-    const size = !isVariantFirst ? (sizeOrQuantity as any) : undefined;
+    const size =
+      !isVariantFirst && typeof sizeOrQuantity === "string"
+        ? sizeOrQuantity
+        : undefined;
     const quantity = isVariantFirst ? sizeOrQuantity : (quantityParam ?? 1);
 
     const parsed = addToCartSchema.safeParse({ variantId, productId, size, quantity });
@@ -428,7 +431,7 @@ export async function syncLocalCartToDb(
           .limit(1);
 
         const targetQuantity = existing
-          ? Math.min(existing.quantity + item.quantity, variant.stock)
+          ? Math.max(existing.quantity, Math.min(item.quantity, variant.stock))
           : Math.min(item.quantity, variant.stock);
 
         if (existing) {
