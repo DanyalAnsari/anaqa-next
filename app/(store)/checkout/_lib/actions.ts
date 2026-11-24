@@ -25,6 +25,12 @@ import {
 } from "./validations";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
+import {
+  isAppError,
+  ValidationError,
+  UnauthorizedError,
+  NotFoundError,
+} from "@/lib/errors";
 
 export type CheckoutState = { error: string | null };
 
@@ -32,52 +38,27 @@ export async function placeOrder(
   _previous: CheckoutState,
   formData: FormData,
 ): Promise<CheckoutState> {
-  const parsed = checkoutFormSchema.safeParse({
-    addressId: formData.get("addressId"),
-    paymentMethod: formData.get("paymentMethod"),
-    note: formData.get("note") || undefined,
-    terms: formData.get("terms"),
-  });
-
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Invalid checkout details",
-    };
-  }
-
-  const user = await getCurrentUser();
-  if (!user?.id) {
-    return { error: "Please sign in to complete checkout" };
-  }
-
-  type OrderTransactionResult = {
-    id: string;
-    orderNumber: string;
-    customerName: string;
-    customerEmail?: string | null;
-    subtotal: string;
-    shipping: string;
-    discount: string;
-    tax: string;
-    total: string;
-    shippingAddress: {
-      fullName: string;
-      street: string;
-      city: string;
-      country: string;
-    };
-    items: Array<{
-      title: string;
-      sizeLabel: string;
-      quantity: number;
-      unitPrice: string;
-      totalPrice: string;
-    }>;
-  };
-
   let orderResult: OrderTransactionResult;
 
   try {
+    const parsed = checkoutFormSchema.safeParse({
+      addressId: formData.get("addressId"),
+      paymentMethod: formData.get("paymentMethod"),
+      note: formData.get("note") || undefined,
+      terms: formData.get("terms"),
+    });
+
+    if (!parsed.success) {
+      throw new ValidationError(
+        parsed.error.issues[0]?.message ?? "Invalid checkout details",
+      );
+    }
+
+    const user = await getCurrentUser();
+    if (!user?.id) {
+      throw new UnauthorizedError("Please sign in to complete checkout");
+    }
+
     orderResult = await db.transaction(async (tx) => {
       const [[shippingAddress], [userCart]] = await Promise.all([
         tx
@@ -98,7 +79,7 @@ export async function placeOrder(
       ]);
 
       if (!shippingAddress || !userCart) {
-        throw new Error("Your cart or shipping address is unavailable");
+        throw new NotFoundError("Your cart or shipping address is unavailable");
       }
 
       const items = await tx
@@ -129,11 +110,11 @@ export async function placeOrder(
         .where(eq(cartItem.cartId, userCart.id));
 
       if (!items.length) {
-        throw new Error("Your cart is empty");
+        throw new ValidationError("Your cart is empty");
       }
 
       if (items.some((item) => item.quantity > item.stock)) {
-        throw new Error("One or more items are out of stock");
+        throw new ValidationError("One or more items are out of stock");
       }
 
       const subtotal = items.reduce(

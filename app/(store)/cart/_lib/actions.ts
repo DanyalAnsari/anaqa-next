@@ -59,24 +59,23 @@ export async function addToCart(
   sizeOrQuantity: string | number,
   quantityParam?: number,
 ): Promise<CartActionResult> {
-  const isVariantFirst = typeof sizeOrQuantity === "number";
-  const variantId = isVariantFirst ? productIdOrVariantId : undefined;
-  const productId = !isVariantFirst ? productIdOrVariantId : undefined;
-  const size = !isVariantFirst ? (sizeOrQuantity as any) : undefined;
-  const quantity = isVariantFirst ? sizeOrQuantity : (quantityParam ?? 1);
-
-  const parsed = addToCartSchema.safeParse({ variantId, productId, size, quantity });
-  if (!parsed.success) {
-    return {
-      success: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid cart item input",
-    };
-  }
-
   try {
+    const isVariantFirst = typeof sizeOrQuantity === "number";
+    const variantId = isVariantFirst ? productIdOrVariantId : undefined;
+    const productId = !isVariantFirst ? productIdOrVariantId : undefined;
+    const size = !isVariantFirst ? (sizeOrQuantity as any) : undefined;
+    const quantity = isVariantFirst ? sizeOrQuantity : (quantityParam ?? 1);
+
+    const parsed = addToCartSchema.safeParse({ variantId, productId, size, quantity });
+    if (!parsed.success) {
+      throw new ValidationError(
+        parsed.error.issues[0]?.message ?? "Invalid cart item input",
+      );
+    }
+
     const userId = await getAuthUserId();
     if (!userId) {
-      return { success: false, error: "Please sign in to add items to your cart." };
+      throw new UnauthorizedError("Please sign in to add items to your cart.");
     }
 
     const whereClause = parsed.data.variantId
@@ -100,7 +99,7 @@ export async function addToCart(
       .limit(1);
 
     if (!variant) {
-      return { success: false, error: "Product variant is unavailable" };
+      throw new NotFoundError("Product variant");
     }
 
     await db
@@ -110,7 +109,7 @@ export async function addToCart(
 
     const userCart = await getUserCart(userId);
     if (!userCart) {
-      return { success: false, error: "Failed to initialize cart" };
+      throw new NotFoundError("Cart");
     }
 
     const [existing] = await db
@@ -126,10 +125,9 @@ export async function addToCart(
 
     const nextQuantity = (existing?.quantity ?? 0) + parsed.data.quantity;
     if (nextQuantity > variant.stock) {
-      return {
-        success: false,
-        error: `Only ${variant.stock} item(s) currently available in stock`,
-      };
+      throw new ValidationError(
+        `Only ${variant.stock} item(s) currently available in stock`,
+      );
     }
 
     let resultItemId: string;
@@ -157,6 +155,9 @@ export async function addToCart(
     revalidateCart();
     return { success: true, itemId: resultItemId };
   } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
     console.error("addToCart error:", error);
     return { success: false, error: "Failed to add item to cart" };
   }
@@ -166,22 +167,21 @@ export async function updateCartItemQuantity(
   cartItemId: string,
   quantity: number,
 ): Promise<ActionResult> {
-  const parsed = updateCartItemQuantitySchema.safeParse({ cartItemId, quantity });
-  if (!parsed.success) {
-    return {
-      success: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid quantity",
-    };
-  }
-
   try {
+    const parsed = updateCartItemQuantitySchema.safeParse({ cartItemId, quantity });
+    if (!parsed.success) {
+      throw new ValidationError(
+        parsed.error.issues[0]?.message ?? "Invalid quantity",
+      );
+    }
+
     const userId = await getAuthUserId();
     if (!userId) {
-      return { success: false, error: "Please sign in to update your cart." };
+      throw new UnauthorizedError("Please sign in to update your cart.");
     }
 
     const userCart = await getUserCart(userId);
-    if (!userCart) return { success: false, error: "Cart not found" };
+    if (!userCart) throw new NotFoundError("Cart");
 
     const [item] = await db
       .select({
@@ -198,13 +198,10 @@ export async function updateCartItemQuantity(
       )
       .limit(1);
 
-    if (!item) return { success: false, error: "Item not found in cart" };
+    if (!item) throw new NotFoundError("Cart item");
 
     if (parsed.data.quantity > item.stock) {
-      return {
-        success: false,
-        error: `Only ${item.stock} item(s) available in stock`,
-      };
+      throw new ValidationError(`Only ${item.stock} item(s) available in stock`);
     }
 
     await db
@@ -215,25 +212,28 @@ export async function updateCartItemQuantity(
     revalidateCart();
     return { success: true };
   } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
     console.error("updateCartItemQuantity error:", error);
     return { success: false, error: "Failed to update item quantity" };
   }
 }
 
 export async function removeCartItem(cartItemId: string): Promise<ActionResult> {
-  const parsed = cartItemIdSchema.safeParse(cartItemId);
-  if (!parsed.success) {
-    return { success: false, error: "Invalid cart item ID" };
-  }
-
   try {
+    const parsed = cartItemIdSchema.safeParse(cartItemId);
+    if (!parsed.success) {
+      throw new ValidationError("Invalid cart item ID");
+    }
+
     const userId = await getAuthUserId();
     if (!userId) {
-      return { success: false, error: "Please sign in to modify your cart." };
+      throw new UnauthorizedError("Please sign in to modify your cart.");
     }
 
     const userCart = await getUserCart(userId);
-    if (!userCart) return { success: false, error: "Cart not found" };
+    if (!userCart) throw new NotFoundError("Cart");
 
     await db
       .delete(cartItem)
@@ -247,6 +247,9 @@ export async function removeCartItem(cartItemId: string): Promise<ActionResult> 
     revalidateCart();
     return { success: true };
   } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
     console.error("removeCartItem error:", error);
     return { success: false, error: "Failed to remove cart item" };
   }
@@ -255,7 +258,7 @@ export async function removeCartItem(cartItemId: string): Promise<ActionResult> 
 export async function clearCart(): Promise<ActionResult> {
   try {
     const userId = await getAuthUserId();
-    if (!userId) return { success: false, error: "Please sign in." };
+    if (!userId) throw new UnauthorizedError("Please sign in.");
 
     const userCart = await getUserCart(userId);
     if (!userCart) return { success: true };
@@ -264,24 +267,26 @@ export async function clearCart(): Promise<ActionResult> {
     revalidateCart();
     return { success: true };
   } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
     console.error("clearCart error:", error);
     return { success: false, error: "Failed to clear cart" };
   }
 }
 
 export async function applyCoupon(code: string): Promise<ActionResult> {
-  const parsed = applyCouponSchema.safeParse({ code });
-  if (!parsed.success) {
-    return {
-      success: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid coupon code",
-    };
-  }
-
   try {
+    const parsed = applyCouponSchema.safeParse({ code });
+    if (!parsed.success) {
+      throw new ValidationError(
+        parsed.error.issues[0]?.message ?? "Invalid coupon code",
+      );
+    }
+
     const userId = await getAuthUserId();
     if (!userId) {
-      return { success: false, error: "Please sign in to apply coupon." };
+      throw new UnauthorizedError("Please sign in to apply coupon.");
     }
 
     const now = new Date();
@@ -299,11 +304,11 @@ export async function applyCoupon(code: string): Promise<ActionResult> {
       .limit(1);
 
     if (!couponRecord) {
-      return { success: false, error: "Invalid or expired coupon code" };
+      throw new NotFoundError("Coupon", parsed.data.code);
     }
 
     if (couponRecord.usedCount >= couponRecord.usageLimit) {
-      return { success: false, error: "This coupon has reached its usage limit" };
+      throw new ValidationError("This coupon has reached its usage limit");
     }
 
     const userUsages = await db
@@ -317,10 +322,9 @@ export async function applyCoupon(code: string): Promise<ActionResult> {
       );
 
     if (userUsages.length >= couponRecord.perUserLimit) {
-      return {
-        success: false,
-        error: "You have already used this coupon the maximum allowed times",
-      };
+      throw new ValidationError(
+        "You have already used this coupon the maximum allowed times",
+      );
     }
 
     await db
@@ -331,6 +335,9 @@ export async function applyCoupon(code: string): Promise<ActionResult> {
     revalidateCart();
     return { success: true };
   } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
     console.error("applyCoupon error:", error);
     return { success: false, error: "Failed to apply coupon" };
   }
@@ -339,7 +346,9 @@ export async function applyCoupon(code: string): Promise<ActionResult> {
 export async function removeCoupon(): Promise<ActionResult> {
   try {
     const userId = await getAuthUserId();
-    if (!userId) return { success: false, error: "Please sign in." };
+    if (!userId) {
+      throw new UnauthorizedError("Please sign in.");
+    }
 
     await db
       .update(cart)
@@ -349,6 +358,9 @@ export async function removeCoupon(): Promise<ActionResult> {
     revalidateCart();
     return { success: true };
   } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
     console.error("removeCoupon error:", error);
     return { success: false, error: "Failed to remove coupon" };
   }

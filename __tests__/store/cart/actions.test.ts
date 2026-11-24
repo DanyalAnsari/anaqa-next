@@ -77,7 +77,7 @@ describe("Store Cart Server Actions", () => {
       const result = await addToCart(mockProductId, "M", 1);
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error).toBe("Product variant is unavailable");
+        expect(result.error).toMatch(/Product variant/i);
       }
     });
 

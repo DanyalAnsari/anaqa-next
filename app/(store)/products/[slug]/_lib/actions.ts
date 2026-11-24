@@ -19,17 +19,23 @@ import {
   type ReviewInput,
 } from "./validations";
 import type { ActionResult } from "@/types";
+import {
+  isAppError,
+  ValidationError,
+  UnauthorizedError,
+  ConflictError,
+} from "@/lib/errors";
 
 export async function addToWishlist(productId: string): Promise<ActionResult> {
-  const parsed = wishlistMutationSchema.safeParse({ productId });
-  if (!parsed.success) {
-    return { success: false, error: "Invalid product ID" };
-  }
-
   try {
+    const parsed = wishlistMutationSchema.safeParse({ productId });
+    if (!parsed.success) {
+      throw new ValidationError("Invalid product ID");
+    }
+
     const { isAuth, userId } = await verifySession();
     if (!isAuth || !userId) {
-      return { success: false, error: "Please sign in to add to wishlist." };
+      throw new UnauthorizedError("Please sign in to add to wishlist.");
     }
 
     const [existing] = await db
@@ -44,7 +50,7 @@ export async function addToWishlist(productId: string): Promise<ActionResult> {
       .limit(1);
 
     if (existing) {
-      return { success: false, error: "Already in your wishlist" };
+      throw new ConflictError("Already in your wishlist");
     }
 
     await db
@@ -54,6 +60,9 @@ export async function addToWishlist(productId: string): Promise<ActionResult> {
     revalidatePath("/account/wishlist");
     return { success: true };
   } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
     console.error("Add to wishlist error:", error);
     return { success: false, error: "Failed to add to wishlist" };
   }
@@ -63,19 +72,19 @@ export async function joinWaitlist(
   productId: string,
   size: string,
 ): Promise<ActionResult> {
-  const parsed = waitlistMutationSchema.safeParse({
-    productId,
-    variantSize: size,
-  });
-
-  if (!parsed.success) {
-    return { success: false, error: "Invalid waitlist item" };
-  }
-
   try {
+    const parsed = waitlistMutationSchema.safeParse({
+      productId,
+      variantSize: size,
+    });
+
+    if (!parsed.success) {
+      throw new ValidationError("Invalid waitlist item");
+    }
+
     const user = await getCurrentUser();
     if (!user?.id || !user?.email) {
-      return { success: false, error: "Please sign in to join the waitlist." };
+      throw new UnauthorizedError("Please sign in to join the waitlist.");
     }
 
     const [existing] = await db
@@ -91,7 +100,7 @@ export async function joinWaitlist(
       .limit(1);
 
     if (existing) {
-      return { success: false, error: "You're already on the waitlist for this size" };
+      throw new ConflictError("You're already on the waitlist for this size");
     }
 
     await db.insert(waitlist).values({
@@ -104,6 +113,9 @@ export async function joinWaitlist(
     revalidatePath("/account/waitlist");
     return { success: true };
   } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
     console.error("Join waitlist error:", error);
     return { success: false, error: "Failed to join waitlist" };
   }
@@ -113,18 +125,17 @@ export async function submitReview(
   productId: string,
   input: Omit<ReviewInput, "productId">,
 ): Promise<ActionResult> {
-  const parsed = reviewMutationSchema.safeParse({ productId, ...input });
-  if (!parsed.success) {
-    return {
-      success: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid review content",
-    };
-  }
-
   try {
+    const parsed = reviewMutationSchema.safeParse({ productId, ...input });
+    if (!parsed.success) {
+      throw new ValidationError(
+        parsed.error.issues[0]?.message ?? "Invalid review content",
+      );
+    }
+
     const { isAuth, userId } = await verifySession();
     if (!isAuth || !userId) {
-      return { success: false, error: "Please sign in to submit a review." };
+      throw new UnauthorizedError("Please sign in to submit a review.");
     }
 
     const [existing] = await db
@@ -139,7 +150,7 @@ export async function submitReview(
       .limit(1);
 
     if (existing) {
-      return { success: false, error: "You've already reviewed this product." };
+      throw new ConflictError("You've already reviewed this product.");
     }
 
     const [purchase] = await db
@@ -173,6 +184,9 @@ export async function submitReview(
     revalidatePath("/account/reviews");
     return { success: true };
   } catch (error) {
+    if (isAppError(error)) {
+      return { success: false, error: error.message };
+    }
     console.error("Submit review error:", error);
     return { success: false, error: "Failed to submit review" };
   }
