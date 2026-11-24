@@ -13,7 +13,7 @@ export function SyncCartState({ cart }: { cart: CartDTO }) {
     if (syncedRef.current) return;
     syncedRef.current = true;
     setItems(cart.items);
-    setCouponCode(cart.couponCode);
+    setCouponCode(cart.couponCode, cart.coupon);
   }, [cart, setItems, setCouponCode]);
 
   return null;

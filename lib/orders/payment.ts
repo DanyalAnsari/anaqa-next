@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, gt, lte, sql } from "drizzle-orm";
 import { db } from "@/database";
 import {
   cart,
@@ -11,6 +11,7 @@ import {
 } from "@/database/schemas";
 import { cancelOrder, type Transaction } from "./cancel";
 import { refundPayment } from "./refund";
+import { unpaidCardOrders } from "./unpaid";
 
 interface SessionInput {
   orderId: string;
@@ -107,14 +108,7 @@ export async function releaseUnpaidOrders(tx: Transaction, userId: string) {
   const orders = await tx
     .select({ id: shopOrder.id, paymentStatus: shopOrder.paymentStatus })
     .from(shopOrder)
-    .where(
-      and(
-        eq(shopOrder.userId, userId),
-        eq(shopOrder.paymentMethod, "card"),
-        eq(shopOrder.status, "pending"),
-        inArray(shopOrder.paymentStatus, ["pending", "failed"]),
-      ),
-    )
+    .where(unpaidCardOrders(userId))
     .orderBy(shopOrder.id)
     .for("update");
 

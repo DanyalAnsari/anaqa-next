@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { useCartStore } from "@/components/providers/cart-store-provider";
+import {
+  useCartDiscount,
+  useCartStore,
+} from "@/components/providers/cart-store-provider";
 
 interface CouponFormProps {
   variant?: "cart" | "drawer" | "compact";
@@ -24,6 +27,7 @@ export function CouponForm({
   const [isPending, startTransition] = useTransition();
 
   const couponCode = useCartStore((s) => s.couponCode);
+  const isApplied = useCartDiscount() > 0;
   const applyCoupon = useCartStore((s) => s.applyCoupon);
   const removeCoupon = useCartStore((s) => s.removeCoupon);
 
@@ -72,10 +76,16 @@ export function CouponForm({
             <Tag className="size-3 text-emerald-600 dark:text-emerald-400" />
             {couponCode}
           </Badge>
-          <span className="text-xs text-emerald-700 dark:text-emerald-300 font-medium inline-flex items-center gap-1">
-            <Check className="size-3" />
-            Applied
-          </span>
+          {isApplied ? (
+            <span className="text-xs text-emerald-700 dark:text-emerald-300 font-medium inline-flex items-center gap-1">
+              <Check className="size-3" />
+              Applied
+            </span>
+          ) : (
+            <span className="text-xs text-destructive font-medium">
+              Not valid for this cart
+            </span>
+          )}
         </div>
         <Button
           type="button"

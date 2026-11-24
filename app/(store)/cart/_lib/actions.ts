@@ -1,13 +1,11 @@
 "use server";
 
-import { and, eq, gte, lte } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/database";
 import {
   cart,
   cartItem,
-  coupon,
-  couponUsage,
   product,
   productVariant,
 } from "@/database/schemas";
@@ -23,6 +21,9 @@ import {
 import { getCartData } from "./queries";
 import type { CartDTO } from "./dto";
 import type { ActionResult } from "@/types";
+import { couponTermsSchema, type CouponTerms } from "@/lib/coupons/discount";
+import { getUsableCoupon } from "@/lib/coupons/validate";
+import { formatPrice } from "@/lib/utils";
 import {
   isAppError,
   ValidationError,
@@ -267,6 +268,10 @@ export async function clearCart(): Promise<ActionResult> {
     if (!userCart) return { success: true };
 
     await db.delete(cartItem).where(eq(cartItem.cartId, userCart.id));
+    await db
+      .update(cart)
+      .set({ couponCode: null })
+      .where(eq(cart.id, userCart.id));
     revalidateCart();
     return { success: true };
   } catch (error) {
@@ -278,7 +283,9 @@ export async function clearCart(): Promise<ActionResult> {
   }
 }
 
-export async function applyCoupon(code: string): Promise<ActionResult> {
+export async function applyCoupon(
+  code: string,
+): Promise<ActionResult<CouponTerms>> {
   try {
     const parsed = applyCouponSchema.safeParse({ code });
     if (!parsed.success) {
@@ -289,54 +296,44 @@ export async function applyCoupon(code: string): Promise<ActionResult> {
 
     const userId = await getAuthUserId();
     if (!userId) {
-      throw new UnauthorizedError("Please sign in to apply coupon.");
+      throw new UnauthorizedError("Sign in to use a coupon");
     }
 
-    const now = new Date();
-    const [couponRecord] = await db
-      .select()
-      .from(coupon)
-      .where(
-        and(
-          eq(coupon.code, parsed.data.code),
-          eq(coupon.isActive, true),
-          lte(coupon.validFrom, now),
-          gte(coupon.validUntil, now),
-        ),
+    const coupon = await getUsableCoupon(db, {
+      code: parsed.data.code,
+      userId,
+    });
+    const terms = couponTermsSchema.parse(coupon);
+
+    const items = await db
+      .select({ price: product.price, quantity: cartItem.quantity })
+      .from(cartItem)
+      .innerJoin(cart, eq(cartItem.cartId, cart.id))
+      .innerJoin(
+        productVariant,
+        eq(cartItem.productVariantId, productVariant.id),
       )
-      .limit(1);
-
-    if (!couponRecord) {
-      throw new NotFoundError("Coupon", parsed.data.code);
-    }
-
-    if (couponRecord.usedCount >= couponRecord.usageLimit) {
-      throw new ValidationError("This coupon has reached its usage limit");
-    }
-
-    const userUsages = await db
-      .select({ id: couponUsage.id })
-      .from(couponUsage)
-      .where(
-        and(
-          eq(couponUsage.couponId, couponRecord.id),
-          eq(couponUsage.userId, userId),
-        ),
-      );
-
-    if (userUsages.length >= couponRecord.perUserLimit) {
-      throw new ValidationError(
-        "You have already used this coupon the maximum allowed times",
-      );
-    }
-
-    await db
-      .update(cart)
-      .set({ couponCode: couponRecord.code })
+      .innerJoin(product, eq(productVariant.productId, product.id))
       .where(eq(cart.userId, userId));
+    const subtotal = items.reduce(
+      (sum, item) => sum + Number(item.price) * item.quantity,
+      0,
+    );
+    if (subtotal < terms.minimumPurchase) {
+      throw new ValidationError(
+        `This coupon needs a minimum purchase of ${formatPrice(terms.minimumPurchase)}`,
+      );
+    }
+
+    const [updated] = await db
+      .update(cart)
+      .set({ couponCode: coupon.code })
+      .where(eq(cart.userId, userId))
+      .returning({ id: cart.id });
+    if (!updated) throw new NotFoundError("Cart");
 
     revalidateCart();
-    return { success: true };
+    return { success: true, data: terms };
   } catch (error) {
     if (isAppError(error)) {
       return { success: false, error: error.message };

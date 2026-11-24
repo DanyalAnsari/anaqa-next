@@ -1,5 +1,6 @@
 import type { CartItemData } from "@/app/(store)/cart/_lib/types";
 import type { SyncCartInput } from "@/app/(store)/cart/_lib/validations";
+import type { CouponTerms } from "@/lib/coupons/discount";
 import {
   addToCart,
   clearCart,
@@ -18,6 +19,8 @@ export type CartState = {
   items: CartItemData[];
   isDrawerOpen: boolean;
   couponCode: null | string;
+  /** Terms of the coupon; null when it cannot be used. */
+  coupon?: CouponTerms | null;
   status: CartStatus;
   error: string | null;
 };
@@ -26,7 +29,7 @@ export type CartActions = {
   setItems: (items: CartItemData[]) => void;
   openDrawer: () => void;
   closeDrawer: () => void;
-  setCouponCode: (code: string | null) => void;
+  setCouponCode: (code: string | null, coupon?: CouponTerms | null) => void;
   applyCoupon: (code: string) => Promise<{ success: boolean; error?: string }>;
   removeCoupon: () => Promise<{ success: boolean; error?: string }>;
   addItem: (
@@ -71,7 +74,8 @@ export const createCartStore = (
         setItems: (items) => set({ items }),
         openDrawer: () => set({ isDrawerOpen: true }),
         closeDrawer: () => set({ isDrawerOpen: false }),
-        setCouponCode: (code) => set({ couponCode: code }),
+        setCouponCode: (code, coupon = null) =>
+          set({ couponCode: code, coupon }),
 
         applyCoupon: async (code: string) => {
           const trimmed = code.trim().toUpperCase();
@@ -83,12 +87,12 @@ export const createCartStore = (
 
           const result = await serverApplyCoupon(trimmed);
 
-          const isGuestAuthError =
-            !result.success &&
-            result.error?.toLowerCase().includes("sign in");
-
-          if (result.success || isGuestAuthError) {
-            set({ couponCode: trimmed, status: "idle" });
+          if (result.success) {
+            set({
+              couponCode: trimmed,
+              coupon: result.data ?? null,
+              status: "idle",
+            });
             return { success: true };
           }
 
@@ -111,7 +115,7 @@ export const createCartStore = (
             result.error?.toLowerCase().includes("sign in");
 
           if (result.success || isGuestAuthError) {
-            set({ couponCode: null, status: "idle" });
+            set({ couponCode: null, coupon: null, status: "idle" });
             return { success: true };
           }
 
@@ -289,6 +293,7 @@ export const createCartStore = (
               set({
                 items: res.data.items,
                 couponCode: res.data.couponCode,
+                coupon: res.data.coupon,
                 isGuest: false,
                 status: "idle",
               });
@@ -310,6 +315,7 @@ export const createCartStore = (
           set({
             items: [],
             couponCode: null,
+            coupon: null,
             isGuest: true,
             status: "idle",
             error: null,
@@ -328,7 +334,6 @@ export const createCartStore = (
         ),
         partialize: (state) => ({
           items: state.items,
-          couponCode: state.couponCode,
           isGuest: state.isGuest,
         }),
         merge: (persistedState: unknown, currentState: CartStore) => {
@@ -336,7 +341,6 @@ export const createCartStore = (
             persistedState && typeof persistedState === "object"
               ? (persistedState as {
                   items?: CartItemData[];
-                  couponCode?: string | null;
                   isGuest?: boolean;
                 })
               : null;
@@ -353,7 +357,6 @@ export const createCartStore = (
               ...currentState,
               isGuest: true,
               items: persistedItems,
-              couponCode: persistedObj?.couponCode ?? currentState.couponCode,
             };
           }
           const merged = [...currentState.items];
@@ -371,8 +374,6 @@ export const createCartStore = (
             ...currentState,
             isGuest: true,
             items: merged,
-            couponCode:
-              currentState.couponCode ?? persistedObj?.couponCode ?? null,
           };
         },
       },

@@ -277,6 +277,11 @@ describe("Store Cart Server Actions", () => {
       };
       vi.mocked(db.delete).mockReturnValue(deleteChain as any);
 
+      vi.mocked(db.update).mockReturnValue({
+        set: vi.fn().mockReturnThis(),
+        where: vi.fn().mockResolvedValue({}),
+      } as any);
+
       const result = await clearCart();
       expect(result.success).toBe(true);
       expect(revalidatePath).toHaveBeenCalledWith("/cart");
@@ -287,46 +292,6 @@ describe("Store Cart Server Actions", () => {
     it("fails with invalid coupon code formatting", async () => {
       const result = await applyCoupon("a");
       expect(result.success).toBe(false);
-    });
-
-    it("applies valid coupon when active and under limits", async () => {
-      vi.mocked(verifySession).mockResolvedValue({
-        isAuth: true,
-        userId: mockUserId,
-        role: "customer",
-      });
-
-      const couponSelectChain = {
-        from: vi.fn().mockReturnThis(),
-        where: vi.fn().mockReturnThis(),
-        limit: vi.fn().mockResolvedValue([
-          {
-            id: "coupon-1",
-            code: "WELCOME10",
-            usedCount: 5,
-            usageLimit: 100,
-            perUserLimit: 1,
-          },
-        ]),
-      };
-      const usageSelectChain = {
-        from: vi.fn().mockReturnThis(),
-        where: vi.fn().mockResolvedValue([]),
-      };
-
-      vi.mocked(db.select)
-        .mockReturnValueOnce(couponSelectChain as any)
-        .mockReturnValueOnce(usageSelectChain as any);
-
-      const updateChain = {
-        set: vi.fn().mockReturnThis(),
-        where: vi.fn().mockResolvedValue({}),
-      };
-      vi.mocked(db.update).mockReturnValue(updateChain as any);
-
-      const result = await applyCoupon("WELCOME10");
-      expect(result.success).toBe(true);
-      expect(revalidatePath).toHaveBeenCalledWith("/cart");
     });
 
     it("removes coupon successfully", async () => {

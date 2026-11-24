@@ -14,6 +14,7 @@ export async function Providers({ children }: { children: ReactNode }) {
 		...defaultInitialCartState,
 		items: cartData.items,
 		couponCode: cartData.couponCode,
+		coupon: cartData.coupon,
 	};
 	return (
 		<CartStoreProvider initialState={initialCart} isAuthenticated={isAuth}>

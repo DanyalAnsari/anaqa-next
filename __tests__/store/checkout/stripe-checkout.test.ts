@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { placeOrder } from "@/app/(store)/checkout/_lib/actions";
 import { createFakeDb } from "@/__tests__/__mocks__/fake-db";
@@ -50,6 +51,7 @@ function setup(overrides: Record<string, unknown[]> = {}) {
         stock: 5,
         sku: "SKU-M",
         variantImages: [],
+        isActive: true,
       },
     ],
     "select coupon": [
@@ -66,6 +68,7 @@ function setup(overrides: Record<string, unknown[]> = {}) {
       },
     ],
     "insert shop_order": [{ id: orderId }],
+    "update coupon": [{ id: "coupon-1" }],
     "update product_variant": [{ id: "variant-1", productId: "product-1" }],
     "update shop_order": [{ couponCode: "SAVE20", userId }],
     "select order_item": [{ productVariantId: "variant-1", quantity: 2 }],
@@ -77,11 +80,12 @@ function setup(overrides: Record<string, unknown[]> = {}) {
   return fake;
 }
 
-function submit(paymentMethod: "card" | "cod") {
+function submit(paymentMethod: "card" | "cod", expectedTotal = "276.00") {
   const formData = new FormData();
   formData.append("addressId", addressId);
   formData.append("paymentMethod", paymentMethod);
   formData.append("terms", "on");
+  formData.append("expectedTotal", expectedTotal);
   return placeOrder({ error: null }, formData);
 }
 
@@ -196,6 +200,50 @@ describe("checkout payment handling", () => {
       expect(fake.find("insert", "shop_order")).toHaveLength(1);
     },
   );
+
+  it("14: rejects a total that differs from the one shown", async () => {
+    const fake = setup();
+
+    const result = await submit("card", "200.00");
+
+    expect(result.error).toMatch(/prices changed/i);
+    expect(fake.find("insert", "shop_order")).toEqual([]);
+    expect(revalidatePath).toHaveBeenCalledWith("/checkout");
+  });
+
+  it("14: rejects an inactive product instead of dropping it", async () => {
+    const fake = setup({
+      "select cart_item": [
+        { productVariantId: "v", name: "Abaya", isActive: false, quantity: 1, stock: 5, price: "150.00" },
+      ],
+    });
+
+    const result = await submit("card");
+
+    expect(result.error).toMatch(/Abaya.*no longer available/);
+    expect(fake.find("insert", "shop_order")).toEqual([]);
+    // The join must not filter inactive products out first
+    expect(fake.find("select", "cart_item")[0].fields?.isActive).toBe(
+      "product.is_active",
+    );
+  });
+
+  it("10: fails when another order took the last coupon use", async () => {
+    const fake = setup({ "update coupon": [] });
+
+    const result = await submit("card");
+
+    expect(result.error).toMatch(/coupon/i);
+    expect(fake.find("select", "coupon")[0].locked).toBe(true);
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it("27: hides unexpected errors", async () => {
+    vi.mocked(db.transaction).mockRejectedValue(new Error("secret sql"));
+    const result = await submit("cod");
+    expect(result.error).toBeTruthy();
+    expect(result.error).not.toContain("secret");
+  });
 
   it("N19: releases nothing when there are no unpaid orders", async () => {
     const fake = setup();

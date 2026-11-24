@@ -14,6 +14,7 @@ describe("Checkout Validations", () => {
         paymentMethod: "cod",
         note: "Deliver after 5 PM",
         terms: "on",
+        expectedTotal: "287.50",
       });
       expect(result.success).toBe(true);
     });
@@ -24,6 +25,7 @@ describe("Checkout Validations", () => {
         paymentMethod: "card",
         note: "Handle with care",
         terms: "on",
+        expectedTotal: "287.50",
       });
       expect(result.success).toBe(true);
     });
@@ -42,6 +44,7 @@ describe("Checkout Validations", () => {
         addressId: "invalid-id",
         paymentMethod: "cod",
         terms: "on",
+        expectedTotal: "287.50",
       });
       expect(result.success).toBe(false);
     });

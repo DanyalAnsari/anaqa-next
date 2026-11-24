@@ -53,10 +53,11 @@ export async function cancelOrder(
 
   if (!order) return false;
 
-  await restoreStock(tx, orderId);
+  // Lock the coupon, then variants by id, as placeOrder does, to avoid deadlocks
   if (order.couponCode) {
     await releaseCoupon(tx, order.couponCode, order.userId);
   }
+  await restoreStock(tx, orderId);
   await tx
     .insert(orderStatusHistory)
     .values({ orderId, status: "cancelled", note: input.note });
@@ -71,7 +72,8 @@ async function restoreStock(tx: Transaction, orderId: string) {
       quantity: orderItem.quantity,
     })
     .from(orderItem)
-    .where(eq(orderItem.orderId, orderId));
+    .where(eq(orderItem.orderId, orderId))
+    .orderBy(orderItem.productVariantId);
 
   for (const item of items) {
     if (!item.productVariantId) continue;

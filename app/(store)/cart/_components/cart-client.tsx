@@ -24,6 +24,7 @@ import { calculateOrderTotals, SHIPPING_THRESHOLD } from "@/lib/checkout";
 import { CartItemRow } from "./cart-item-row";
 import { CouponForm } from "./coupon-form";
 import {
+  useCartDiscount,
   useCartStore,
   useCartSubtotal,
 } from "@/components/providers/cart-store-provider";
@@ -36,6 +37,7 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
   const [isClearing, startClearTransition] = useTransition();
   const items = useCartStore((s) => s.items);
   const subtotal = useCartSubtotal();
+  const discount = useCartDiscount();
   const clearItems = useCartStore((s) => s.clearItems);
 
   // Empty state
@@ -59,7 +61,7 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
     );
   }
 
-  const { shipping, tax, total } = calculateOrderTotals(subtotal);
+  const { shipping, tax, total } = calculateOrderTotals(subtotal, discount);
 
   const handleClearCart = () => {
     startClearTransition(async () => {
@@ -168,6 +170,12 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
               <span className="text-muted-foreground">VAT (15%)</span>
               <span>{formatPrice(tax)}</span>
             </div>
+            {discount > 0 && (
+              <div className="flex justify-between text-emerald-600 font-medium">
+                <span>Discount</span>
+                <span>-{formatPrice(discount)}</span>
+              </div>
+            )}
             <Separator />
             <div className="py-1">
               <CouponForm />

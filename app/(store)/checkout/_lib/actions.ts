@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/database";
@@ -23,12 +23,16 @@ import {
   checkoutFormSchema,
   orderInsertSchema,
 } from "./validations";
+import { calculateDiscount, couponTermsSchema } from "@/lib/coupons/discount";
+import { getUsableCoupon } from "@/lib/coupons/validate";
 import { cancelOrder } from "@/lib/orders/cancel";
 import { releaseUnpaidOrders } from "@/lib/orders/payment";
 import type { UserDTO } from "@/lib/auth/dto";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import {
+  ConflictError,
+  isAppError,
   ValidationError,
   UnauthorizedError,
   NotFoundError,
@@ -178,6 +182,7 @@ export async function placeOrder(
       paymentMethod: formData.get("paymentMethod"),
       note: formData.get("note") || undefined,
       terms: formData.get("terms"),
+      expectedTotal: formData.get("expectedTotal"),
     });
 
     if (!parsed.success) {
@@ -217,7 +222,7 @@ export async function placeOrder(
       // Must run before stock and coupon limits are read
       await releaseUnpaidOrders(tx, user.id);
 
-      const items = await tx
+      const cartItems = await tx
         .select({
           cartItemId: cartItem.id,
           productId: product.id,
@@ -229,23 +234,30 @@ export async function placeOrder(
           stock: productVariant.stock,
           sku: productVariant.sku,
           variantImages: productVariant.variantImages,
+          isActive: product.isActive,
         })
         .from(cartItem)
         .innerJoin(
           productVariant,
           eq(productVariant.id, cartItem.productVariantId),
         )
-        .innerJoin(
-          product,
-          and(
-            eq(product.id, productVariant.productId),
-            eq(product.isActive, true),
-          ),
-        )
+        .innerJoin(product, eq(product.id, productVariant.productId))
         .where(eq(cartItem.cartId, userCart.id));
+
+      // Same lock order as cancelOrder, to avoid deadlocks
+      const items = [...cartItems].sort((a, b) =>
+        a.productVariantId < b.productVariantId ? -1 : 1,
+      );
 
       if (!items.length) {
         throw new ValidationError("Your cart is empty");
+      }
+
+      const inactive = items.find((item) => !item.isActive);
+      if (inactive) {
+        throw new ValidationError(
+          `${inactive.name} is no longer available. Remove it to continue.`,
+        );
       }
 
       if (items.some((item) => item.quantity > item.stock)) {
@@ -257,65 +269,30 @@ export async function placeOrder(
         0,
       );
 
-      // Validate & calculate active coupon if attached to cart
-      let discountAmount = 0;
-      let appliedCoupon: typeof coupon.$inferSelect | null = null;
-
-      if (userCart.couponCode) {
-        const now = new Date();
-        const [foundCoupon] = await tx
-          .select()
-          .from(coupon)
-          .where(
-            and(
-              eq(coupon.code, userCart.couponCode),
-              eq(coupon.isActive, true),
-              lte(coupon.validFrom, now),
-              gte(coupon.validUntil, now),
-            ),
-          )
-          .limit(1);
-
-        if (foundCoupon && foundCoupon.usedCount < foundCoupon.usageLimit) {
-          const minPurchase = foundCoupon.minimumPurchase
-            ? Number(foundCoupon.minimumPurchase)
-            : 0;
-
-          if (subtotal >= minPurchase) {
-            const userUsages = await tx
-              .select({ id: couponUsage.id })
-              .from(couponUsage)
-              .where(
-                and(
-                  eq(couponUsage.couponId, foundCoupon.id),
-                  eq(couponUsage.userId, user.id),
-                ),
-              );
-
-            if (userUsages.length < foundCoupon.perUserLimit) {
-              appliedCoupon = foundCoupon;
-              if (foundCoupon.discountType === "percentage") {
-                const rawDiscount = (subtotal * Number(foundCoupon.discountValue)) / 100;
-                const maxDiscount = foundCoupon.maximumDiscount
-                  ? Number(foundCoupon.maximumDiscount)
-                  : Infinity;
-                discountAmount = Math.min(rawDiscount, maxDiscount, subtotal);
-              } else {
-                // fixed amount
-                discountAmount = Math.min(Number(foundCoupon.discountValue), subtotal);
-              }
-            }
-          }
-        }
-      }
-
-      if (userCart.couponCode && !appliedCoupon) {
+      const appliedCoupon = userCart.couponCode
+        ? await getUsableCoupon(tx, {
+            code: userCart.couponCode,
+            userId: user.id,
+            lock: true,
+          })
+        : null;
+      const discountAmount = calculateDiscount(
+        appliedCoupon && couponTermsSchema.parse(appliedCoupon),
+        subtotal,
+      );
+      if (appliedCoupon && discountAmount === 0) {
         throw new ValidationError(
           "Your coupon can't be used for this order. Remove it to continue.",
         );
       }
 
       const { shipping, tax, total } = calculateOrderTotals(subtotal, discountAmount);
+
+      if (total.toFixed(2) !== parsed.data.expectedTotal) {
+        throw new ConflictError(
+          "Prices changed. Please review the new total and try again.",
+        );
+      }
 
       const orderNumber = `ORD-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 
@@ -359,10 +336,19 @@ export async function placeOrder(
           userId: user.id,
         });
 
-        await tx
+        const [counted] = await tx
           .update(coupon)
           .set({ usedCount: sql`${coupon.usedCount} + 1` })
-          .where(eq(coupon.id, appliedCoupon.id));
+          .where(
+            and(
+              eq(coupon.id, appliedCoupon.id),
+              lt(coupon.usedCount, coupon.usageLimit),
+            ),
+          )
+          .returning({ id: coupon.id });
+        if (!counted) {
+          throw new ValidationError("This coupon has reached its usage limit");
+        }
       }
 
       await tx.insert(orderItem).values(
@@ -400,7 +386,9 @@ export async function placeOrder(
           .returning({ id: productVariant.id });
 
         if (!updated) {
-          throw new Error("One or more items became unavailable during checkout");
+          throw new ValidationError(
+            "One or more items became unavailable during checkout",
+          );
         }
 
         await tx
@@ -487,10 +475,13 @@ export async function placeOrder(
       // Next.js redirect internal throw
       throw error;
     }
+    if (isAppError(error)) {
+      // Show the customer the current prices
+      if (error instanceof ConflictError) revalidatePath("/checkout");
+      return { error: error.message };
+    }
     console.error("Checkout error:", error);
-    return {
-      error: error instanceof Error ? error.message : "Unable to place order",
-    };
+    return { error: "Unable to place order. Please try again." };
   }
 
   revalidatePath("/", "layout");

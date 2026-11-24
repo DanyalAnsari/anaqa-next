@@ -4,11 +4,22 @@ import { cache } from "react";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/database";
 import { cart, cartItem, product, productVariant } from "@/database/schemas";
+import { getUsableCoupon } from "@/lib/coupons/validate";
+import { isAppError } from "@/lib/errors";
 import {
   serializeCart,
   type CartDTO,
   type CartItemDTO,
 } from "./dto";
+
+async function findUsableCoupon(userId: string, code: string) {
+  try {
+    return await getUsableCoupon(db, { code, userId });
+  } catch (error) {
+    if (isAppError(error)) return null;
+    throw error;
+  }
+}
 
 export const getCartData = cache(async (userId?: string): Promise<CartDTO> => {
   if (!userId) {
@@ -43,7 +54,7 @@ export const getCartData = cache(async (userId?: string): Promise<CartDTO> => {
       sku: productVariant.sku,
       size: cartItem.size,
       quantity: cartItem.quantity,
-      price: cartItem.price,
+      price: product.price,
       productName: product.name,
       productSlug: product.slug,
       productIsActive: product.isActive,
@@ -85,6 +96,9 @@ export const getCartData = cache(async (userId?: string): Promise<CartDTO> => {
     id: userCart.id,
     items,
     couponCode: userCart.couponCode,
+    coupon: userCart.couponCode
+      ? await findUsableCoupon(userId, userCart.couponCode)
+      : null,
     itemCount,
     subtotal,
   });

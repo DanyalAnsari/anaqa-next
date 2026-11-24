@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createSelectSchema } from "drizzle-zod";
 import { cart, cartItem } from "@/database/schemas";
+import { couponTermsSchema } from "@/lib/coupons/discount";
 
 export const cartBaseSchema = createSelectSchema(cart);
 export const cartItemBaseSchema = createSelectSchema(cartItem);
@@ -30,6 +31,7 @@ export const cartDtoSchema = z.object({
   id: z.uuid().optional(),
   items: z.array(cartItemDtoSchema),
   couponCode: z.string().nullable().default(null),
+  coupon: couponTermsSchema.nullable().default(null),
   itemCount: z.coerce.number().int().default(0),
   subtotal: z.coerce.number().default(0),
 });

@@ -8,6 +8,7 @@ import {
   useEffect,
 } from "react";
 import { useStore } from "zustand";
+import { calculateDiscount } from "@/lib/coupons/discount";
 import {
   CartState,
   CartStore,
@@ -81,6 +82,12 @@ export const useCartSubtotal = () =>
   useCartStore((s) =>
     s.items.reduce((sum, i) => sum + i.price * i.quantity, 0),
   );
+
+export const useCartDiscount = () => {
+  const subtotal = useCartSubtotal();
+  const coupon = useCartStore((s) => s.coupon);
+  return calculateDiscount(coupon, subtotal);
+};
 
 export const useIsItemInCart = (itemId: string) =>
   useCartStore((s) => s.items.some((i) => i.id === itemId));

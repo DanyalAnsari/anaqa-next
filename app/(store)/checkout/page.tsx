@@ -3,12 +3,13 @@ import { CheckoutForm } from "./_components/checkout-form";
 import { getCheckoutData } from "./_lib/queries";
 import { requireUserSession } from "@/lib/auth/server";
 import { calculateOrderTotals } from "@/lib/checkout";
+import { calculateDiscount } from "@/lib/coupons/discount";
 import { ShinyText } from "@/components/ui/shiny-text";
 
 export default async function CheckoutPage() {
   const session = await requireUserSession("/auth/sign-in?callbackUrl=/checkout");
 
-  const { cartData, addresses, appliedCoupon } = await getCheckoutData(session.user.id);
+  const { cartData, addresses } = await getCheckoutData(session.user.id);
   if (!cartData.items.length) redirect("/cart");
   if (!addresses.length) redirect("/account/addresses");
 
@@ -17,20 +18,7 @@ export default async function CheckoutPage() {
     0,
   );
 
-  let discount = 0;
-  if (appliedCoupon) {
-    const minPurchase = appliedCoupon.minimumPurchase ? Number(appliedCoupon.minimumPurchase) : 0;
-    if (subtotal >= minPurchase) {
-      if (appliedCoupon.discountType === "percentage") {
-        const rawDiscount = (subtotal * Number(appliedCoupon.discountValue)) / 100;
-        const maxDiscount = appliedCoupon.maximumDiscount ? Number(appliedCoupon.maximumDiscount) : Infinity;
-        discount = Math.min(rawDiscount, maxDiscount, subtotal);
-      } else {
-        discount = Math.min(Number(appliedCoupon.discountValue), subtotal);
-      }
-    }
-  }
-
+  const discount = calculateDiscount(cartData.coupon, subtotal);
   const { shipping, tax, total } = calculateOrderTotals(subtotal, discount);
 
   return (
@@ -51,7 +39,7 @@ export default async function CheckoutPage() {
         items={cartData.items}
         subtotal={subtotal}
         discount={discount}
-        couponCode={appliedCoupon?.code ?? null}
+        couponCode={cartData.couponCode}
         shipping={shipping}
         tax={tax}
         total={total}

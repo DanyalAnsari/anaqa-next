@@ -84,6 +84,7 @@ export function CheckoutForm({
       action={action}
       className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]"
     >
+      <input type="hidden" name="expectedTotal" value={total.toFixed(2)} />
       <div className="flex flex-col gap-6">
         {wasCanceled && (
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">

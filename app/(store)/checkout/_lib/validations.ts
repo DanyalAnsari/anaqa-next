@@ -10,6 +10,8 @@ export const checkoutFormSchema = z.object({
   paymentMethod: z.enum(["card", "cod"]),
   note: z.string().trim().max(500).optional(),
   terms: z.literal("on"),
+  /** Total the customer saw; only compared, never charged. */
+  expectedTotal: z.string().regex(/^\d+\.\d{2}$/, "Invalid order total"),
 });
 
 export type CheckoutFormInput = z.infer<typeof checkoutFormSchema>;

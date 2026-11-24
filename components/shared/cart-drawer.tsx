@@ -16,6 +16,7 @@ import { calculateOrderTotals } from "@/lib/checkout";
 import { CartItemRow } from "@/app/(store)/cart/_components/cart-item-row";
 import { CouponForm } from "@/app/(store)/cart/_components/coupon-form";
 import {
+  useCartDiscount,
   useCartItemsCount,
   useCartStore,
   useCartSubtotal,
@@ -35,7 +36,8 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
 
   const itemCount = useCartItemsCount();
   const subtotal = useCartSubtotal();
-  const { shipping, total } = calculateOrderTotals(subtotal);
+  const discount = useCartDiscount();
+  const { shipping, total } = calculateOrderTotals(subtotal, discount);
 
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
@@ -88,6 +90,12 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
                     )}
                   </span>
                 </div>
+                {discount > 0 && (
+                  <div className="flex justify-between text-emerald-600 font-medium">
+                    <span>Discount</span>
+                    <span>-{formatPrice(discount)}</span>
+                  </div>
+                )}
                 <Separator />
                 <div className="py-0.5">
                   <CouponForm variant="drawer" />

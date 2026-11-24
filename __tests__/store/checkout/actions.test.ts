@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { placeOrder } from "@/app/(store)/checkout/_lib/actions";
 import { getCurrentUser } from "@/lib/auth/dal";
+import { getUsableCoupon } from "@/lib/coupons/validate";
 import { db } from "@/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -19,6 +20,11 @@ vi.mock("@/database", () => {
   mockDb.transaction = vi.fn(async (callback) => callback(mockDb));
   return { db: mockDb };
 });
+
+vi.mock("@/lib/coupons/validate", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/coupons/validate")>()),
+  getUsableCoupon: vi.fn(),
+}));
 
 vi.mock("@/lib/orders/payment", () => ({
   releaseUnpaidOrders: vi.fn(),
@@ -72,6 +78,7 @@ describe("Store Checkout Server Actions", () => {
     formData.append("addressId", mockAddressId);
     formData.append("paymentMethod", "cod");
     formData.append("terms", "on");
+    formData.append("expectedTotal", "0.00");
 
     const result = await placeOrder({ error: null }, formData);
     expect(result.error).toMatch(/sign in/i);
@@ -102,6 +109,7 @@ describe("Store Checkout Server Actions", () => {
     formData.append("addressId", mockAddressId);
     formData.append("paymentMethod", "cod");
     formData.append("terms", "on");
+    formData.append("expectedTotal", "0.00");
 
     const result = await placeOrder({ error: null }, formData);
     expect(result.error).toMatch(/unavailable/i);
@@ -145,6 +153,7 @@ describe("Store Checkout Server Actions", () => {
         price: "250.00",
         name: "Emerald Silk Abaya",
         stock: 5,
+        isActive: true,
         sku: "ANA-EM-M",
       },
     ];
@@ -194,6 +203,7 @@ describe("Store Checkout Server Actions", () => {
     formData.append("addressId", mockAddressId);
     formData.append("paymentMethod", "cod");
     formData.append("terms", "on");
+    formData.append("expectedTotal", "287.50");
 
     await placeOrder({ error: null }, formData);
 
@@ -247,6 +257,7 @@ describe("Store Checkout Server Actions", () => {
         price: "150.00", // Subtotal 300
         name: "Emerald Silk Abaya",
         stock: 5,
+        isActive: true,
         sku: "ANA-EM-M",
         variantImages: [{ image_path: "/products/emerald-front.jpg", primary: true }],
       },
@@ -294,7 +305,7 @@ describe("Store Checkout Server Actions", () => {
       })),
     };
 
-    // Sequence: 1) address, 2) cart, 3) cart items, 4) coupon lookup, 5) coupon usage check
+    // Sequence: 1) address, 2) cart, 3) cart items
     mockTx.select
       .mockReturnValueOnce({
         from: vi.fn().mockReturnThis(),
@@ -310,16 +321,8 @@ describe("Store Checkout Server Actions", () => {
         from: vi.fn().mockReturnThis(),
         innerJoin: vi.fn().mockReturnThis(),
         where: vi.fn().mockResolvedValue(mockCartItems),
-      })
-      .mockReturnValueOnce({
-        from: vi.fn().mockReturnThis(),
-        where: vi.fn().mockReturnThis(),
-        limit: vi.fn().mockResolvedValue([mockCoupon]),
-      })
-      .mockReturnValueOnce({
-        from: vi.fn().mockReturnThis(),
-        where: vi.fn().mockResolvedValue([]), // 0 prior usages
       });
+    vi.mocked(getUsableCoupon).mockResolvedValue(mockCoupon as any);
 
     vi.mocked(db.transaction).mockImplementation(async (cb: any) => cb(mockTx));
 
@@ -327,6 +330,7 @@ describe("Store Checkout Server Actions", () => {
     formData.append("addressId", mockAddressId);
     formData.append("paymentMethod", "cod");
     formData.append("terms", "on");
+    formData.append("expectedTotal", "276.00");
 
     await placeOrder({ error: null }, formData);
 
@@ -381,6 +385,7 @@ describe("Store Checkout Server Actions", () => {
         price: "250.00",
         name: "Emerald Silk Abaya",
         stock: 5,
+        isActive: true,
         sku: "ANA-EM-M",
       },
     ];
@@ -429,6 +434,7 @@ describe("Store Checkout Server Actions", () => {
     formData.append("addressId", mockAddressId);
     formData.append("paymentMethod", "card");
     formData.append("terms", "on");
+    formData.append("expectedTotal", "287.50");
 
     await placeOrder({ error: null }, formData);
 

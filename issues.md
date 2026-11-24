@@ -111,14 +111,14 @@ Do these together; they depend on each other and on the Batch 1 helper.
   - Tests: signed-in + empty server cart + old local items = empty cart; guest cart + sign-in = synced once.
 - [x] **N5. Opening an old confirmation page empties the current cart** (`app/(store)/checkout/[orderId]/_components/copy-order-number.tsx`).
   - Fix: remove `clearItems()` there. On the page, load `getCartData(session.user.id)` and pass it to a small client component that calls `setItems` and `setCouponCode`. Never clear the database cart from this page.
-- [ ] **10. Coupons are inconsistent.**
+- [x] **10. Coupons are inconsistent.**
   - Put the discount calculation and eligibility checks in one shared function; use it in `applyCoupon`, the checkout preview and `placeOrder`.
   - `applyCoupon` must check the minimum purchase and return an error if no cart row was updated.
   - Cart and drawer totals must include the discount.
   - Guests must see "Sign in to use a coupon", not "Applied".
   - In `placeOrder`, increase `usedCount` with a `WHERE usedCount < usageLimit` and `.returning()`; if no row returns, fail the order. Lock the coupon row (`.for("update")`) before counting per-user usage.
   - Done in Batch 2: `placeOrder` returns an error if a saved coupon is no longer valid.
-- [ ] **14. Order total can differ from what was shown.** The cart uses the saved price and the order uses the live price; inactive products are silently dropped.
+- [x] **14. Order total can differ from what was shown.** The cart uses the saved price and the order uses the live price; inactive products are silently dropped.
   - Fix: show live `product.price` in `getCartData`. In `placeOrder`, return an error if any cart item is inactive. Submit the total the user saw as a hidden field and return "Prices changed, please review" if it differs from the server total. Never use the submitted value for charging.
 
 ## Batch 4: Security
@@ -135,13 +135,13 @@ Read the `better-auth` skills in `.agents/skills/` first.
 - [ ] **N14.** `lib/stripe.ts`: when `STRIPE_SECRET_KEY` is missing in production, fail clearly at first use instead of using the dummy key. `pnpm build` must still work without it.
 - [ ] **18. Redirects are swallowed.** `requireAdmin` and `requireUserSession` run inside `try/catch` in account and admin actions.
   - Fix: `unstable_rethrow(error)` from `next/navigation` as the first line of each such `catch`. Check every `_lib/actions.ts` under `app/account` and `app/admin`. If tests mock `next/navigation`, add it to the mock.
-- [ ] **27. Raw errors shown to users.** In `placeOrder` and other actions, show messages only from `AppError`; log the rest and return a generic message. Change deliberate user-facing `throw new Error(...)` to the right `AppError` class.
+- [ ] **27. Raw errors shown to users.** (`placeOrder` is done; do not change it.) In `placeOrder` and other actions, show messages only from `AppError`; log the rest and return a generic message. Change deliberate user-facing `throw new Error(...)` to the right `AppError` class.
 
 ## Batch 5: Admin and uploads
 
-- [ ] **N7. Editing a product overwrites live stock** (`app/admin/products/[id]/edit/_lib/actions.ts`).
-  - Fix: the form submits the stock it originally loaded. Inside the transaction, lock the variants; if current stock differs from the loaded value, return "Stock changed, reload and try again" instead of saving. Then recalculate `product.totalStock` from the saved variants.
-- [ ] **N11 / 5. Reusing or swapping a SKU between sizes fails.**
+- [x] **N7. Editing a product overwrites live stock** (`app/admin/products/[id]/edit/_lib/actions.ts`).
+  - Fix: the form submits the stock it originally loaded. Inside the transaction, lock the variants; keep the live stock where the admin did not edit it; if they edited a stock that also changed, return "Stock changed, reload and try again" instead of saving. Then recalculate `product.totalStock` from the saved variants.
+- [x] **N11 / 5. Reusing or swapping a SKU between sizes fails.**
   - Fix: delete removed sizes first, then set temporary unique SKUs on kept variants whose SKU changes, then write the final SKUs, then insert new sizes.
 - [ ] **N10.** `uploadAvatar` deletes the old avatar too early. Order must be: save the new file, update the user, then delete the old file. If the update fails, delete only the new file. Image processing errors must return a friendly message.
 - [ ] **N16 / 15.** `next.config.ts`: set `bodySizeLimit` to `"6mb"`.

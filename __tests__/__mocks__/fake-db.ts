@@ -1,4 +1,4 @@
-import { getTableName, type SQL, type Table } from "drizzle-orm";
+import { getTableName, is, Column, type SQL, type Table } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 
 export type Query = {
@@ -7,6 +7,8 @@ export type Query = {
   values?: Record<string, unknown>;
   where?: { sql: string; params: unknown[] };
   locked?: boolean;
+  /** Selected columns as "table.column". */
+  fields?: Record<string, string>;
 };
 
 const dialect = new PgDialect();
@@ -49,7 +51,18 @@ export function createFakeDb(rows: Record<string, unknown[]>) {
     return chain;
   };
   const client = {
-    select: () => start("select"),
+    select: (selection: Record<string, unknown> = {}) => {
+      const chain = start("select");
+      queries[queries.length - 1].fields = Object.fromEntries(
+        Object.entries(selection).map(([key, column]) => [
+          key,
+          is(column, Column)
+            ? `${getTableName(column.table)}.${column.name}`
+            : "",
+        ]),
+      );
+      return chain;
+    },
     update: (t: Table) => start("update", t),
     insert: (t: Table) => start("insert", t),
     delete: (t: Table) => start("delete", t),
