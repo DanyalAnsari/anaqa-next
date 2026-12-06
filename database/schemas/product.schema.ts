@@ -105,32 +105,6 @@ export type Product = typeof product.$inferSelect;
 export type NewProduct = typeof product.$inferInsert;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Product Images (Normalized Table)
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const productImage = pgTable(
-  "product_image",
-  {
-    ...primaryId,
-    productId: uuid("product_id")
-      .notNull()
-      .references(() => product.id, { onDelete: "cascade" }),
-    filePath: text("file_path").notNull(),
-    altText: text("alt_text"),
-    position: integer("position").notNull().default(0),
-    isPrimary: boolean("is_primary").notNull().default(false),
-    ...timestamps,
-  },
-  (t) => [
-    index("product_image_product_idx").on(t.productId),
-    index("product_image_product_position_idx").on(t.productId, t.position),
-  ],
-);
-
-export type ProductImage = typeof productImage.$inferSelect;
-export type NewProductImage = typeof productImage.$inferInsert;
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Product Variants  (one row per size per product)
 // ─────────────────────────────────────────────────────────────────────────────
 

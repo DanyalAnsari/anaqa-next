@@ -20,4 +20,5 @@ export * from "./review.schema";
 export * from "./wishlist.schema";
 export * from "./waitlist.schema";
 export * from "./newsletter.schema";
+export * from "./contact.schema";
 export * from "./relations";

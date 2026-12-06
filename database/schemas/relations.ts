@@ -8,7 +8,6 @@ import {
   category,
   collection,
   product,
-  productImage,
   productVariant,
 } from "./product.schema";
 import { review } from "./review.schema";
@@ -76,22 +75,12 @@ export const productRelations = relations(product, ({ one, many }) => ({
     fields: [product.collectionId],
     references: [collection.id],
   }),
-  images: many(productImage),
   variants: many(productVariant),
   reviews: many(review),
   wishlistEntries: many(wishlist),
   cartItems: many(cartItem),
   orderItems: many(orderItem),
   waitlistEntries: many(waitlist),
-}));
-
-// ─── Product Image ────────────────────────────────────────────────────────────
-
-export const productImageRelations = relations(productImage, ({ one }) => ({
-  product: one(product, {
-    fields: [productImage.productId],
-    references: [product.id],
-  }),
 }));
 
 // ─── Product Variant ──────────────────────────────────────────────────────────

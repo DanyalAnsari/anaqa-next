@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { NewShopOrder } from "../schemas/order.schema";
-import type { NewProductImage, NewProductVariant } from "../schemas/product.schema";
+import type { NewProductVariant } from "../schemas/product.schema";
 import type { NewAddress } from "../schemas/address.schema";
 import type { NewReview } from "../schemas/review.schema";
 import type { NewCartItem } from "../schemas/cart.schema";
@@ -606,51 +606,6 @@ export const seedProductVariants: NewProductVariant[] = [
     { folder: "products", name: "underscarf-1" },
     { folder: "products", name: "underscarf-2" },
   ]),
-];
-
-// ── Product Images (Normalized) ─────────────────────────────────────────────
-
-export const seedProductImages: NewProductImage[] = [
-  // Silk Abaya
-  { productId: ID.product.silkAbaya, filePath: "/products/silk-abaya-1.jpg", altText: "Silk Blend Abaya - Front", position: 0, isPrimary: true },
-  { productId: ID.product.silkAbaya, filePath: "/products/silk-abaya-m.jpg", altText: "Silk Blend Abaya - Detail", position: 1, isPrimary: false },
-  { productId: ID.product.silkAbaya, filePath: "/products/silk-abaya-2.jpg", altText: "Silk Blend Abaya - Back", position: 2, isPrimary: false },
-
-  // Crepe Abaya
-  { productId: ID.product.crepeAbaya, filePath: "/products/crepe-abaya-1.jpg", altText: "Open-Front Crepe Abaya - Front", position: 0, isPrimary: true },
-  { productId: ID.product.crepeAbaya, filePath: "/products/crepe-abaya-2.jpg", altText: "Open-Front Crepe Abaya - Detail", position: 1, isPrimary: false },
-
-  // Cotton Hijab
-  { productId: ID.product.cottonHijab, filePath: "/products/cotton-hijab-1.jpg", altText: "Everyday Cotton Hijab - Front", position: 0, isPrimary: true },
-  { productId: ID.product.cottonHijab, filePath: "/products/cotton-hijab-2.jpg", altText: "Everyday Cotton Hijab - Texture", position: 1, isPrimary: false },
-
-  // Jersey Hijab
-  { productId: ID.product.jerseyHijab, filePath: "/products/jersey-hijab-1.jpg", altText: "Premium Jersey Hijab - Front", position: 0, isPrimary: true },
-  { productId: ID.product.jerseyHijab, filePath: "/products/jersey-hijab-2.jpg", altText: "Premium Jersey Hijab - Drape", position: 1, isPrimary: false },
-
-  // Maxi Dress
-  { productId: ID.product.maxiDress, filePath: "/products/maxi-dress-1.jpg", altText: "Flowy Maxi Dress - Front", position: 0, isPrimary: true },
-  { productId: ID.product.maxiDress, filePath: "/products/maxi-dress-2.jpg", altText: "Flowy Maxi Dress - Movement", position: 1, isPrimary: false },
-
-  // Chiffon Dress
-  { productId: ID.product.chiffonDress, filePath: "/products/chiffon-dress-1.jpg", altText: "Chiffon Evening Dress - Front", position: 0, isPrimary: true },
-  { productId: ID.product.chiffonDress, filePath: "/products/chiffon-dress-2.jpg", altText: "Chiffon Evening Dress - Detail", position: 1, isPrimary: false },
-
-  // Blazer
-  { productId: ID.product.blazer, filePath: "/products/blazer-1.jpg", altText: "Tailored Modest Blazer - Front", position: 0, isPrimary: true },
-  { productId: ID.product.blazer, filePath: "/products/blazer-2.jpg", altText: "Tailored Modest Blazer - Cut", position: 1, isPrimary: false },
-
-  // Midi Skirt
-  { productId: ID.product.midiSkirt, filePath: "/products/midi-skirt-1.jpg", altText: "Pleated Midi Skirt - Front", position: 0, isPrimary: true },
-  { productId: ID.product.midiSkirt, filePath: "/products/midi-skirt-2.jpg", altText: "Pleated Midi Skirt - Pleat Detail", position: 1, isPrimary: false },
-
-  // Linen Trousers
-  { productId: ID.product.linenTrousers, filePath: "/products/linen-trousers-1.jpg", altText: "Wide-Leg Linen Trousers - Front", position: 0, isPrimary: true },
-  { productId: ID.product.linenTrousers, filePath: "/products/linen-trousers-2.jpg", altText: "Wide-Leg Linen Trousers - Texture", position: 1, isPrimary: false },
-
-  // Underscarf Set
-  { productId: ID.product.underscarfSet, filePath: "/products/underscarf-1.jpg", altText: "Modal Underscarf Set - Overview", position: 0, isPrimary: true },
-  { productId: ID.product.underscarfSet, filePath: "/products/underscarf-2.jpg", altText: "Modal Underscarf Set - Colors", position: 1, isPrimary: false },
 ];
 
 // ── Coupons ─────────────────────────────────────────────────────────────────

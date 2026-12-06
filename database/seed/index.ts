@@ -13,7 +13,6 @@ import {
   seedCategories,
   seedCollections,
   seedProducts,
-  seedProductImages,
   seedProductVariants,
   seedCoupons,
   seedNewsletters,
@@ -170,12 +169,6 @@ async function seed() {
   console.log("👗  Inserting products…");
   await db.insert(schema.product).values(seedProducts);
   console.log(`✅  ${seedProducts.length} products inserted`);
-
-  // ── 8b. Product Images ───────────────────────────────────────────────────
-
-  console.log("🖼   Inserting product images…");
-  await db.insert(schema.productImage).values(seedProductImages);
-  console.log(`✅  ${seedProductImages.length} product images inserted`);
 
   // ── 9. Product Variants ──────────────────────────────────────────────────
 

@@ -1,5 +1,7 @@
 "use server";
 
+import { db } from "@/database";
+import { contactMessage } from "@/database/schemas";
 import { contactFormSchema, type ContactFormInput } from "./validations";
 import type { ActionResult } from "@/types";
 import { isAppError, ValidationError } from "@/lib/errors";
@@ -15,8 +17,7 @@ export async function submitContactForm(
       );
     }
 
-    // Process contact submission (logging / email integration)
-    console.info("Contact form received from:", parsed.data.email, "Subject:", parsed.data.subject);
+    await db.insert(contactMessage).values(parsed.data);
 
     return { success: true };
   } catch (error) {

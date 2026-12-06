@@ -1,6 +1,14 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { contactFormSchema } from "@/app/(store)/contact/_lib/validations";
 import { submitContactForm } from "@/app/(store)/contact/_lib/actions";
+
+vi.mock("@/database", () => ({
+  db: {
+    insert: vi.fn().mockReturnValue({
+      values: vi.fn().mockResolvedValue(undefined),
+    }),
+  },
+}));
 
 describe("Contact Feature Tests", () => {
   describe("contactFormSchema", () => {
