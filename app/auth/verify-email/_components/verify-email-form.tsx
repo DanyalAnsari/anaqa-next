@@ -39,7 +39,6 @@ export function VerifyEmailForm() {
   });
   const router = useRouter();
   const syncCart = useCartStore((s) => s.syncWithDb, async () => ({ success: true }));
-  const hasSentRef = useRef(false);
 
   const [otp, setOtp] = useState("");
   const [verifyState, setVerifyState] = useState<VerifyState>("waiting");
@@ -63,19 +62,6 @@ export function VerifyEmailForm() {
       });
     }, 1000);
   }
-
-  // Auto-send OTP when the page mounts (if we have an email)
-  useEffect(() => {
-    if (!pendingEmail || hasSentRef.current) return;
-    hasSentRef.current = true;
-
-    authClient.emailOtp
-      .sendVerificationOtp({ email: pendingEmail, type: "email-verification" })
-      .then(({ error }) => {
-        if (error) toast.error(error.message ?? "Failed to send code");
-        else startCooldown();
-      });
-  }, [pendingEmail]);
 
   // Cleanup timer on unmount
   useEffect(() => {

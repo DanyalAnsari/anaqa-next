@@ -89,7 +89,7 @@ export async function deletePublicFile(publicUrl: string): Promise<void> {
   const fullPath = path.resolve(PUBLIC_ROOT, `.${normalized}`);
 
   // Prevent directory traversal outside of PUBLIC_ROOT
-  if (!fullPath.startsWith(PUBLIC_ROOT)) {
+  if (!fullPath.startsWith(PUBLIC_ROOT + path.sep)) {
     console.warn("Attempted path traversal deletion:", publicUrl);
     return;
   }

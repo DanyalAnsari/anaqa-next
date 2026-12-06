@@ -73,3 +73,14 @@ export class ValidationError extends AppError {
 export function isAppError(error: unknown): error is AppError {
 	return error instanceof AppError;
 }
+
+export function handleActionError(
+	error: unknown,
+	fallbackMessage: string,
+): { success: false; error: string } {
+	if (isAppError(error)) {
+		return { success: false, error: error.message };
+	}
+	console.error(`${fallbackMessage}:`, error);
+	return { success: false, error: fallbackMessage };
+}

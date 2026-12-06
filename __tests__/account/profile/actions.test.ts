@@ -36,7 +36,7 @@ describe("Profile Server Actions", () => {
     email: "test@example.com",
     name: "Test User",
     emailVerified: true,
-    image: "/avatars/old-avatar.jpg",
+    image: "/avatars/user-123-old-avatar.jpg",
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -107,7 +107,7 @@ describe("Profile Server Actions", () => {
       const result = await uploadAvatar(formData);
 
       expect(result.success).toBe(true);
-      expect(deletePublicFile).toHaveBeenCalledWith("/avatars/old-avatar.jpg");
+      expect(deletePublicFile).toHaveBeenCalledWith("/avatars/user-123-old-avatar.jpg");
       expect(saveOptimizedImage).toHaveBeenCalledWith(
         expect.any(Buffer),
         "avatars",
@@ -167,7 +167,7 @@ describe("Profile Server Actions", () => {
       const result = await deleteAvatar();
 
       expect(result.success).toBe(true);
-      expect(deletePublicFile).toHaveBeenCalledWith("/avatars/old-avatar.jpg");
+      expect(deletePublicFile).toHaveBeenCalledWith("/avatars/user-123-old-avatar.jpg");
       expect(auth.api.updateUser).toHaveBeenCalledWith({
         headers: expect.any(Headers),
         body: {
@@ -180,14 +180,14 @@ describe("Profile Server Actions", () => {
 
     it("handles error gracefully when deleteAvatar fails", async () => {
       vi.mocked(requireUserSession).mockRejectedValue(
-        new Error("Unauthorized access"),
+        new Error("Unexpected session error"),
       );
 
       const result = await deleteAvatar();
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error).toBe("Unauthorized access");
+        expect(result.error).toBe("Failed to delete avatar");
       }
     });
   });

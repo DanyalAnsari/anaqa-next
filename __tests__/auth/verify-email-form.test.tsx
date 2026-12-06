@@ -45,13 +45,18 @@ describe("VerifyEmailForm Component", () => {
     ).toBeInTheDocument();
   });
 
-  it("sends initial OTP on mount when pending email exists", async () => {
+  it("does not auto-send OTP on mount when pending email exists, and sends on manual resend", async () => {
+    const user = userEvent.setup();
     sessionStorage.setItem("pendingVerificationEmail", "verify@example.com");
     vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue(
       {} as any,
     );
 
     render(<VerifyEmailForm />);
+
+    expect(authClient.emailOtp.sendVerificationOtp).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: /resend code/i }));
 
     await waitFor(() => {
       expect(authClient.emailOtp.sendVerificationOtp).toHaveBeenCalledWith({

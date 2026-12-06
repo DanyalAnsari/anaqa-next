@@ -40,7 +40,19 @@ export function DangerZone() {
             router.push("/auth/sign-in");
             router.refresh();
           },
-          onError: (ctx) => {
+          onError: async (ctx) => {
+            if (ctx.error.code === "SESSION_EXPIRED") {
+              toast.error(
+                ctx.error.message ||
+                  "Please sign in again to delete your account.",
+              );
+              setOpen(false);
+              setIsDeleting(false);
+              await authClient.signOut().catch(() => undefined);
+              router.push("/auth/sign-in?callbackUrl=/account/profile");
+              router.refresh();
+              return;
+            }
             toast.error(ctx.error.message || "Failed to delete account");
             setIsDeleting(false);
           },

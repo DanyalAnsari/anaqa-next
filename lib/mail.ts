@@ -34,12 +34,15 @@ const sendMail = async ({ to, subject, react }: SendMailOptions) => {
   const from = process.env.EMAIL_FROM ?? "Anāqa <noreply@anaqa.com>";
 
   try {
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from,
       to,
       subject,
       react,
     });
+    if (error) {
+      console.error(`Failed to send email to ${to}:`, error);
+    }
   } catch (error) {
     console.error(`Failed to send email to ${to}:`, error);
   }

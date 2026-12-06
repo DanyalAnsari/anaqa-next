@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { admin, emailOTP } from "better-auth/plugins";
@@ -6,6 +7,10 @@ import { db } from "@/database";
 import { eq } from "drizzle-orm";
 import { roles } from "@/lib/auth/roles";
 import * as schema from "@/database/schemas";
+import { recalculateProductRating } from "@/lib/reviews/recalculate";
+import { revalidateTag } from "next/cache";
+import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate";
+import { CACHE_TAGS } from "@/lib/cache/tags";
 import {
   sendPasswordChangedEmail,
   sendPasswordResetEmail,
@@ -60,9 +65,19 @@ export const auth = betterAuth({
           await db
             .delete(schema.waitlist)
             .where(eq(schema.waitlist.userId, user.id));
-          await db
+          const deletedReviews = await db
             .delete(schema.review)
-            .where(eq(schema.review.userId, user.id));
+            .where(eq(schema.review.userId, user.id))
+            .returning({ productId: schema.review.productId });
+
+          const affectedProductIds = Array.from(
+            new Set(deletedReviews.map((r) => r.productId)),
+          );
+          for (const productId of affectedProductIds) {
+            await recalculateProductRating(productId);
+            revalidateTag(CACHE_TAGS.productReviews(productId), "max");
+          }
+          if (affectedProductIds.length > 0) revalidateStorefrontCatalog();
 
           // Return false to prevent physical DELETE FROM "user" (preserves FK constraints on shopOrder)
           return false;
@@ -89,13 +104,15 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
-      sendPasswordResetEmail({
-        user,
-        url,
+      after(async () => {
+        await sendPasswordResetEmail({
+          user,
+          url,
+        });
       });
     },
     onPasswordReset: async ({ user }) => {
-      sendPasswordChangedEmail(user.email, user.name.split(" ")[0]);
+      await sendPasswordChangedEmail(user.email, user.name.split(" ")[0]);
     },
   },
   emailVerification: {
@@ -116,7 +133,7 @@ export const auth = betterAuth({
       overrideDefaultEmailVerification: true,
       async sendVerificationOTP({ email, otp, type }) {
         if (type === "email-verification") {
-          sendVerificationOtp(email, otp);
+          await sendVerificationOtp(email, otp);
         }
       },
     }),

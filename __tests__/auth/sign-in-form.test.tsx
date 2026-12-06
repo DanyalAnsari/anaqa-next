@@ -83,7 +83,7 @@ describe("SignInForm Component", () => {
     });
   });
 
-  it("handles unverified email error by requesting OTP and routing to verify-email", async () => {
+  it("handles unverified email error by routing to verify-email without duplicate client OTP send", async () => {
     const user = userEvent.setup();
     vi.mocked(authClient.signIn.email).mockResolvedValue({
       data: null,
@@ -94,9 +94,6 @@ describe("SignInForm Component", () => {
         statusText: "Forbidden",
       },
     });
-    vi.mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue(
-      {} as any,
-    );
 
     render(<SignInForm />);
 
@@ -108,15 +105,12 @@ describe("SignInForm Component", () => {
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
     await waitFor(() => {
-      expect(authClient.emailOtp.sendVerificationOtp).toHaveBeenCalledWith({
-        email: "unverified@example.com",
-        type: "email-verification",
-      });
       expect(sessionStorage.getItem("pendingVerificationEmail")).toBe(
         "unverified@example.com",
       );
       expect(mockPush).toHaveBeenCalledWith("/auth/verify-email");
     });
+    expect(authClient.emailOtp.sendVerificationOtp).not.toHaveBeenCalled();
   });
 
   it("shows error toast when sign in fails with invalid credentials", async () => {

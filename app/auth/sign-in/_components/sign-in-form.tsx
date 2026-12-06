@@ -26,6 +26,17 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 
+function sanitizeCallbackUrl(value: string): string {
+  if (!value.startsWith("/")) return "/";
+  try {
+    const parsed = new URL(value, window.location.origin);
+    if (parsed.origin !== window.location.origin) return "/";
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return "/";
+  }
+}
+
 export function SignInForm() {
   const router = useRouter();
   let callbackUrl = "/";
@@ -53,10 +64,6 @@ export function SignInForm() {
 
       if (error) {
         if (error.code === "EMAIL_NOT_VERIFIED") {
-          await authClient.emailOtp.sendVerificationOtp({
-            email: data.email,
-            type: "email-verification",
-          });
           sessionStorage.setItem("pendingVerificationEmail", data.email);
           router.push("/auth/verify-email");
           return;
@@ -70,13 +77,7 @@ export function SignInForm() {
       const userName = authData?.user?.name?.trim();
       toast.success(userName ? `Welcome back, ${userName}!` : "Welcome back!");
 
-      // Validate callbackUrl as a relative path to prevent open redirects
-      const safeCallbackUrl =
-        callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
-          ? callbackUrl
-          : "/";
-
-      router.push(safeCallbackUrl);
+      router.push(sanitizeCallbackUrl(callbackUrl));
       router.refresh();
     } catch {
       toast.error("An unexpected error occurred");
