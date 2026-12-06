@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare, Clock, CheckCircle2 } from "lucide-react";
+import { parsePage } from "@/lib/validations/common";
 import { getReviews, getReviewStats, type ReviewsFilters } from "./_lib/queries";
 import { ReviewsTable } from "./_components/reviews-table";
 
@@ -9,7 +10,7 @@ interface PageProps {
 
 export default async function ReviewsPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const page = Number(params.page) || 1;
+  const page = parsePage(params.page);
   const status: ReviewsFilters["status"] =
     params.status === "pending" || params.status === "approved"
       ? params.status

@@ -1,3 +1,4 @@
+import { parsePage } from "@/lib/validations/common";
 import { getCoupons, type CouponsFilters } from "./_lib/queries";
 import { CouponsClient } from "./_components/coupon-client";
 
@@ -7,7 +8,7 @@ interface PageProps {
 
 export default async function CouponsPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const page = Number(params.page) || 1;
+  const page = parsePage(params.page);
   const status: CouponsFilters["status"] =
     params.status === "active" ||
     params.status === "inactive" ||

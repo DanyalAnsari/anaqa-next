@@ -9,24 +9,25 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatCard, StatCardGrid } from "@/components/shared/stat-card";
+import { parsePage } from "@/lib/validations/common";
 import { getProducts, getProductStats } from "./_lib/queries";
 import { ProductsTable } from "./_components/products-table";
 
 interface PageProps {
   searchParams: Promise<{
     search?: string;
-    status?: "all" | "active" | "inactive";
+    status?: string;
     page?: string;
   }>;
 }
 
 export default async function ProductsPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const page = Number(params.page) || 1;
+  const page = parsePage(params.page);
   const [data, stats] = await Promise.all([
     getProducts({
       search: params.search,
-      status: params.status,
+      status: params.status as "all" | "active" | "inactive" | undefined,
       page,
     }),
     getProductStats(),

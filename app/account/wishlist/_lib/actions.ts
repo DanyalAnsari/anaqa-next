@@ -4,9 +4,10 @@ import { requireUserSession } from "@/lib/auth/server";
 import { uuidSchema } from "@/lib/validations/common";
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { db } from "@/database";
 import { wishlist } from "@/database/schemas";
-import { isAppError, ValidationError } from "@/lib/errors";
+import { handleActionError, ValidationError } from "@/lib/errors";
 import type { ActionResult } from "@/types";
 
 function revalidateWishlist() {
@@ -37,16 +38,8 @@ export async function removeFromWishlist(
     revalidateWishlist();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to remove from wishlist",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to remove from wishlist");
   }
 }
 
@@ -59,13 +52,7 @@ export async function clearWishlist(): Promise<ActionResult> {
     revalidateWishlist();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to clear wishlist",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to clear wishlist");
   }
 }

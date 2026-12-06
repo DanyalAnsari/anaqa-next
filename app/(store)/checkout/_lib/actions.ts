@@ -3,6 +3,7 @@
 import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { db } from "@/database";
 import {
   address,
@@ -456,19 +457,27 @@ export async function placeOrder(
     }
 
     if (orderResult.customerEmail) {
-      sendOrderConfirmationEmail(orderResult.customerEmail, {
-        orderNumber: orderResult.orderNumber,
-        customerName: orderResult.customerName,
-        subtotal: orderResult.subtotal,
-        shipping: orderResult.shipping,
-        discount: orderResult.discount,
-        tax: orderResult.tax,
-        total: orderResult.total,
-        items: orderResult.items,
-        shippingAddress: orderResult.shippingAddress,
-      }).catch((err) =>
-        console.error("Failed to send order confirmation email:", err),
-      );
+      const emailPayload = {
+        to: orderResult.customerEmail,
+        data: {
+          orderNumber: orderResult.orderNumber,
+          customerName: orderResult.customerName,
+          subtotal: orderResult.subtotal,
+          shipping: orderResult.shipping,
+          discount: orderResult.discount,
+          tax: orderResult.tax,
+          total: orderResult.total,
+          items: orderResult.items,
+          shippingAddress: orderResult.shippingAddress,
+        },
+      };
+      after(async () => {
+        try {
+          await sendOrderConfirmationEmail(emailPayload.to, emailPayload.data);
+        } catch (err) {
+          console.error("Failed to send order confirmation email:", err);
+        }
+      });
     }
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) {

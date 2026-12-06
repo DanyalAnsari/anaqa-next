@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -32,6 +33,7 @@ export function UpdateStatusForm({
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState("");
   const [note, setNote] = useState("");
+  const [damaged, setDamaged] = useState(false);
 
   async function handleSubmit() {
     if (!status) return;
@@ -41,11 +43,13 @@ export function UpdateStatusForm({
         orderId,
         status: status as OrderStatus,
         note: note || undefined,
+        damaged: status === "cancelled" ? damaged : undefined,
       });
       if (result.success) {
         toast.success("Order status updated");
         setStatus("");
         setNote("");
+        setDamaged(false);
         router.refresh();
       } else {
         toast.error(result.error);
@@ -70,7 +74,13 @@ export function UpdateStatusForm({
     <div className="space-y-4">
       <div className="space-y-2">
         <Label>Next Status</Label>
-        <Select value={status} onValueChange={setStatus}>
+        <Select
+          value={status}
+          onValueChange={(value) => {
+            setStatus(value);
+            if (value !== "cancelled") setDamaged(false);
+          }}
+        >
           <SelectTrigger>
             <SelectValue placeholder="Select status..." />
           </SelectTrigger>
@@ -83,6 +93,21 @@ export function UpdateStatusForm({
           </SelectContent>
         </Select>
       </div>
+      {status === "cancelled" && (
+        <div className="flex items-center space-x-2">
+          <Checkbox
+            id="damaged-item"
+            checked={damaged}
+            onCheckedChange={(checked) => setDamaged(checked === true)}
+          />
+          <Label
+            htmlFor="damaged-item"
+            className="text-sm font-normal cursor-pointer"
+          >
+            Product damaged (do not restore stock)
+          </Label>
+        </div>
+      )}
       <div className="space-y-2">
         <Label>Note (optional)</Label>
         <Textarea

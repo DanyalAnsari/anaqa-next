@@ -32,8 +32,11 @@ interface Props {
   coupon?: CouponItemDTO | null;
 }
 
-function formatDateForInput(date: Date) {
-  return new Date(date).toISOString().slice(0, 16);
+function formatDateForInput(date: Date | string) {
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export function CouponFormDialog({ open, onOpenChange, coupon }: Props) {
@@ -71,6 +74,9 @@ export function CouponFormDialog({ open, onOpenChange, coupon }: Props) {
       return;
     }
 
+    const validFromIso = new Date(validFrom).toISOString();
+    const validUntilIso = new Date(validUntil).toISOString();
+
     setLoading(true);
     const payload = {
       code: code.toUpperCase(),
@@ -81,8 +87,8 @@ export function CouponFormDialog({ open, onOpenChange, coupon }: Props) {
       maximumDiscount: maximumDiscount || undefined,
       usageLimit,
       perUserLimit,
-      validFrom,
-      validUntil,
+      validFrom: validFromIso,
+      validUntil: validUntilIso,
       isActive,
     };
 

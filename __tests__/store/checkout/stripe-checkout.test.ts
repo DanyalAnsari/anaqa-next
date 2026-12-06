@@ -12,6 +12,9 @@ vi.mock("@/lib/mail", () => ({
   sendOrderConfirmationEmail: vi.fn(async () => {}),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/server", () => ({
+  after: vi.fn((cb: () => unknown) => cb()),
+}));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/database", () => ({ db: { transaction: vi.fn() } }));
 vi.mock("@/lib/stripe", () => ({

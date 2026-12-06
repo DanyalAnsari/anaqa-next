@@ -2,10 +2,15 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { db } from "@/database";
 import { user } from "@/database/schemas";
 import { requireAdmin } from "@/lib/auth/server";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  handleActionError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
 import {
   updateCustomerRoleSchema,
   type UpdateCustomerRoleInput,
@@ -46,13 +51,7 @@ export async function updateCustomerRole(
     revalidateCustomers(userId);
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Unable to update customer role",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Unable to update customer role");
   }
 }

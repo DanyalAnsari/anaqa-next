@@ -4,6 +4,12 @@ import { db } from "@/database";
 import { product } from "@/database/schemas";
 import { and, eq, ilike, count, sql } from "drizzle-orm";
 import {
+  uuidSchema,
+  parsePage,
+  parsePageSize,
+  parseEnumFilter,
+} from "@/lib/validations/common";
+import {
   type ProductDetailDTO,
   type CategoryOptionDTO,
   type ProductStatsDTO,
@@ -18,7 +24,14 @@ import {
 export async function getProducts(
   filters: ProductsFilters = {},
 ): Promise<ProductsResultDTO> {
-  const { search = "", status = "all", page = 1, pageSize = 10 } = filters;
+  const search = typeof filters.search === "string" ? filters.search.trim() : "";
+  const status = parseEnumFilter(
+    filters.status,
+    ["all", "active", "inactive"] as const,
+    "all",
+  );
+  const page = parsePage(filters.page, 1);
+  const pageSize = parsePageSize(filters.pageSize, 10);
   const conditions = [];
   if (search) conditions.push(ilike(product.name, `%${search}%`));
   if (status === "active") conditions.push(eq(product.isActive, true));
@@ -86,6 +99,8 @@ export async function getProducts(
 export async function getProductById(
   id: string,
 ): Promise<ProductDetailDTO | null> {
+  if (!uuidSchema.safeParse(id).success) return null;
+
   const p = await db.query.product.findFirst({
     where: (prod, { eq }) => eq(prod.id, id),
     with: {

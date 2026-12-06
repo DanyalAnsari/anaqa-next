@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Mail, Users, UserCheck } from "lucide-react";
+import { parsePage } from "@/lib/validations/common";
 import {
   getSubscribers,
   getSubscriberStats,
@@ -21,7 +22,7 @@ interface PageProps {
 
 export default async function SettingsPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const page = Number(params.page) || 1;
+  const page = parsePage(params.page);
   const status: SubscribersFilters["status"] =
     params.status === "active" || params.status === "unsubscribed"
       ? params.status

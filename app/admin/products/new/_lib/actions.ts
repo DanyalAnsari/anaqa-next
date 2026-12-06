@@ -4,8 +4,9 @@ import { randomUUID } from "crypto";
 import { db } from "@/database";
 import { product, productVariant } from "@/database/schemas";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/server";
-import { isAppError, ValidationError } from "@/lib/errors";
+import { AppError, handleActionError, ValidationError } from "@/lib/errors";
 import { slugify } from "@/lib/utils";
 import {
   productInputSchema,
@@ -64,7 +65,7 @@ export async function createProduct(
         .returning({ id: product.id });
 
       if (!created) {
-        throw new Error("Failed to insert product record");
+        throw new AppError("Failed to insert product record");
       }
 
       await tx.insert(productVariant).values(
@@ -80,13 +81,7 @@ export async function createProduct(
     revalidateProducts();
     return { success: true, data: { id } };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to create product",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to create product");
   }
 }

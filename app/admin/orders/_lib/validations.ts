@@ -6,6 +6,7 @@ export const updateOrderStatusSchema = z.object({
   orderId: uuidSchema,
   status: orderStatusSchema,
   note: z.string().trim().max(2_000).optional(),
+  damaged: z.boolean().optional(),
 });
 
 export const updateAdminNoteSchema = z.object({

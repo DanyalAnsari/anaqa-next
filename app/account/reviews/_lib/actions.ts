@@ -4,9 +4,14 @@ import { db } from "@/database";
 import { review, product } from "@/database/schemas";
 import { eq, and, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { requireUserSession } from "@/lib/auth/server";
 import { uuidSchema } from "@/lib/validations/common";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  handleActionError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
 import type { ActionResult } from "@/types";
 import {
   updateReviewMutationSchema,
@@ -57,13 +62,8 @@ export async function updateReview(
 
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to update review",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update review");
   }
 }
 
@@ -93,13 +93,8 @@ export async function deleteReview(reviewId: string): Promise<ActionResult> {
 
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to delete review",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to delete review");
   }
 }
 

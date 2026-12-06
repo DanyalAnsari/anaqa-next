@@ -23,6 +23,8 @@ interface CancelOrderInput {
   /** New payment status; unchanged when omitted. */
   paymentStatus?: ShopOrder["paymentStatus"];
   note: string | null;
+  /** Restore variant/product stock; defaults to true (skip for damaged items). */
+  restoreInventory?: boolean;
 }
 
 /**
@@ -57,7 +59,9 @@ export async function cancelOrder(
   if (order.couponCode) {
     await releaseCoupon(tx, order.couponCode, order.userId);
   }
-  await restoreStock(tx, orderId);
+  if (input.restoreInventory !== false) {
+    await restoreStock(tx, orderId);
+  }
   await tx
     .insert(orderStatusHistory)
     .values({ orderId, status: "cancelled", note: input.note });

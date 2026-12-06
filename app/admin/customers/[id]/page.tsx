@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { uuidSchema } from "@/lib/validations/common";
 import { getCustomerDetail } from "../_lib/queries";
 import { CustomerInfo } from "./_components/customer-info";
 import { CustomerOrders } from "./_components/customer-orders";
@@ -13,6 +14,7 @@ interface PageProps {
 
 export default async function CustomerDetailPage({ params }: PageProps) {
   const { id } = await params;
+  if (!uuidSchema.safeParse(id).success) notFound();
   const customer = await getCustomerDetail(id);
 
   if (!customer) {

@@ -4,6 +4,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/database";
 import { address, orderItem, shopOrder } from "@/database/schemas";
 import { getCartData } from "@/app/(store)/cart/_lib/queries";
+import { uuidSchema } from "@/lib/validations/common";
 import {
 	serializeCheckoutConfirmation,
 	type CheckoutConfirmationDTO,
@@ -26,6 +27,8 @@ export async function getOrderConfirmation(
 	orderId: string,
 	userId: string,
 ): Promise<CheckoutConfirmationDTO | null> {
+	if (!uuidSchema.safeParse(orderId).success) return null;
+
 	const [order] = await db
 		.select()
 		.from(shopOrder)

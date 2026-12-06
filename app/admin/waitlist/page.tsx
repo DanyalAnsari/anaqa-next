@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Clock, Bell, Users } from "lucide-react";
+import { parsePage } from "@/lib/validations/common";
 import {
 	getWaitlist,
 	getWaitlistStats,
@@ -8,15 +9,18 @@ import {
 import { WaitlistTable } from "./_components/waitlist-table";
 
 interface PageProps {
-	searchParams: Promise<{ status?: WaitlistFilters["status"]; page?: string }>;
+	searchParams: Promise<{ status?: string; page?: string }>;
 }
 
 export default async function WaitlistPage({ searchParams }: PageProps) {
 	const params = await searchParams;
-	const page = Number(params.page) ?? 1;
+	const page = parsePage(params.page);
 
 	const [data, stats] = await Promise.all([
-		getWaitlist({ status: params.status, page }),
+		getWaitlist({
+			status: params.status as WaitlistFilters["status"],
+			page,
+		}),
 		getWaitlistStats(),
 	]);
 

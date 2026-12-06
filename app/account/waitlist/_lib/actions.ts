@@ -2,11 +2,16 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { db } from "@/database";
 import { waitlist } from "@/database/schemas";
 import { requireUserSession } from "@/lib/auth/server";
 import { uuidSchema } from "@/lib/validations/common";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  handleActionError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
 import type { ActionResult } from "@/types";
 
 function revalidateWaitlist() {
@@ -41,15 +46,7 @@ export async function removeFromWaitlist(
     revalidateWaitlist();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to remove from waitlist",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to remove from waitlist");
   }
 }

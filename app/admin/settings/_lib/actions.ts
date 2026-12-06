@@ -4,9 +4,14 @@ import { db } from "@/database";
 import { newsletter } from "@/database/schemas";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/server";
 import { sendNewsletterEmail } from "@/lib/mail";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  handleActionError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
 import {
   sendNewsletterSchema,
   subscriberActionSchema,
@@ -21,7 +26,7 @@ function revalidateSettings() {
 
 export async function sendNewsletter(
   input: SendNewsletterInput,
-): Promise<ActionResult<{ sent: number }>> {
+): Promise<ActionResult<{ sent: number; failed: number }>> {
   try {
     await requireAdmin();
 
@@ -42,26 +47,31 @@ export async function sendNewsletter(
       return { success: false, error: "No active subscribers" };
     }
 
+    let sent = 0;
+    let failed = 0;
+
     for (let index = 0; index < subscribers.length; index += 25) {
-      await Promise.all(
-        subscribers
-          .slice(index, index + 25)
-          .map(({ email }) =>
-            sendNewsletterEmail(email, message.subject, message.content),
-          ),
+      const batch = subscribers.slice(index, index + 25);
+      const results = await Promise.allSettled(
+        batch.map(({ email }) =>
+          sendNewsletterEmail(email, message.subject, message.content),
+        ),
       );
+
+      for (const res of results) {
+        if (res.status === "fulfilled") {
+          sent++;
+        } else {
+          failed++;
+          console.error("Failed to send newsletter email:", res.reason);
+        }
+      }
     }
 
-    return { success: true, data: { sent: subscribers.length } };
+    return { success: true, data: { sent, failed } };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to send newsletter",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to send newsletter");
   }
 }
 
@@ -85,13 +95,8 @@ export async function unsubscribeUser(id: string): Promise<ActionResult> {
     revalidateSettings();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to unsubscribe",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to unsubscribe");
   }
 }
 
@@ -115,13 +120,8 @@ export async function resubscribeUser(id: string): Promise<ActionResult> {
     revalidateSettings();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to resubscribe",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to resubscribe");
   }
 }
 
@@ -137,13 +137,7 @@ export async function deleteSubscriber(id: string): Promise<ActionResult> {
     revalidateSettings();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to delete subscriber",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to delete subscriber");
   }
 }

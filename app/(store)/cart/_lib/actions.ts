@@ -458,8 +458,7 @@ export async function syncLocalCartToDb(
     console.error("syncLocalCartToDb error:", error);
     return {
       success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to sync cart",
+      error: "Failed to sync cart",
     };
   }
 }

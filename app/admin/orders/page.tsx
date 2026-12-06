@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { ShoppingBag, Clock, Truck, CheckCircle2 } from "lucide-react";
+import { parsePage } from "@/lib/validations/common";
 import { getOrders, getOrderStats } from "./_lib/queries";
 import { OrdersTable } from "./_components/orders-table";
 
@@ -73,7 +74,7 @@ function StatsCards({
 
 export default async function OrdersPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const page = Number(params.page) || 1;
+  const page = parsePage(params.page);
 
   const [ordersData, stats] = await Promise.all([
     getOrders({

@@ -125,17 +125,17 @@ Do these together; they depend on each other and on the Batch 1 helper.
 
 Read the `better-auth` skills in `.agents/skills/` first.
 
-- [ ] **N8. Open redirect** (`app/auth/sign-in/_components/sign-in-form.tsx`). `/\evil.com` passes the check.
+- [x] **N8. Open redirect** (`app/auth/sign-in/_components/sign-in-form.tsx`). `/\evil.com` passes the check.
   - Fix: accept the value only if it starts with `/` and `new URL(value, location.origin).origin === location.origin`, in a `try/catch`; otherwise use `/`. Push the parsed path, query and hash. Test `//evil.com`, `/\evil.com`, `https://evil.com`, `javascript:alert(1)` and `/checkout?a=1`.
-- [ ] **N9 / 1. Users can delete other users' avatars** (`app/account/profile/_lib/actions.ts`, `CleanOldProfileImage`). Users control `image`.
+- [x] **N9 / 1. Users can delete other users' avatars** (`app/account/profile/_lib/actions.ts`, `CleanOldProfileImage`). Users control `image`.
   - Fix: delete only if the URL matches exactly `/avatars/<filename>` with no slashes or `..` in the filename, and the filename starts with `${user.id}-`.
-- [ ] **N17.** `lib/storage.ts`: compare with `PUBLIC_ROOT + path.sep`. Same for any avatar folder check left after N9.
-- [ ] **N18. Stale session cookie blocks the sign-in page** (`proxy.ts`). It redirects whenever a cookie exists, without validating it.
+- [x] **N17.** `lib/storage.ts`: compare with `PUBLIC_ROOT + path.sep`. Same for any avatar folder check left after N9.
+- [x] **N18. Stale session cookie blocks the sign-in page** (`proxy.ts`). It redirects whenever a cookie exists, without validating it.
   - Fix: remove the redirect from the proxy and use the existing `redirectIfAuthenticated` in the sign-in, sign-up and forgot-password pages or layout. A revoked session must be able to open sign-in.
-- [ ] **N14.** `lib/stripe.ts`: when `STRIPE_SECRET_KEY` is missing in production, fail clearly at first use instead of using the dummy key. `pnpm build` must still work without it.
-- [ ] **18. Redirects are swallowed.** `requireAdmin` and `requireUserSession` run inside `try/catch` in account and admin actions.
+- [x] **N14.** `lib/stripe.ts`: when `STRIPE_SECRET_KEY` is missing in production, fail clearly at first use instead of using the dummy key. `pnpm build` must still work without it.
+- [x] **18. Redirects are swallowed.** `requireAdmin` and `requireUserSession` run inside `try/catch` in account and admin actions.
   - Fix: `unstable_rethrow(error)` from `next/navigation` as the first line of each such `catch`. Check every `_lib/actions.ts` under `app/account` and `app/admin`. If tests mock `next/navigation`, add it to the mock.
-- [ ] **27. Raw errors shown to users.** (`placeOrder` is done; do not change it.) In `placeOrder` and other actions, show messages only from `AppError`; log the rest and return a generic message. Change deliberate user-facing `throw new Error(...)` to the right `AppError` class.
+- [x] **27. Raw errors shown to users.** (`placeOrder` is done; do not change it.) In `placeOrder` and other actions, show messages only from `AppError`; log the rest and return a generic message. Change deliberate user-facing `throw new Error(...)` to the right `AppError` class.
 
 ## Batch 5: Admin and uploads
 
@@ -143,26 +143,31 @@ Read the `better-auth` skills in `.agents/skills/` first.
   - Fix: the form submits the stock it originally loaded. Inside the transaction, lock the variants; keep the live stock where the admin did not edit it; if they edited a stock that also changed, return "Stock changed, reload and try again" instead of saving. Then recalculate `product.totalStock` from the saved variants.
 - [x] **N11 / 5. Reusing or swapping a SKU between sizes fails.**
   - Fix: delete removed sizes first, then set temporary unique SKUs on kept variants whose SKU changes, then write the final SKUs, then insert new sizes.
-- [ ] **N10.** `uploadAvatar` deletes the old avatar too early. Order must be: save the new file, update the user, then delete the old file. If the update fails, delete only the new file. Image processing errors must return a friendly message.
-- [ ] **N16 / 15.** `next.config.ts`: set `bodySizeLimit` to `"6mb"`.
-- [ ] **25.** `app/admin/customers/_lib/queries.ts`: status is dropped when a role is selected. Better Auth `listUsers` takes one filter, so query the `user` table with Drizzle and combine search, role and status. Keep the same result shape, total and pagination. Treat a null `banned` as active, and verify the page still requires an admin.
-- [ ] **26.** Validate order IDs (UUID), admin filters and page numbers before querying. Bad IDs return `notFound()`; bad filters use defaults.
-- [ ] **29.** The coupon edit form uses `toISOString().slice(0, 16)`, so saved times shift. Convert to local time for `datetime-local` and back to an ISO instant in the browser before submitting. Opening and saving unchanged must not change the dates.
-- [ ] **N15.** `lib/auth.ts`: account deletion removes reviews without updating product ratings. Recalculate rating and count for each affected product, reusing the logic in `app/admin/reviews/_lib/actions.ts`.
+- [x] **N10.** `uploadAvatar` deletes the old avatar too early. Order must be: save the new file, update the user, then delete the old file. If the update fails, delete only the new file. Image processing errors must return a friendly message.
+- [x] **N16 / 15.** `next.config.ts`: set `bodySizeLimit` to `"6mb"`.
+- [x] **25.** `app/admin/customers/_lib/queries.ts`: status is dropped when a role is selected. Better Auth `listUsers` takes one filter, so query the `user` table with Drizzle and combine search, role and status. Keep the same result shape, total and pagination. Treat a null `banned` as active, and verify the page still requires an admin.
+- [x] **26.** Validate order IDs (UUID), admin filters and page numbers before querying. Bad IDs return `notFound()`; bad filters use defaults.
+- [x] **29.** The coupon edit form uses `toISOString().slice(0, 16)`, so saved times shift. Convert to local time for `datetime-local` and back to an ISO instant in the browser before submitting. Opening and saving unchanged must not change the dates.
+- [x] **N15.** `lib/auth.ts`: account deletion removes reviews without updating product ratings. Recalculate rating and count for each affected product, reusing the logic in `app/admin/reviews/_lib/actions.ts`.
 
 ## Batch 6: Email
 
-- [ ] **20.** `lib/mail.ts`: `sendMail` must check the `{ error }` Resend returns and log it. Await sends, or use `after()` from `next/server` where the response should not wait. For password reset, do not let timing reveal whether an account exists.
-- [ ] **N12.** Newsletter: use `Promise.allSettled`, count successes and failures, and return both. Do not abort on one failure. Show the admin both counts.
-- [ ] **28.** Up to three OTP emails per unverified sign-in (server `sendOnSignIn`, sign-in form, verify page). Keep one automatic send, on the server, plus the manual resend button. First verify in the Better Auth source that `sendOnSignIn` sends the OTP in this setup.
+- [x] **20.** `lib/mail.ts`: `sendMail` must check the `{ error }` Resend returns and log it. Await sends, or use `after()` from `next/server` where the response should not wait. For password reset, do not let timing reveal whether an account exists.
+- [x] **N12.** Newsletter: use `Promise.allSettled`, count successes and failures, and return both. Do not abort on one failure. Show the admin both counts.
+- [x] **28.** Up to three OTP emails per unverified sign-in (server `sendOnSignIn`, sign-in form, verify page). Keep one automatic send, on the server, plus the manual resend button. First verify in the Better Auth source that `sendOnSignIn` sends the OTP in this setup.
 
 ## Batch 7: ASK the user first
 
-- [ ] **7.** Should `confirmed` be the last status that can be cancelled, and should refunds also be possible after shipping?
-- [ ] **15.** Where will this be hosted? Files written to `public/` are lost on serverless hosts; object storage would be needed.
-- [ ] **16.** Account deletion fails for sessions over 24 hours old. Ask for a password, send a confirmation email, or require a new sign-in?
-- [ ] **21.** Migration `0004` renames `product_id` to `product_variant_id` without converting values, and `0002` drops `product_image` while schema and seed use it. Has any database with real data run these? Do not edit migrations until answered.
-- [ ] **22.** The contact form only logs the sender and subject, so messages are lost. Send by email (which address?) or store in the database?
+- [x] **7.** Should `confirmed` be the last status that can be cancelled, and should refunds also be possible after shipping?
+  - Decided: allow cancelling/refunding after shipping (`processing`, `shipped`, `delivered`) and support damaged-item refunds without restoring sellable stock (`damaged` flag / `restoreInventory: false`), plus marking paid COD orders as `refunded`.
+- [x] **15.** Where will this be hosted? Files written to `public/` are lost on serverless hosts; object storage would be needed.
+  - Decided: demo app hosted on Vercel keeping `public/` storage (no code change needed).
+- [x] **16.** Account deletion fails for sessions over 24 hours old. Ask for a password, send a confirmation email, or require a new sign-in?
+  - Decided: on `SESSION_EXPIRED`, `DangerZone` signs out and redirects to `/auth/sign-in?callbackUrl=/account/profile` for fresh authentication.
+- [x] **21.** Migration `0004` renames `product_id` to `product_variant_id` without converting values, and `0002` drops `product_image` while schema and seed use it. Has any database with real data run these? Do not edit migrations until answered.
+  - Decided: local DB already ran `0002` and `0004` (no real data); kept migrations untouched and removed dropped `productImage` from schema, relations, and seed.
+- [x] **22.** The contact form only logs the sender and subject, so messages are lost. Send by email (which address?) or store in the database?
+  - Decided: store contact form submissions in the database (`contactMessage` table).
 
 ---
 

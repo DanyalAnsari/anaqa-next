@@ -9,6 +9,14 @@ import {
 } from "@/database/schemas";
 import { eq, sql, desc, asc, count, ilike, and } from "drizzle-orm";
 import {
+  uuidSchema,
+  parsePage,
+  parsePageSize,
+  parseEnumFilter,
+} from "@/lib/validations/common";
+import {
+  orderStatusSchema,
+  paymentStatusSchema,
   serializeOrderListItems,
   serializeOrderDetail,
   serializeOrderStats,
@@ -34,13 +42,19 @@ export async function getOrders(filters: OrdersFilters = {}): Promise<{
   pageSize: number;
   totalPages: number;
 }> {
-  const {
-    search = "",
-    status = "all",
-    paymentStatus = "all",
-    page = 1,
-    pageSize = 10,
-  } = filters;
+  const search = typeof filters.search === "string" ? filters.search.trim() : "";
+  const status = parseEnumFilter(
+    filters.status,
+    ["all", ...orderStatusSchema.options] as const,
+    "all",
+  );
+  const paymentStatus = parseEnumFilter(
+    filters.paymentStatus,
+    ["all", ...paymentStatusSchema.options] as const,
+    "all",
+  );
+  const page = parsePage(filters.page, 1);
+  const pageSize = parsePageSize(filters.pageSize, 10);
 
   const conditions = [];
   if (search) conditions.push(ilike(shopOrder.orderNumber, `%${search}%`));
@@ -95,6 +109,8 @@ export async function getOrders(filters: OrdersFilters = {}): Promise<{
 }
 
 export async function getOrderById(id: string): Promise<OrderDetailDTO | null> {
+  if (!uuidSchema.safeParse(id).success) return null;
+
   const [order] = await db
     .select()
     .from(shopOrder)

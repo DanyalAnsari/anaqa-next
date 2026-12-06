@@ -25,7 +25,12 @@ export function NewsletterForm() {
     try {
       const result = await sendNewsletter({ subject, content });
       if (result.success) {
-        toast.success(`Newsletter sent to ${result.data?.sent} subscribers`);
+        const { sent, failed } = result.data ?? { sent: 0, failed: 0 };
+        if (failed > 0) {
+          toast.warning(`Newsletter sent: ${sent} sent, ${failed} failed`);
+        } else {
+          toast.success(`Newsletter sent: ${sent} sent, ${failed} failed`);
+        }
         setSubject("");
         setContent("");
       } else {

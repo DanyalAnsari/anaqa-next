@@ -4,11 +4,12 @@ import { db } from "@/database";
 import { shopOrder, orderStatusHistory } from "@/database/schemas";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/server";
 import {
   AppError,
   ConflictError,
-  isAppError,
+  handleActionError,
   ValidationError,
   NotFoundError,
 } from "@/lib/errors";
@@ -56,7 +57,7 @@ export async function updateOrderStatus(
         parsed.error.issues[0]?.message ?? "Invalid order status data",
       );
     }
-    const { orderId, status: newStatus, note } = parsed.data;
+    const { orderId, status: newStatus, note, damaged } = parsed.data;
 
     let refunded = false;
 
@@ -93,6 +94,11 @@ export async function updateOrderStatus(
           ) {
             await refundOrder(orderId, order.stripePaymentIntentId);
             refunded = true;
+          } else if (
+            order.paymentMethod === "cod" &&
+            order.paymentStatus === "paid"
+          ) {
+            refunded = true;
           }
 
           const cancelled = await cancelOrder(tx, {
@@ -101,6 +107,7 @@ export async function updateOrderStatus(
             expectedPaymentStatus: order.paymentStatus,
             paymentStatus: refunded ? "refunded" : undefined,
             note: note || null,
+            restoreInventory: !damaged,
           });
           if (!cancelled) throw new ConflictError(ORDER_CHANGED);
           return;
@@ -150,14 +157,8 @@ export async function updateOrderStatus(
     revalidateOrder(orderId);
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to update order status",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update order status");
   }
 }
 
@@ -188,13 +189,7 @@ export async function updateAdminNote(
     revalidateOrder(orderId);
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to update admin note",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update admin note");
   }
 }

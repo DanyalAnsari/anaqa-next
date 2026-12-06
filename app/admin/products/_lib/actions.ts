@@ -4,9 +4,10 @@ import { db } from "@/database";
 import { product } from "@/database/schemas";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/server";
 import { uuidSchema } from "@/lib/validations/common";
-import { isAppError, ValidationError } from "@/lib/errors";
+import { handleActionError, ValidationError } from "@/lib/errors";
 import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate";
 import type { ActionResult } from "@/types";
 
@@ -35,16 +36,8 @@ export async function toggleProductActive(
     revalidateProducts(validId.data);
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to update product status",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update product status");
   }
 }
 
@@ -90,13 +83,7 @@ export async function uploadProductImage(
 
     return { success: true, data: { url } };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to upload image",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to upload image");
   }
 }

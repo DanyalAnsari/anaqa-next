@@ -22,9 +22,9 @@ export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
 export const VALID_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   pending: ["confirmed", "cancelled"],
   confirmed: ["processing", "cancelled"],
-  processing: ["shipped"],
-  shipped: ["delivered"],
-  delivered: [],
+  processing: ["shipped", "cancelled"],
+  shipped: ["delivered", "cancelled"],
+  delivered: ["cancelled"],
   cancelled: [],
 };
 

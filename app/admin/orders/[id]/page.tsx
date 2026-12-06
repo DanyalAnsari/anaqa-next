@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft } from "lucide-react";
+import { uuidSchema } from "@/lib/validations/common";
 import { getOrderById } from "../_lib/queries";
 import { VALID_TRANSITIONS } from "../_lib/dto";
 import { OrderTimeline } from "../_components/order-timeline";
@@ -42,6 +43,7 @@ interface PageProps {
 
 export default async function OrderDetailPage({ params }: PageProps) {
   const { id } = await params;
+  if (!uuidSchema.safeParse(id).success) notFound();
   const order = await getOrderById(id);
   if (!order) notFound();
 

@@ -34,6 +34,10 @@ vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
 
+vi.mock("next/server", () => ({
+  after: vi.fn((cb: () => unknown) => cb()),
+}));
+
 vi.mock("next/navigation", () => ({
   redirect: vi.fn(),
 }));

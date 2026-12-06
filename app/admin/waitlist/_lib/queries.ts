@@ -4,6 +4,11 @@ import { db } from "@/database";
 import { waitlist, product, user } from "@/database/schemas";
 import { eq, desc, count, and } from "drizzle-orm";
 import {
+  parsePage,
+  parsePageSize,
+  parseEnumFilter,
+} from "@/lib/validations/common";
+import {
   serializeWaitlistItems,
   serializeWaitlistStats,
   type WaitlistItemDTO,
@@ -23,7 +28,13 @@ export async function getWaitlist(filters: WaitlistFilters = {}): Promise<{
   pageSize: number;
   totalPages: number;
 }> {
-  const { status = "all", page = 1, pageSize = 20 } = filters;
+  const status = parseEnumFilter(
+    filters.status,
+    ["all", "pending", "notified"] as const,
+    "all",
+  );
+  const page = parsePage(filters.page, 1);
+  const pageSize = parsePageSize(filters.pageSize, 20);
   const conditions = [];
   if (status === "pending") conditions.push(eq(waitlist.notified, false));
   if (status === "notified") conditions.push(eq(waitlist.notified, true));

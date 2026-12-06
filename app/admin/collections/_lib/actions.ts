@@ -5,11 +5,17 @@ import { collection } from "@/database/schemas";
 import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/server";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { uuidSchema } from "@/lib/validations/common";
 import { saveOptimizedImage, deletePublicFile } from "@/lib/storage";
 import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate";
 import { slugify } from "@/lib/utils";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  AppError,
+  handleActionError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
 import { collectionMutationSchema } from "./validations";
 import type { ActionResult } from "@/types";
 
@@ -74,12 +80,13 @@ export async function createCollection(
       .returning({ id: collection.id });
 
     if (!created) {
-      throw new Error("Failed to create collection");
+      throw new AppError("Failed to create collection");
     }
 
     revalidateCollections();
     return { success: true, data: { id: created.id } };
   } catch (error) {
+    unstable_rethrow(error);
     if (uploadedFilePath) {
       try {
         await deletePublicFile(uploadedFilePath);
@@ -87,14 +94,7 @@ export async function createCollection(
         console.warn(err);
       }
     }
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to create collection",
-    };
+    return handleActionError(error, "Failed to create collection");
   }
 }
 
@@ -165,6 +165,7 @@ export async function updateCollection(
     revalidateCollections();
     return { success: true };
   } catch (error) {
+    unstable_rethrow(error);
     if (newUploadedFilePath) {
       try {
         await deletePublicFile(newUploadedFilePath);
@@ -172,14 +173,7 @@ export async function updateCollection(
         console.warn(err);
       }
     }
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to update collection",
-    };
+    return handleActionError(error, "Failed to update collection");
   }
 }
 
@@ -201,14 +195,8 @@ export async function toggleCollectionActive(
     revalidateCollections();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to update collection status",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update collection status");
   }
 }
 
@@ -242,12 +230,10 @@ export async function deleteCollection(id: string): Promise<ActionResult> {
     revalidateCollections();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error: "Failed to delete collection. It may be linked to products.",
-    };
+    unstable_rethrow(error);
+    return handleActionError(
+      error,
+      "Failed to delete collection. It may be linked to products.",
+    );
   }
 }

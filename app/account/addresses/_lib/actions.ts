@@ -2,12 +2,17 @@
 
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { db } from "@/database";
 import { address } from "@/database/schemas";
 import { requireUserSession } from "@/lib/auth/server";
 import { addressMutationSchema } from "./validations";
 import { uuidSchema } from "@/lib/validations/common";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  handleActionError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
 import type { z } from "zod";
 import type { ActionResult } from "@/types";
 
@@ -65,14 +70,8 @@ export async function createAddress(
     revalidateAddresses();
     return { success: true, data: created };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to create address",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to create address");
   }
 }
 
@@ -121,14 +120,8 @@ export async function updateAddress(
     revalidateAddresses();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to update address",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update address");
   }
 }
 
@@ -167,14 +160,8 @@ export async function deleteAddress(addressId: string): Promise<ActionResult> {
     revalidateAddresses();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to delete address",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to delete address");
   }
 }
 
@@ -211,15 +198,7 @@ export async function setDefaultAddress(
     revalidateAddresses();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to set default address",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to set default address");
   }
 }

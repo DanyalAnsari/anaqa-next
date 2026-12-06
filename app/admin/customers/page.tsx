@@ -1,4 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { requireAdmin } from "@/lib/auth/server";
+import { parsePage } from "@/lib/validations/common";
 import { getCustomers, getCustomerStats } from "./_lib/queries";
 import { CustomersTable } from "./_components/customers-table";
 import { StatsCards } from "./_components/stats-cards";
@@ -6,21 +8,22 @@ import { StatsCards } from "./_components/stats-cards";
 interface PageProps {
   searchParams: Promise<{
     search?: string;
-    status?: "all" | "active" | "banned";
-    role?: "all" | "customer" | "admin";
+    status?: string;
+    role?: string;
     page?: string;
   }>;
 }
 
 export default async function CustomersPage({ searchParams }: PageProps) {
+  await requireAdmin();
   const params = await searchParams;
-  const page = Number(params.page) || 1;
+  const page = parsePage(params.page);
 
   const [customersData, stats] = await Promise.all([
     getCustomers({
       search: params.search,
-      status: params.status,
-      role: params.role,
+      status: params.status as "all" | "active" | "banned" | undefined,
+      role: params.role as "all" | "customer" | "admin" | undefined,
       page,
     }),
     getCustomerStats(),

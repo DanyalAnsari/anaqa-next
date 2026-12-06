@@ -4,10 +4,16 @@ import { db } from "@/database";
 import { coupon } from "@/database/schemas";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/server";
 import { uuidSchema } from "@/lib/validations/common";
 import { revalidateCouponSurfaces } from "@/lib/cache/revalidate";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  AppError,
+  handleActionError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
 import { couponMutationSchema, type CouponInput } from "./validations";
 import type { ActionResult } from "@/types";
 
@@ -49,20 +55,14 @@ export async function createCoupon(
       .returning({ id: coupon.id });
 
     if (!created) {
-      throw new Error("Failed to create coupon");
+      throw new AppError("Failed to create coupon");
     }
 
     revalidateCoupons();
     return { success: true, data: { id: created.id } };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to create coupon",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to create coupon");
   }
 }
 
@@ -110,14 +110,8 @@ export async function updateCoupon(
     revalidateCoupons();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to update coupon",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update coupon");
   }
 }
 
@@ -139,14 +133,8 @@ export async function toggleCouponActive(
     revalidateCoupons();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to update coupon",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update coupon");
   }
 }
 
@@ -162,9 +150,7 @@ export async function deleteCoupon(id: string): Promise<ActionResult> {
     revalidateCoupons();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return { success: false, error: "Failed to delete coupon" };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to delete coupon");
   }
 }

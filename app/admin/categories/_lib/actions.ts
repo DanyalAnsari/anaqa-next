@@ -5,9 +5,15 @@ import { category } from "@/database/schemas";
 import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/server";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { uuidSchema } from "@/lib/validations/common";
 import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  AppError,
+  handleActionError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
 import { slugify } from "@/lib/utils";
 import { categoryMutationSchema, type CategoryInput } from "./validations";
 import type { ActionResult } from "@/types";
@@ -46,20 +52,14 @@ export async function createCategory(
       .returning({ id: category.id });
 
     if (!created) {
-      throw new Error("Failed to create category");
+      throw new AppError("Failed to create category");
     }
 
     revalidateCategories();
     return { success: true, data: { id: created.id } };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to create category",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to create category");
   }
 }
 
@@ -103,14 +103,8 @@ export async function updateCategory(
     revalidateCategories();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to update category",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update category");
   }
 }
 
@@ -132,16 +126,8 @@ export async function toggleCategoryActive(
     revalidateCategories();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to update category status",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update category status");
   }
 }
 
@@ -157,13 +143,10 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
     revalidateCategories();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        "Failed to delete category. It may have products or subcategories attached.",
-    };
+    unstable_rethrow(error);
+    return handleActionError(
+      error,
+      "Failed to delete category. It may have products or subcategories attached.",
+    );
   }
 }

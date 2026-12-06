@@ -4,6 +4,11 @@ import { db } from "@/database";
 import { review, user, product } from "@/database/schemas";
 import { eq, desc, count, and } from "drizzle-orm";
 import {
+  parsePage,
+  parsePageSize,
+  parseEnumFilter,
+} from "@/lib/validations/common";
+import {
   serializeReviewItems,
   serializeReviewStats,
   type ReviewItemDTO,
@@ -23,7 +28,13 @@ export async function getReviews(filters: ReviewsFilters = {}): Promise<{
   pageSize: number;
   totalPages: number;
 }> {
-  const { status = "all", page = 1, pageSize = 10 } = filters;
+  const status = parseEnumFilter(
+    filters.status,
+    ["all", "pending", "approved"] as const,
+    "all",
+  );
+  const page = parsePage(filters.page, 1);
+  const pageSize = parsePageSize(filters.pageSize, 10);
   const conditions = [];
   if (status === "pending") conditions.push(eq(review.isApproved, false));
   if (status === "approved") conditions.push(eq(review.isApproved, true));

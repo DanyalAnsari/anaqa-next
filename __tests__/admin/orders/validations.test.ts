@@ -71,8 +71,10 @@ describe("Order Validations & DTO", () => {
       expect(VALID_TRANSITIONS.pending).toEqual(["confirmed", "cancelled"]);
     });
 
-    it("does not allow delivered or cancelled to transition", () => {
-      expect(VALID_TRANSITIONS.delivered).toEqual([]);
+    it("allows processing, shipped, and delivered to transition to cancelled, and leaves cancelled terminal", () => {
+      expect(VALID_TRANSITIONS.processing).toEqual(["shipped", "cancelled"]);
+      expect(VALID_TRANSITIONS.shipped).toEqual(["delivered", "cancelled"]);
+      expect(VALID_TRANSITIONS.delivered).toEqual(["cancelled"]);
       expect(VALID_TRANSITIONS.cancelled).toEqual([]);
     });
   });

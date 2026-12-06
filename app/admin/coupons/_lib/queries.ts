@@ -4,6 +4,12 @@ import { db } from "@/database";
 import { coupon, couponUsage, user } from "@/database/schemas";
 import { eq, desc, count, ilike, and, gte, lte } from "drizzle-orm";
 import {
+  uuidSchema,
+  parsePage,
+  parsePageSize,
+  parseEnumFilter,
+} from "@/lib/validations/common";
+import {
   couponSelectSchema,
   serializeCouponItems,
   serializeCouponUsages,
@@ -25,7 +31,14 @@ export async function getCoupons(filters: CouponsFilters = {}): Promise<{
   pageSize: number;
   totalPages: number;
 }> {
-  const { search = "", status = "all", page = 1, pageSize = 10 } = filters;
+  const search = typeof filters.search === "string" ? filters.search.trim() : "";
+  const status = parseEnumFilter(
+    filters.status,
+    ["all", "active", "inactive", "expired"] as const,
+    "all",
+  );
+  const page = parsePage(filters.page, 1);
+  const pageSize = parsePageSize(filters.pageSize, 10);
 
   const conditions = [];
   if (search) conditions.push(ilike(coupon.code, `%${search}%`));
@@ -79,6 +92,8 @@ export async function getCoupons(filters: CouponsFilters = {}): Promise<{
 }
 
 export async function getCouponById(id: string) {
+  if (!uuidSchema.safeParse(id).success) return null;
+
   const [row] = await db
     .select()
     .from(coupon)
@@ -91,6 +106,8 @@ export async function getCouponById(id: string) {
 export async function getCouponUsage(
   couponId: string,
 ): Promise<CouponUsageItemDTO[]> {
+  if (!uuidSchema.safeParse(couponId).success) return [];
+
   const usages = await db
     .select({
       id: couponUsage.id,

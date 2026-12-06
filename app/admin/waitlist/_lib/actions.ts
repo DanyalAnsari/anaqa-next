@@ -4,8 +4,13 @@ import { db } from "@/database";
 import { waitlist } from "@/database/schemas";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/server";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  handleActionError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
 import { waitlistActionSchema } from "./validations";
 import type { ActionResult } from "@/types";
 
@@ -36,16 +41,8 @@ export async function markNotified(id: string): Promise<ActionResult> {
     revalidateWaitlist();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to update waitlist entry",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update waitlist entry");
   }
 }
 
@@ -63,15 +60,7 @@ export async function deleteWaitlistEntry(id: string): Promise<ActionResult> {
     revalidateWaitlist();
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to delete waitlist entry",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to delete waitlist entry");
   }
 }

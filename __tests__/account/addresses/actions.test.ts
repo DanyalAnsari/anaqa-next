@@ -153,7 +153,7 @@ describe("Address Server Actions", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error).toBe("DB connection failure");
+        expect(result.error).toBe("Failed to create address");
       }
     });
   });

@@ -4,6 +4,11 @@ import { db } from "@/database";
 import { newsletter } from "@/database/schemas";
 import { eq, desc, count, ilike, and } from "drizzle-orm";
 import {
+  parsePage,
+  parsePageSize,
+  parseEnumFilter,
+} from "@/lib/validations/common";
+import {
   serializeSubscriberItems,
   serializeSubscriberStats,
   type SubscriberItemDTO,
@@ -24,7 +29,14 @@ export async function getSubscribers(filters: SubscribersFilters = {}): Promise<
   pageSize: number;
   totalPages: number;
 }> {
-  const { search = "", status = "all", page = 1, pageSize = 20 } = filters;
+  const search = typeof filters.search === "string" ? filters.search.trim() : "";
+  const status = parseEnumFilter(
+    filters.status,
+    ["all", "active", "unsubscribed"] as const,
+    "all",
+  );
+  const page = parsePage(filters.page, 1);
+  const pageSize = parsePageSize(filters.pageSize, 20);
 
   const conditions = [];
   if (search) conditions.push(ilike(newsletter.email, `%${search}%`));

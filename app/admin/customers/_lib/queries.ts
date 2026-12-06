@@ -10,8 +10,15 @@ import {
   wishlist,
   orderItem,
 } from "@/database/schemas";
-import { eq, sql, count, desc } from "drizzle-orm";
+import { eq, sql, count, desc, asc, and, or, ilike, isNull, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
+import { requireAdmin } from "@/lib/auth/server";
+import {
+  uuidSchema,
+  parsePage,
+  parsePageSize,
+  parseEnumFilter,
+} from "@/lib/validations/common";
 import {
   serializeCustomerItems,
   serializeCustomerStats,
@@ -38,61 +45,81 @@ export async function getCustomers(filters: CustomersFilters = {}): Promise<{
   pageSize: number;
   totalPages: number;
 }> {
-  const {
-    search = "",
-    status = "all",
-    role = "all",
-    page = 1,
-    pageSize = 10,
-    sortBy = "createdAt",
-    sortDirection = "desc",
-  } = filters;
+  await requireAdmin();
 
-  let filterParams:
-    | {
-        filterField: string;
-        filterValue: string | boolean;
-        filterOperator: "eq";
-      }
-    | undefined;
+  const search = typeof filters.search === "string" ? filters.search.trim() : "";
+  const status = parseEnumFilter(
+    filters.status,
+    ["all", "active", "banned"] as const,
+    "all",
+  );
+  const role = parseEnumFilter(
+    filters.role,
+    ["all", "customer", "admin"] as const,
+    "all",
+  );
+  const page = parsePage(filters.page, 1);
+  const pageSize = parsePageSize(filters.pageSize, 10);
+  const sortBy = parseEnumFilter(
+    filters.sortBy,
+    ["createdAt", "name", "email"] as const,
+    "createdAt",
+  );
+  const sortDirection = parseEnumFilter(
+    filters.sortDirection,
+    ["asc", "desc"] as const,
+    "desc",
+  );
 
+  const conditions = [];
+  if (search) {
+    conditions.push(ilike(user.email, `%${search}%`));
+  }
   if (role !== "all") {
-    filterParams = {
-      filterField: "role",
-      filterValue: role,
-      filterOperator: "eq",
-    };
-  } else if (status === "banned") {
-    filterParams = {
-      filterField: "banned",
-      filterValue: true,
-      filterOperator: "eq",
-    };
+    conditions.push(eq(user.role, role));
+  }
+  if (status === "banned") {
+    conditions.push(eq(user.banned, true));
   } else if (status === "active") {
-    filterParams = {
-      filterField: "banned",
-      filterValue: false,
-      filterOperator: "eq",
-    };
+    conditions.push(or(eq(user.banned, false), isNull(user.banned))!);
   }
 
-  const response = await auth.api.listUsers({
-    headers: await headers(),
-    query: {
-      limit: pageSize,
-      offset: (page - 1) * pageSize,
-      sortBy,
-      sortDirection,
-      ...(search && {
-        searchValue: search,
-        searchField: "email",
-        searchOperator: "contains",
-      }),
-      ...filterParams,
-    },
-  });
+  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-  const userIds = response.users.map((u) => u.id);
+  const sortColumn =
+    sortBy === "name"
+      ? user.name
+      : sortBy === "email"
+        ? user.email
+        : user.createdAt;
+  const orderExpr = sortDirection === "asc" ? asc(sortColumn) : desc(sortColumn);
+
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(user)
+    .where(whereClause);
+
+  const users = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      image: user.image,
+      phone: user.phone,
+      role: user.role,
+      banned: user.banned,
+      banReason: user.banReason,
+      banExpires: user.banExpires,
+      emailVerified: user.emailVerified,
+      createdAt: user.createdAt,
+    })
+    .from(user)
+    .where(whereClause)
+    .orderBy(orderExpr)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  const userIds = users.map((u) => u.id);
 
   const orderStats =
     userIds.length > 0
@@ -106,20 +133,20 @@ export async function getCustomers(filters: CustomersFilters = {}): Promise<{
               ),
           })
           .from(shopOrder)
-          .where(sql`${shopOrder.userId} IN ${userIds}`)
+          .where(inArray(shopOrder.userId, userIds))
           .groupBy(shopOrder.userId)
       : [];
 
   const statsMap = new Map(orderStats.map((s) => [s.userId, s]));
 
-  const rawCustomers = response.users.map((u) => {
+  const rawCustomers = users.map((u) => {
     const stats = statsMap.get(u.id);
     return {
       id: u.id,
       name: u.name,
       email: u.email,
       image: u.image ?? null,
-      phone: (u as { phone?: string | null }).phone ?? null,
+      phone: u.phone ?? null,
       role: u.role ?? "customer",
       banned: u.banned ?? false,
       banReason: u.banReason ?? null,
@@ -133,10 +160,10 @@ export async function getCustomers(filters: CustomersFilters = {}): Promise<{
 
   return {
     customers: serializeCustomerItems(rawCustomers),
-    total: response.total,
+    total,
     page,
     pageSize,
-    totalPages: Math.ceil(response.total / pageSize),
+    totalPages: Math.ceil(total / pageSize),
   };
 }
 
@@ -161,6 +188,8 @@ export async function getCustomerStats(): Promise<CustomerStatsDTO> {
 }
 
 export async function getCustomerById(id: string) {
+  if (!uuidSchema.safeParse(id).success) return null;
+
   const response = await auth.api.getUser({
     headers: await headers(),
     query: { id },
@@ -190,6 +219,8 @@ export async function getCustomerById(id: string) {
 export async function getCustomerDetail(
   id: string,
 ): Promise<CustomerDetailDTO | null> {
+  if (!uuidSchema.safeParse(id).success) return null;
+
   const [userData] = await db
     .select()
     .from(user)

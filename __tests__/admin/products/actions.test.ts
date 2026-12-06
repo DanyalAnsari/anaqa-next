@@ -98,12 +98,12 @@ describe("Product Server Actions", () => {
     });
 
     it("returns error if admin check fails", async () => {
-      vi.mocked(requireAdmin).mockRejectedValue(new Error("Unauthorized admin"));
+      vi.mocked(requireAdmin).mockRejectedValue(new Error("Unexpected admin check failure"));
 
       const result = await createProduct(validProductInput);
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error).toBe("Unauthorized admin");
+        expect(result.error).toBe("Failed to create product");
       }
     });
   });

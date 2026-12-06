@@ -4,9 +4,14 @@ import { db } from "@/database";
 import { product } from "@/database/schemas";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/server";
 import { uuidSchema } from "@/lib/validations/common";
-import { isAppError, ValidationError, NotFoundError } from "@/lib/errors";
+import {
+  handleActionError,
+  ValidationError,
+  NotFoundError,
+} from "@/lib/errors";
 import {
   productInputSchema,
   type ProductInput,
@@ -96,13 +101,7 @@ export async function updateProduct(
     revalidateProducts(validId.data, updatedSlug);
     return { success: true };
   } catch (error) {
-    if (isAppError(error)) {
-      return { success: false, error: error.message };
-    }
-    return {
-      success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to update product",
-    };
+    unstable_rethrow(error);
+    return handleActionError(error, "Failed to update product");
   }
 }
