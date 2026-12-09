@@ -15,7 +15,7 @@ import {
   Clock,
 } from "lucide-react";
 import { formatPrice, formatDate } from "@/lib/utils";
-import { OrderStatusBadge } from "../_components/order-status-badge";
+import { OrderStatusBadge } from "@/components/shared/order-status-badge";
 import { getOrderById } from "../_lib/queries";
 import { Metadata } from "next";
 

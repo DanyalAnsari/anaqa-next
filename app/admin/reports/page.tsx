@@ -43,7 +43,7 @@ export default async function AdminReportsPage() {
   return (
     <div className="@container/main mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold tracking-tight">Store Reports & Analytics</h1>
+        <h1 className="text-3xl">Store Reports & Analytics</h1>
         <p className="text-muted-foreground text-sm">
           Comprehensive real-time reporting on inventory valuation, transactions, payment gateways, and category revenues.
         </p>

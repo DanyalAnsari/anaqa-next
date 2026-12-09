@@ -14,6 +14,7 @@ import {
   Ban,
 } from "lucide-react";
 import type { CustomerDetailDTO } from "../../_lib/dto";
+import { StatCard, StatCardGrid } from "@/components/shared/stat-card";
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-US", {
@@ -124,54 +125,32 @@ export function CustomerInfo({ customer }: { customer: CustomerDetailDTO }) {
       </Card>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <StatCardGrid>
         {[
           {
             label: "Orders",
             value: customer.ordersCount,
             icon: ShoppingBag,
-            color: "text-info",
-            bg: "bg-info/10",
           },
           {
             label: "Total Spent",
             value: formatCurrency(customer.totalSpent),
             icon: ShoppingBag,
-            color: "text-success",
-            bg: "bg-success/10",
           },
           {
             label: "Reviews",
             value: customer.reviewsCount,
             icon: Star,
-            color: "text-warning",
-            bg: "bg-warning/10",
           },
           {
             label: "Wishlist",
             value: customer.wishlistCount,
             icon: Heart,
-            color: "text-destructive",
-            bg: "bg-destructive/10",
           },
         ].map((stat) => (
-          <Card key={stat.label}>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-10 h-10 rounded-full ${stat.bg} flex items-center justify-center`}
-                >
-                  <stat.icon className={`h-5 w-5 ${stat.color}`} />
-                </div>
-                <div>
-                  <p className="text-xl font-semibold">{stat.value}</p>
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <StatCard key={stat.label} label={stat.label} value={stat.value} icon={stat.icon} />
         ))}
-      </div>
+      </StatCardGrid>
 
       {/* Addresses */}
       {customer.addresses.length > 0 && (

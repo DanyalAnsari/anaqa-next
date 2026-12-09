@@ -19,18 +19,7 @@ import {
 import { MoreHorizontal, Eye } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import type { RecentOrderDTO } from "../_lib/dto";
-
-const statusVariants: Record<
-  RecentOrderDTO["status"],
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  pending: "secondary",
-  confirmed: "outline",
-  processing: "outline",
-  shipped: "default",
-  delivered: "default",
-  cancelled: "destructive",
-};
+import { OrderStatusBadge } from "@/components/shared/order-status-badge";
 
 const paymentVariants: Record<
   RecentOrderDTO["paymentStatus"],
@@ -116,12 +105,7 @@ export const columns: ColumnDef<RecentOrderDTO>[] = [
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => (
-      <Badge
-        variant={statusVariants[row.original.status]}
-        className="capitalize"
-      >
-        {row.original.status}
-      </Badge>
+      <OrderStatusBadge status={row.original.status} />
     ),
   },
   {

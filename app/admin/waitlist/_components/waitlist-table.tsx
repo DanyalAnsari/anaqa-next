@@ -85,7 +85,7 @@ const columns: ColumnDef<WaitlistItemDTO>[] = [
     header: "Status",
     cell: ({ row }) =>
       row.original.notified ? (
-        <Badge variant="default">Notified</Badge>
+        <Badge variant="success">Notified</Badge>
       ) : (
         <Badge variant="secondary">Waiting</Badge>
       ),

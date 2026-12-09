@@ -71,7 +71,7 @@ export const columns: ColumnDef<CouponItemDTO>[] = [
       const expired = new Date(row.original.validUntil) < new Date();
       if (expired) return <Badge variant="destructive">Expired</Badge>;
       return (
-        <Badge variant={row.original.isActive ? "default" : "secondary"}>
+        <Badge variant={row.original.isActive ? "success" : "secondary"}>
           {row.original.isActive ? "Active" : "Inactive"}
         </Badge>
       );

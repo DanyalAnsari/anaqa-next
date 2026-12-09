@@ -123,7 +123,7 @@ export const columns: ColumnDef<CustomerItemDTO>[] = [
       if (customer.banned) {
         return <Badge variant="destructive">Banned</Badge>;
       }
-      return <Badge variant="default">Active</Badge>;
+      return <Badge variant="success">Active</Badge>;
     },
   },
   {

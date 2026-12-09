@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/empty";
 import { Search, Eye, ShoppingBag, ArrowRight, Package, X } from "lucide-react";
 import { cn, formatPrice, formatDate } from "@/lib/utils";
-import { OrderStatusBadge } from "./order-status-badge";
+import { OrderStatusBadge } from "@/components/shared/order-status-badge";
 import type { OrderDTO } from "../_lib/dto";
 
 const ORDER_STATUS_OPTIONS: { value: string; label: string }[] = [

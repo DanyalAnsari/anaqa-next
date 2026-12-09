@@ -8,7 +8,7 @@ import {
   XCircle,
 } from "lucide-react";
 
-type OrderStatus =
+export type OrderStatus =
   | "pending"
   | "confirmed"
   | "processing"
@@ -31,7 +31,7 @@ const STATUS_CONFIG: Record<
 };
 
 interface OrderStatusBadgeProps {
-  status: OrderStatus;
+  status: OrderStatus | (string & {});
   className?: string;
   showIcon?: boolean;
 }
@@ -41,7 +41,7 @@ export function OrderStatusBadge({
   className: extraClassName,
   showIcon = true,
 }: OrderStatusBadgeProps) {
-  const config = STATUS_CONFIG[status];
+  const config = STATUS_CONFIG[status as OrderStatus];
 
   if (!config) {
     return (

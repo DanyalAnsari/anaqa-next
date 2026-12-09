@@ -25,7 +25,7 @@ export default async function CouponsPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Coupons</h1>
+        <h1 className="text-3xl">Coupons</h1>
         <p className="text-muted-foreground text-sm">
           Manage discount codes and promotions.
         </p>

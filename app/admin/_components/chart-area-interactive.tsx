@@ -101,7 +101,7 @@ export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
             >
               <SelectValue placeholder="Last 3 months" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl">
+            <SelectContent>
               <SelectItem value="90d" className="rounded-lg">
                 Last 3 months
               </SelectItem>
@@ -180,14 +180,14 @@ export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
             />
             <Area
               dataKey="revenue"
-              type="natural"
+              type="monotone"
               fill="url(#fillRevenue)"
               stroke="var(--color-revenue)"
               strokeWidth={2}
             />
             <Area
               dataKey="orders"
-              type="natural"
+              type="monotone"
               fill="url(#fillOrders)"
               stroke="var(--color-orders)"
               strokeWidth={2}

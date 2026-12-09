@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/empty";
 import { Package, ArrowRight } from "lucide-react";
 import { cn, formatPrice, formatDate } from "@/lib/utils";
-import { OrderStatusBadge } from "@/app/account/orders/_components/order-status-badge";
+import { OrderStatusBadge } from "@/components/shared/order-status-badge";
 
 export async function RecentOrders({ userId }: { userId: string }) {
   const orders = await getRecentOrders(userId, 3);

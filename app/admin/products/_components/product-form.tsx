@@ -233,7 +233,7 @@ export function ProductForm({ product, categories, action }: ProductFormProps) {
           </Button>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight">
+              <h1 className="text-3xl">
                 {isEditing ? "Edit Product" : "New Product"}
               </h1>
             </div>

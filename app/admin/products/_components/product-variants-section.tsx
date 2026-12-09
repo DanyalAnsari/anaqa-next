@@ -100,7 +100,7 @@ export function ProductVariantsSection({
                     Variant {idx + 1}
                   </span>
                   {isPrimary ? (
-                    <Badge className="gap-1 bg-warning/15 text-warning border-warning/30">
+                    <Badge variant="warning">
                       <Star className="h-3 w-3 fill-warning" />
                       Base Variant
                     </Badge>

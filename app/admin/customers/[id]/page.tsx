@@ -31,7 +31,7 @@ export default async function CustomerDetailPage({ params }: PageProps) {
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-semibold">Customer Details</h1>
+          <h1 className="text-3xl">Customer Details</h1>
           <p className="text-muted-foreground text-sm">{customer.email}</p>
         </div>
       </div>

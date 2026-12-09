@@ -6,25 +6,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Eye } from "lucide-react";
 import type { OrderListItemDTO } from "../_lib/dto";
-
-const statusVariants: Record<
-  string,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  pending: "secondary",
-  confirmed: "outline",
-  processing: "outline",
-  shipped: "default",
-  delivered: "default",
-  cancelled: "destructive",
-};
+import { OrderStatusBadge } from "@/components/shared/order-status-badge";
 
 const paymentVariants: Record<
   string,
-  "default" | "secondary" | "destructive" | "outline"
+  "warning" | "success" | "destructive" | "outline"
 > = {
-  pending: "secondary",
-  paid: "default",
+  pending: "warning",
+  paid: "success",
   failed: "destructive",
   refunded: "outline",
 };
@@ -82,12 +71,7 @@ export const columns: ColumnDef<OrderListItemDTO>[] = [
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => (
-      <Badge
-        variant={statusVariants[row.original.status]}
-        className="capitalize"
-      >
-        {row.original.status}
-      </Badge>
+      <OrderStatusBadge status={row.original.status} />
     ),
   },
   {

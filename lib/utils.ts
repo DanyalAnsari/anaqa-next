@@ -7,7 +7,8 @@ export function cn(...inputs: ClassValue[]) {
 const SAR_FORMATTER = new Intl.NumberFormat("en-SA", {
   style: "currency",
   currency: "SAR",
-  minimumFractionDigits: 0,
+  minimumFractionDigits: 2,
+  trailingZeroDisplay: "stripIfInteger",
   maximumFractionDigits: 2,
 });
 

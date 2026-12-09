@@ -17,18 +17,7 @@ import { getOrderById } from "../_lib/queries";
 import { VALID_TRANSITIONS } from "../_lib/dto";
 import { OrderTimeline } from "../_components/order-timeline";
 import { UpdateStatusForm } from "../_components/update-status-form";
-
-const statusVariants: Record<
-  string,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  pending: "secondary",
-  confirmed: "outline",
-  processing: "outline",
-  shipped: "default",
-  delivered: "default",
-  cancelled: "destructive",
-};
+import { OrderStatusBadge } from "@/components/shared/order-status-badge";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("en-US", {
@@ -59,10 +48,8 @@ export default async function OrderDetailPage({ params }: PageProps) {
           </Link>
         </Button>
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold">{order.orderNumber}</h1>
-          <Badge variant={statusVariants[order.status]} className="capitalize">
-            {order.status}
-          </Badge>
+          <h1 className="text-3xl">{order.orderNumber}</h1>
+          <OrderStatusBadge status={order.status} />
           {order.paymentMethod === "cod" && (
             <Badge variant="outline">COD</Badge>
           )}

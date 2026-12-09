@@ -7,6 +7,7 @@ import {
 	type WaitlistFilters,
 } from "./_lib/queries";
 import { WaitlistTable } from "./_components/waitlist-table";
+import { StatCard, StatCardGrid } from "@/components/shared/stat-card";
 
 interface PageProps {
 	searchParams: Promise<{ status?: string; page?: string }>;
@@ -27,53 +28,33 @@ export default async function WaitlistPage({ searchParams }: PageProps) {
 	return (
 		<div className="space-y-6">
 			<div>
-				<h1 className="text-2xl font-semibold">Waitlist</h1>
+				<h1 className="text-3xl">Waitlist</h1>
 				<p className="text-muted-foreground text-sm">
 					Manage product waitlist notifications.
 				</p>
 			</div>
 
-			<div className="grid grid-cols-3 gap-4">
+			<StatCardGrid className="xl:grid-cols-3">
 				{[
 					{
 						label: "Total",
 						value: stats.total,
 						icon: Users,
-						color: "text-info",
-						bg: "bg-info/10",
 					},
 					{
 						label: "Waiting",
 						value: stats.pending,
 						icon: Clock,
-						color: "text-warning",
-						bg: "bg-warning/10",
 					},
 					{
 						label: "Notified",
 						value: stats.notified,
 						icon: Bell,
-						color: "text-success",
-						bg: "bg-success/10",
 					},
 				].map((s) => (
-					<Card key={s.label}>
-						<CardContent className="p-4">
-							<div className="flex items-center gap-3">
-								<div
-									className={`w-10 h-10 rounded-full ${s.bg} flex items-center justify-center`}
-								>
-									<s.icon className={`h-5 w-5 ${s.color}`} />
-								</div>
-								<div>
-									<p className="text-2xl font-semibold">{s.value}</p>
-									<p className="text-xs text-muted-foreground">{s.label}</p>
-								</div>
-							</div>
-						</CardContent>
-					</Card>
+				  <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} />
 				))}
-			</div>
+				</StatCardGrid>
 
 			<Card>
 				<CardContent className="pt-6">

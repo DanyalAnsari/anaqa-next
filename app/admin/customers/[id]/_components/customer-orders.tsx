@@ -11,25 +11,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ArrowRight, Eye, ShoppingBag } from "lucide-react";
-
-const statusVariants: Record<
-  string,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  pending: "secondary",
-  confirmed: "outline",
-  processing: "outline",
-  shipped: "default",
-  delivered: "default",
-  cancelled: "destructive",
-};
+import { OrderStatusBadge } from "@/components/shared/order-status-badge";
 
 const paymentVariants: Record<
   string,
-  "default" | "secondary" | "destructive" | "outline"
+  "warning" | "success" | "destructive" | "outline"
 > = {
-  pending: "secondary",
-  paid: "default",
+  pending: "warning",
+  paid: "success",
   failed: "destructive",
   refunded: "outline",
 };
@@ -123,12 +112,7 @@ export function CustomerOrders({
                     {formatDate(order.createdAt)}
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={statusVariants[order.status]}
-                      className="capitalize"
-                    >
-                      {order.status}
-                    </Badge>
+                    <OrderStatusBadge status={order.status} />
                   </TableCell>
                   <TableCell>
                     <Badge

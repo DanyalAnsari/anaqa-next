@@ -104,7 +104,7 @@ export function StatCard({
         <p className="font-serif text-3xl leading-none tracking-[-0.02em] tabular-nums md:text-4xl">
           {value}
         </p>
-        {sparkline && sparkline.length >= 2 && (
+        {sparkline && sparkline.length >= 2 && new Set(sparkline).size > 1 && (
           <Sparkline data={sparkline} className="text-foreground/50" />
         )}
       </div>

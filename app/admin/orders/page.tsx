@@ -3,6 +3,7 @@ import { ShoppingBag, Clock, Truck, CheckCircle2 } from "lucide-react";
 import { parsePage } from "@/lib/validations/common";
 import { getOrders, getOrderStats } from "./_lib/queries";
 import { OrdersTable } from "./_components/orders-table";
+import { StatCard, StatCardGrid } from "@/components/shared/stat-card";
 
 interface PageProps {
   searchParams: Promise<{
@@ -23,52 +24,30 @@ function StatsCards({
       label: "Total Orders",
       value: stats.total,
       icon: ShoppingBag,
-      color: "text-info",
-      bg: "bg-info/10",
     },
     {
       label: "Pending",
       value: stats.pending,
       icon: Clock,
-      color: "text-warning",
-      bg: "bg-warning/10",
     },
     {
       label: "Shipped",
       value: stats.shipped,
       icon: Truck,
-      color: "text-info",
-      bg: "bg-info/10",
     },
     {
       label: "Delivered",
       value: stats.delivered,
       icon: CheckCircle2,
-      color: "text-success",
-      bg: "bg-success/10",
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <StatCardGrid>
       {cards.map((c) => (
-        <Card key={c.label}>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div
-                className={`w-10 h-10 rounded-full ${c.bg} flex items-center justify-center`}
-              >
-                <c.icon className={`h-5 w-5 ${c.color}`} />
-              </div>
-              <div>
-                <p className="text-2xl font-semibold">{c.value}</p>
-                <p className="text-xs text-muted-foreground">{c.label}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <StatCard key={c.label} label={c.label} value={c.value} icon={c.icon} />
       ))}
-    </div>
+    </StatCardGrid>
   );
 }
 
@@ -89,7 +68,7 @@ export default async function OrdersPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Orders</h1>
+        <h1 className="text-3xl">Orders</h1>
         <p className="text-muted-foreground text-sm">
           Manage and track customer orders.
         </p>

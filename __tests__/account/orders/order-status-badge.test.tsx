@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { OrderStatusBadge } from "@/app/account/orders/_components/order-status-badge";
+import { OrderStatusBadge } from "@/components/shared/order-status-badge";
 import OrderNotFound from "@/app/account/orders/[orderId]/not-found";
 
 describe("OrderStatusBadge Component", () => {

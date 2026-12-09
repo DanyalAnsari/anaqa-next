@@ -153,7 +153,7 @@ export function ReviewsTable({
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <Stars rating={r.rating} />
-                        <Badge variant={r.isApproved ? "default" : "secondary"}>
+                        <Badge variant={r.isApproved ? "success" : "secondary"}>
                           {r.isApproved ? "Approved" : "Pending"}
                         </Badge>
                         {r.isVerifiedPurchase && (

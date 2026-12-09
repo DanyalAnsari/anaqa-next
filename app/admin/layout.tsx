@@ -21,7 +21,9 @@ export default async function AdminLayout({
       <AdminSidebar variant="inset" />
       <SidebarInset>
         <AdminHeader />
-        <div className="flex-1 overflow-auto p-4 lg:p-6">{children}</div>
+        <div className="flex-1 overflow-auto p-4 lg:p-8">
+          <div className="mx-auto w-full max-w-7xl">{children}</div>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );
