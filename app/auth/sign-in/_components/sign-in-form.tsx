@@ -168,7 +168,7 @@ export function SignInForm() {
       {/* Submit Button */}
       <Button
         type="submit"
-        className="w-full bg-foreground text-background hover:bg-foreground/90 cursor-pointer rounded-full h-11"
+        size="lg" className="w-full"
         disabled={isSubmitting}
       >
         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

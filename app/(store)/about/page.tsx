@@ -1,172 +1,111 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import Waves from "@/components/ui/waves";
-import ShinyText from "@/components/ui/shiny-text";
-import BlurText from "@/components/ui/blur-text";
-import SpotlightCard from "@/components/ui/spotlight-card";
-import Magnet from "@/components/ui/magnet";
-import { TrueFocus } from "@/components/ui/true-focus";
+import { Button } from "@/components/ui/button";
+import { GsapReveal } from "@/components/ui/gsap-reveal";
+
+const values = [
+  {
+    title: "Quality first",
+    body: "We never compromise on materials or craftsmanship. Every piece is made to be worn and cherished for years.",
+  },
+  {
+    title: "Ethical production",
+    body: "We partner with workshops that share our commitment to fair wages, safe conditions and environmental care.",
+  },
+  {
+    title: "Inclusive design",
+    body: "Our pieces are cut for women of every shape and size — because elegance has no boundaries.",
+  },
+];
 
 export default function AboutPage() {
   return (
-    <div className="animate-in fade-in duration-500">
-      {/* Hero with interactive Waves backdrop */}
-      <section className="relative py-20 md:py-32 overflow-hidden bg-background">
-        <div className="absolute inset-0 pointer-events-none opacity-30 dark:opacity-20">
-          <Waves
-            lineColor="rgba(212, 175, 55, 0.2)"
-            accentColor="rgba(212, 175, 55, 0.4)"
-            backgroundColor="transparent"
-            speed={0.7}
-            amplitude={24}
-            mouseInteraction={true}
+    <>
+      <section className="container-wide pb-16 pt-14 md:pb-24 md:pt-24">
+        <p className="eyebrow animate-fade-up">Our story</p>
+        <h1 className="display-xl mt-6 max-w-5xl animate-fade-up delay-75">
+          Modest fashion should never compromise on{" "}
+          <em className="font-light">style, quality or grace.</em>
+        </h1>
+      </section>
+
+      <section className="grid border-t lg:grid-cols-12">
+        <div className="relative aspect-4/3 lg:col-span-7 lg:aspect-auto lg:min-h-[42rem]">
+          <Image
+            src="/workshop.jpg"
+            alt="An artisan embroidering fabric in the Anāqa atelier"
+            fill
+            sizes="(min-width: 1024px) 58vw, 100vw"
+            className="object-cover"
           />
         </div>
-        <div className="container-wide relative z-10">
-          <div className="max-w-3xl mx-auto text-center">
-            <span className="text-sm uppercase tracking-widest text-muted-foreground mb-4 block">
-              <ShinyText
-                text="Our Story"
-                className="font-medium tracking-[0.2em]"
-                shineColor="rgba(212, 175, 55, 0.9)"
-                speed={3}
-              />
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-medium mb-6 font-serif">
-              Elegance in Every Stitch
-            </h1>
-            <div className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              <BlurText
-                text="Anāqa was born from a simple belief: modest fashion should never compromise on style, quality, or elegance."
-                delay={60}
-                animateBy="words"
-                direction="bottom"
-                className="text-lg md:text-xl text-muted-foreground leading-relaxed"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Mission */}
-      <section className="py-16 md:py-24 bg-secondary/30">
-        <div className="container-wide">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="relative aspect-4/3 rounded-3xl overflow-hidden shadow-md">
-              <Image
-                src="https://images.unsplash.com/photo-1558171813-4c088753af8f?w=800&q=80"
-                alt="Anāqa workshop"
-                fill
-                className="object-cover"
-              />
-            </div>
-            <div className="lg:pl-8">
-              <span className="text-sm uppercase tracking-widest text-muted-foreground mb-4 block">
-                Our Mission
-              </span>
-              <div className="mb-6">
-                <TrueFocus
-                  sentence="Redefining Modest Fashion"
-                  manualMode={false}
-                  blurAmount={3}
-                  borderColor="rgba(212, 175, 55, 0.9)"
-                  glowColor="rgba(212, 175, 55, 0.4)"
-                  animationDuration={0.6}
-                  pauseBetweenAnimations={1.5}
-                />
-              </div>
-              <p className="text-muted-foreground mb-4 leading-relaxed">
-                At Anāqa, we believe that every woman deserves to feel confident
-                and beautiful in what she wears. Our collections are designed
-                for the modern woman who values both tradition and contemporary
-                style.
-              </p>
-              <p className="text-muted-foreground mb-6 leading-relaxed">
-                Each piece in our collection is thoughtfully designed, using
-                premium materials and ethical manufacturing practices. We work
-                with skilled artisans who share our commitment to quality and
-                attention to detail.
-              </p>
-              <Button asChild className="rounded-full">
-                <Link href="/collections">
-                  Explore Collections
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Values */}
-      <section className="editorial-spacing">
-        <div className="container-wide">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-medium mb-4">
-              Our Values
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              These principles guide everything we do, from design to delivery.
+        <GsapReveal className="flex flex-col justify-center px-5 py-16 sm:px-8 lg:col-span-5 lg:px-16">
+          <p className="eyebrow">Our mission</p>
+          <h2 className="display-md mt-5">Redefining modest fashion.</h2>
+          <div className="mt-6 space-y-4 text-muted-foreground">
+            <p>
+              At Anāqa, we believe every woman deserves to feel confident and
+              beautiful in what she wears. Our collections are designed for the
+              woman who values both tradition and contemporary style.
+            </p>
+            <p>
+              Each piece is thoughtfully designed in premium natural materials
+              and made by skilled artisans who share our attention to detail.
             </p>
           </div>
+          <Button asChild variant="outline" className="mt-10 self-start">
+            <Link href="/collections">
+              Explore collections
+              <ArrowRight />
+            </Link>
+          </Button>
+        </GsapReveal>
+      </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                title: "Quality First",
-                description:
-                  "We never compromise on materials or craftsmanship. Every piece is made to last and be cherished for years.",
-              },
-              {
-                title: "Ethical Production",
-                description:
-                  "We partner with manufacturers who share our values of fair wages, safe working conditions, and environmental responsibility.",
-              },
-              {
-                title: "Inclusive Design",
-                description:
-                  "Our collections are designed for women of all shapes and sizes, because elegance has no boundaries.",
-              },
-            ].map((value) => (
-              <SpotlightCard
+      <section className="editorial-spacing border-t">
+        <div className="container-wide">
+          <p className="eyebrow">What guides us</p>
+          <GsapReveal
+            stagger={0.1}
+            className="mt-10 grid gap-12 md:grid-cols-3 md:gap-0"
+          >
+            {values.map((value, i) => (
+              <div
                 key={value.title}
-                className="rounded-2xl border border-border/50 bg-card p-8 text-center transition-all hover:border-brand/30 shadow-xs"
-                spotlightColor="rgba(212, 175, 55, 0.22)"
+                className="md:border-l md:px-8 md:first:border-l-0 md:first:pl-0"
               >
-                <h3 className="text-xl font-medium mb-3 font-serif">{value.title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">{value.description}</p>
-              </SpotlightCard>
+                <p className="font-serif text-sm italic text-muted-foreground">
+                  {String(i + 1).padStart(2, "0")}
+                </p>
+                <h3 className="mt-3 font-serif text-2xl">{value.title}</h3>
+                <p className="mt-3 text-sm text-muted-foreground">{value.body}</p>
+              </div>
             ))}
-          </div>
+          </GsapReveal>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-16 md:py-24 bg-secondary/30">
-        <div className="container-narrow text-center">
-          <h2 className="text-3xl md:text-4xl font-medium mb-4 font-serif">
-            Join the Anāqa Community
+      <section className="border-t bg-foreground text-background">
+        <div className="container-wide flex flex-col items-start justify-between gap-8 py-16 md:flex-row md:items-end md:py-24">
+          <h2 className="display-lg max-w-xl text-background">
+            Discover the collection.
           </h2>
-          <p className="text-muted-foreground mb-8 max-w-lg mx-auto">
-            Discover the collection and become part of a community that
-            celebrates elegance, modesty, and modern style.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Magnet padding={40} magnetStrength={3}>
-              <Button size="lg" asChild className="rounded-full">
-                <Link href="/shop">Shop Now</Link>
-              </Button>
-            </Magnet>
-            <Magnet padding={40} magnetStrength={3}>
-              <Button size="lg" variant="outline" asChild className="rounded-full">
-                <Link href="/contact">Get in Touch</Link>
-              </Button>
-            </Magnet>
+          <div className="flex flex-wrap gap-3">
+            <Button size="lg" asChild className="bg-background text-foreground hover:bg-background/90">
+              <Link href="/shop">Shop now</Link>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              asChild
+              className="border-background/30 text-background hover:border-background hover:bg-background hover:text-foreground"
+            >
+              <Link href="/contact">Get in touch</Link>
+            </Button>
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 }

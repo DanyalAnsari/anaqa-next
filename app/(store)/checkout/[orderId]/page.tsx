@@ -33,15 +33,16 @@ export default async function OrderConfirmationPage({
   const items = order.items;
 
   return (
-    <GsapReveal direction="up" duration={0.8} className="animate-in fade-in duration-500">
+    <GsapReveal direction="fade" duration={0.6}>
       <SyncCartState cart={currentCart} />
       <div className="container-narrow py-12 md:py-16">
         {/* Success Header */}
         <div className="text-center mb-12">
-          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-success/10 flex items-center justify-center">
-            <CheckCircle className="h-10 w-10 text-success" />
+          <div className="mx-auto mb-6 flex size-14 items-center justify-center rounded-full border border-foreground">
+            <CheckCircle className="size-6" strokeWidth={1.5} />
           </div>
-          <h1 className="text-3xl font-medium mb-2">Order Confirmed!</h1>
+          <p className="eyebrow mb-4">Order confirmed</p>
+          <h1 className="display-md mb-3">Thank you.</h1>
           <p className="text-muted-foreground">
             Thank you for your order. We&apos;ll send you a confirmation email
             shortly.
@@ -49,7 +50,7 @@ export default async function OrderConfirmationPage({
         </div>
 
         {/* Order Number */}
-        <div className="bg-secondary/50 rounded-lg p-6 mb-8 text-center">
+        <div className="mb-10 border-y py-6 text-center">
           <p className="text-sm text-muted-foreground mb-1">Order Number</p>
           <CopyOrderNumber orderNumber={order.orderNumber} />
           <p className="text-sm text-muted-foreground mt-2">
@@ -65,7 +66,7 @@ export default async function OrderConfirmationPage({
 
         {/* What's Next */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <div className="flex items-start gap-3 p-4 bg-card border rounded-lg">
+          <div className="flex items-start gap-3 border-t pt-4">
             <Mail className="h-5 w-5 text-muted-foreground mt-0.5" />
             <div>
               <p className="font-medium text-sm">Confirmation Email</p>
@@ -74,7 +75,7 @@ export default async function OrderConfirmationPage({
               </p>
             </div>
           </div>
-          <div className="flex items-start gap-3 p-4 bg-card border rounded-lg">
+          <div className="flex items-start gap-3 border-t pt-4">
             <Package className="h-5 w-5 text-muted-foreground mt-0.5" />
             <div>
               <p className="font-medium text-sm">Order Processing</p>
@@ -83,7 +84,7 @@ export default async function OrderConfirmationPage({
               </p>
             </div>
           </div>
-          <div className="flex items-start gap-3 p-4 bg-card border rounded-lg">
+          <div className="flex items-start gap-3 border-t pt-4">
             <Truck className="h-5 w-5 text-muted-foreground mt-0.5" />
             <div>
               <p className="font-medium text-sm">Shipping</p>
@@ -100,14 +101,14 @@ export default async function OrderConfirmationPage({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
           {/* Items */}
           <div>
-            <h2 className="text-lg font-medium mb-4">Items Ordered</h2>
+            <h2 className="eyebrow mb-4">Items Ordered</h2>
             <div className="space-y-3">
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex gap-3 p-3 bg-secondary/30 rounded-lg"
+                  className="flex gap-3 border-b pb-3"
                 >
-                  <div className="w-14 h-[72px] bg-secondary rounded overflow-hidden shrink-0">
+                  <div className="w-14 h-[72px] bg-muted overflow-hidden shrink-0">
                     {item.imageUrl && (
                       <Image
                         src={item.imageUrl}
@@ -137,14 +138,14 @@ export default async function OrderConfirmationPage({
 
           {/* Summary */}
           <div>
-            <h2 className="text-lg font-medium mb-4">Order Summary</h2>
-            <div className="bg-secondary/30 rounded-lg p-4 space-y-2 text-sm">
+            <h2 className="eyebrow mb-4">Order Summary</h2>
+            <div className="space-y-2 bg-surface-2 p-5 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span>{formatPrice(Number(order.subtotal))}</span>
               </div>
               {Number(order.discount) > 0 && (
-                <div className="flex justify-between text-success">
+                <div className="flex justify-between text-brand">
                   <span>Discount</span>
                   <span>-{formatPrice(Number(order.discount))}</span>
                 </div>
@@ -162,7 +163,7 @@ export default async function OrderConfirmationPage({
                 <span>{formatPrice(Number(order.tax))}</span>
               </div>
               <Separator className="my-2" />
-              <div className="flex justify-between font-semibold text-base">
+              <div className="flex justify-between font-medium text-base">
                 <span>Total</span>
                 <span>{formatPrice(Number(order.total))}</span>
               </div>
@@ -172,8 +173,8 @@ export default async function OrderConfirmationPage({
 
         {/* Shipping Address */}
         <div className="mb-8">
-          <h2 className="text-lg font-medium mb-4">Shipping Address</h2>
-          <div className="bg-secondary/30 rounded-lg p-4 text-sm">
+          <h2 className="eyebrow mb-4">Shipping Address</h2>
+          <div className="border-l-2 border-foreground pl-4 text-sm">
             <p className="font-medium">{order.shippingFullName}</p>
             <p className="text-muted-foreground">{order.shippingStreet}</p>
             <p className="text-muted-foreground">

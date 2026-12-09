@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, X, LayoutGrid, LayoutList, Package } from "lucide-react";
+import { Search, X, Package } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProductCard } from "@/components/shared/product-card";
 import { ShopPagination } from "./shop-pagination";
@@ -54,7 +54,7 @@ export function ShopContent({
 
   const [prevSearchParam, setPrevSearchParam] = useState(currentParams.search);
   const [searchInput, setSearchInput] = useState(currentParams.search ?? "");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [density, setDensity] = useState<"comfortable" | "compact">("compact");
 
   // Sync search input when URL changes (e.g. arriving from /search)
   if (prevSearchParam !== currentParams.search) {
@@ -84,22 +84,23 @@ export function ShopContent({
   return (
     <div className="space-y-6">
       {/* ── Toolbar ── */}
-      <div className="flex flex-col sm:flex-row gap-4">
+      <div className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-center">
         <form onSubmit={handleSearch} className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-0 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
-            placeholder="Search products..."
+            placeholder="Search the collection"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             aria-label="Search products"
-            className="pl-10 pr-10 bg-background/50"
+            className="h-10 rounded-none border-0 border-b border-transparent bg-transparent pl-7 pr-8 shadow-none focus-visible:border-foreground focus-visible:ring-0"
           />
           {searchInput && (
             <button
               type="button"
               onClick={clearSearch}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              aria-label="Clear search"
+              className="absolute right-0 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
@@ -114,32 +115,22 @@ export function ShopContent({
             activeFilterCount={activeFilterCount}
           />
 
-          {/* View Toggle */}
-          <div className="hidden sm:flex items-center border border-border/80 rounded-full p-0.5 bg-secondary/20">
-            <Button
-              variant="ghost"
-              size="icon"
-              className={cn(
-                "rounded-full h-8 w-8",
-                viewMode === "grid" && "bg-background text-foreground shadow-xs",
-              )}
-              onClick={() => setViewMode("grid")}
-              aria-label="Grid view"
-            >
-              <LayoutGrid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className={cn(
-                "rounded-full h-8 w-8",
-                viewMode === "list" && "bg-background text-foreground shadow-xs",
-              )}
-              onClick={() => setViewMode("list")}
-              aria-label="List view"
-            >
-              <LayoutList className="h-4 w-4" />
-            </Button>
+          <div
+            className="hidden items-center gap-3 px-2 text-[11px] font-medium uppercase tracking-[0.14em] lg:flex"
+            role="group"
+            aria-label="Grid density"
+          >
+            {(["comfortable", "compact"] as const).map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDensity(d)}
+                aria-pressed={density === d}
+                className="text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-foreground aria-pressed:underline aria-pressed:underline-offset-4"
+              >
+                {d === "comfortable" ? "2 up" : "4 up"}
+              </button>
+            ))}
           </div>
 
           {/* Sort */}
@@ -147,7 +138,7 @@ export function ShopContent({
             value={currentParams.sort || "newest"}
             onValueChange={handleSortChange}
           >
-            <SelectTrigger className="w-45 bg-background/50 rounded-full">
+            <SelectTrigger className="w-48" aria-label="Sort products">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>
@@ -163,9 +154,9 @@ export function ShopContent({
 
       {/* ── Results info ── */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          {pagination.total} {pagination.total === 1 ? "product" : "products"}
-          {currentParams.search && ` for "${currentParams.search}"`}
+        <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground tabular-nums">
+          {pagination.total} {pagination.total === 1 ? "piece" : "pieces"}
+          {currentParams.search && ` for “${currentParams.search}”`}
         </p>
         {activeFilterCount > 0 && (
           <Button
@@ -180,27 +171,12 @@ export function ShopContent({
         )}
       </div>
 
-      {/* ── Search notice ── */}
-      {currentParams.search && (
-        <div className="p-4 bg-secondary/50 rounded-lg flex items-center justify-between">
-          <p className="text-sm">
-            Showing results for:{" "}
-            <strong>&ldquo;{currentParams.search}&rdquo;</strong>
-          </p>
-          <Button variant="ghost" size="sm" onClick={clearSearch}>
-            Clear search
-          </Button>
-        </div>
-      )}
-
       {/* ── Product Grid ── */}
       {products.length === 0 ? (
-        <div className="text-center py-16">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-secondary flex items-center justify-center">
-            <Package className="h-8 w-8 text-muted-foreground" />
-          </div>
-          <h3 className="text-lg font-medium mb-2">No products found</h3>
-          <p className="text-muted-foreground mb-6">
+        <div className="border-y py-24 text-center">
+          <Package className="mx-auto mb-6 size-8 text-muted-foreground" strokeWidth={1} />
+          <h3 className="mb-2 font-serif text-3xl">Nothing found</h3>
+          <p className="mx-auto mb-8 max-w-sm text-sm text-muted-foreground">
             {currentParams.search
               ? `No products match "${currentParams.search}". Try different keywords.`
               : "No products match your filters. Try adjusting or clearing them."}
@@ -213,10 +189,10 @@ export function ShopContent({
         <GsapReveal
           stagger={0.05}
           className={cn(
-            "grid gap-6",
-            viewMode === "list"
-              ? "grid-cols-1 sm:grid-cols-2"
-              : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+            "grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 md:gap-y-14",
+            density === "comfortable"
+              ? "lg:grid-cols-2 lg:gap-x-10"
+              : "md:grid-cols-3 xl:grid-cols-4",
           )}
         >
           {products.map((p, idx) => (
@@ -233,7 +209,7 @@ export function ShopContent({
             totalPages={pagination.totalPages}
             onPageChange={handlePageChange}
           />
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-xs text-muted-foreground tabular-nums">
             Showing {(pagination.page - 1) * pagination.limit + 1}–
             {Math.min(pagination.page * pagination.limit, pagination.total)} of{" "}
             {pagination.total} products

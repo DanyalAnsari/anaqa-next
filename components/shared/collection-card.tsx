@@ -58,7 +58,7 @@ export function CollectionCard({
         </div>
         <div className="mt-5 flex items-start justify-between gap-4 border-t pt-4">
           <div className="min-w-0">
-            <p className="overline">{label}</p>
+            <p className="eyebrow">{label}</p>
             <h3 className="mt-2 font-serif text-2xl">{collection.name}</h3>
             {collection.description && (
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">

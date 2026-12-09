@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Banknote, CreditCard, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Magnet } from "@/components/ui/magnet";
-import { StarBorder } from "@/components/ui/star-border";
 import {
   Card,
   CardContent,
@@ -82,12 +80,12 @@ export function CheckoutForm({
   return (
     <form
       action={action}
-      className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]"
+      className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16"
     >
       <input type="hidden" name="expectedTotal" value={total.toFixed(2)} />
       <div className="flex flex-col gap-6">
         {wasCanceled && (
-          <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+          <div className="rounded-sm border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
             Payment was canceled. You can try again or select Cash on delivery.
           </div>
         )}
@@ -106,7 +104,7 @@ export function CheckoutForm({
                   <Field
                     key={address.id}
                     orientation="horizontal"
-                    className="rounded-xl border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5 shadow-xs transition-all"
+                    className="cursor-pointer rounded-sm border p-4 transition-colors hover:border-foreground/40 has-[:checked]:border-foreground has-[:checked]:bg-surface-2"
                   >
                     <input
                       id={address.id}
@@ -147,7 +145,7 @@ export function CheckoutForm({
               <FieldGroup>
                 <Field
                   orientation="horizontal"
-                  className="rounded-xl border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5 shadow-xs transition-all cursor-pointer"
+                  className="cursor-pointer rounded-sm border p-4 transition-colors hover:border-foreground/40 has-[:checked]:border-foreground has-[:checked]:bg-surface-2"
                 >
                   <input
                     id="card"
@@ -159,7 +157,7 @@ export function CheckoutForm({
                   />
                   <FieldContent>
                     <div className="flex items-center gap-2">
-                      <CreditCard className="size-4 text-primary" />
+                      <CreditCard className="size-4" />
                       <FieldLabel htmlFor="card" className="font-medium cursor-pointer">
                         Credit / Debit Card (Stripe)
                       </FieldLabel>
@@ -172,7 +170,7 @@ export function CheckoutForm({
 
                 <Field
                   orientation="horizontal"
-                  className="rounded-xl border p-4 has-checked:border-primary has-checked:bg-primary/5 shadow-xs transition-all cursor-pointer"
+                  className="cursor-pointer rounded-sm border p-4 transition-colors hover:border-foreground/40 has-checked:border-foreground has-checked:bg-surface-2"
                 >
                   <input
                     id="cod"
@@ -210,15 +208,14 @@ export function CheckoutForm({
               name="note"
               maxLength={500}
               placeholder="e.g. Call when you arrive"
-              className="rounded-xl"
             />
           </CardContent>
         </Card>
       </div>
 
-      <Card className="h-fit lg:sticky lg:top-24">
+      <Card className="h-fit border-0 bg-surface-2 lg:sticky lg:top-32">
         <CardHeader>
-          <CardTitle>Order summary</CardTitle>
+          <CardTitle className="font-serif text-2xl font-normal">Summary</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 text-sm">
@@ -249,7 +246,7 @@ export function CheckoutForm({
               <span>{formatPrice(tax)}</span>
             </div>
             {discount > 0 && (
-              <div className="flex justify-between text-success font-medium">
+              <div className="flex justify-between text-brand">
                 <span>Discount {couponCode ? `(${couponCode})` : ""}</span>
                 <span>-{formatPrice(discount)}</span>
               </div>
@@ -259,9 +256,9 @@ export function CheckoutForm({
               <CouponForm asSection />
             </div>
             <Separator />
-            <div className="flex justify-between pt-2 text-base font-semibold">
+            <div className="flex items-baseline justify-between pt-2 font-medium">
               <span>Total</span>
-              <span>{formatPrice(total)}</span>
+              <span className="price text-xl">{formatPrice(total)}</span>
             </div>
           </div>
           <Field orientation="horizontal">
@@ -273,28 +270,18 @@ export function CheckoutForm({
             </FieldContent>
           </Field>
           {state.error && <FieldError>{state.error}</FieldError>}
-          <Magnet padding={50} magnetStrength={3} className="w-full">
-            <StarBorder
-              as="div"
-              color="rgba(212, 175, 55, 0.9)"
-              trailColor="rgba(212, 175, 55, 0.3)"
-              duration={3500}
-              className="w-full rounded-full p-0 overflow-hidden"
-            >
-              <Button type="submit" size="lg" disabled={pending} className="w-full rounded-full h-12">
+          <Button type="submit" size="lg" disabled={pending} className="w-full">
                 {pending && (
                   <Loader2 data-icon="inline-start" className="animate-spin" />
                 )}
                 Place order
               </Button>
-            </StarBorder>
-          </Magnet>
           <FieldTitle className="justify-center text-muted-foreground">
             <ShieldCheck className="size-4" />
             Secure checkout
           </FieldTitle>
-          <Button variant="outline" asChild className="w-full rounded-full">
-            <Link href="/cart">Return to cart</Link>
+          <Button variant="link" asChild className="mx-auto text-xs">
+            <Link href="/cart">Return to bag</Link>
           </Button>
         </CardContent>
       </Card>

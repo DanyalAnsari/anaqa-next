@@ -42,16 +42,16 @@ export function ContactForm() {
 
   if (isSubmitted) {
     return (
-      <div className="bg-card border border-border/50 rounded-2xl p-8 text-center shadow-xs">
-        <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-success/10 flex items-center justify-center">
-          <CheckCircle className="h-8 w-8 text-success" />
+      <div className="border-y py-20 text-center">
+        <div className="mx-auto mb-6 flex size-14 items-center justify-center rounded-full border border-foreground">
+          <CheckCircle className="size-6" strokeWidth={1.5} />
         </div>
-        <h3 className="text-xl font-medium mb-2">Message Sent!</h3>
+        <h3 className="mb-2 font-serif text-3xl">Message sent</h3>
         <p className="text-muted-foreground mb-6">
           Thank you for reaching out. We&apos;ll get back to you as soon as
           possible.
         </p>
-        <Button onClick={() => setIsSubmitted(false)} className="rounded-full">
+        <Button onClick={() => setIsSubmitted(false)} variant="outline">
           Send Another Message
         </Button>
       </div>
@@ -59,8 +59,8 @@ export function ContactForm() {
   }
 
   return (
-    <div className="bg-card border border-border/50 rounded-2xl p-6 md:p-8 shadow-xs">
-      <h2 className="text-xl font-medium mb-6">Send a Message</h2>
+    <div className="bg-surface-2 p-6 md:p-10">
+      <h2 className="mb-8 font-serif text-3xl">Send a message</h2>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -111,7 +111,7 @@ export function ContactForm() {
             rows={5}
             placeholder="Tell us more..."
             disabled={isPending}
-            className="resize-none rounded-xl"
+            className="resize-none"
             {...register("message")}
           />
           {errors.message && (
@@ -119,7 +119,7 @@ export function ContactForm() {
           )}
         </div>
 
-        <Button type="submit" className="w-full rounded-full h-12" disabled={isPending}>
+        <Button type="submit" className="w-full sm:w-auto" size="lg" disabled={isPending}>
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Send Message
         </Button>

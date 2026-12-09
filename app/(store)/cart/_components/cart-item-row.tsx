@@ -61,7 +61,7 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
       <Link href={`/products/${item.productSlug}`} className="shrink-0">
         <div
           className={cn(
-            "bg-secondary rounded-xl overflow-hidden shadow-xs",
+            "overflow-hidden bg-muted",
             isDrawer ? "w-16 h-20" : "w-24 h-32 md:w-28 md:h-36",
           )}
         >
@@ -108,13 +108,13 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
 
         {/* Quantity Controls */}
         <div className="flex items-center gap-2 mt-2">
-          <div className="flex items-center border border-border/80 rounded-full p-0.5 bg-secondary/20">
+          <div className="flex items-center rounded-sm border">
             <Button
               variant="ghost"
               size="icon"
               aria-label={`Decrease quantity for ${item.productName}`}
               className={cn(
-                "rounded-full touch-manipulation",
+                "rounded-none touch-manipulation",
                 isDrawer ? "h-8 w-8" : "h-8 w-8",
               )}
               onClick={() => handleUpdateQuantity(item.quantity - 1)}
@@ -139,7 +139,7 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
               size="icon"
               aria-label={`Increase quantity for ${item.productName}`}
               className={cn(
-                "rounded-full touch-manipulation",
+                "rounded-none touch-manipulation",
                 isDrawer ? "h-8 w-8" : "h-8 w-8",
               )}
               onClick={() => handleUpdateQuantity(item.quantity + 1)}
@@ -154,7 +154,7 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
             size="icon"
             aria-label={`Remove ${item.productName} from cart`}
             className={cn(
-              "text-muted-foreground hover:text-destructive rounded-full touch-manipulation",
+              "text-muted-foreground hover:text-destructive touch-manipulation",
               isDrawer ? "h-8 w-8" : "h-8 w-8",
             )}
             onClick={handleRemove}
@@ -178,7 +178,7 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
       {/* Line Total */}
       {!isDrawer && (
         <div className="text-right shrink-0">
-          <p className="font-semibold text-sm">{formatPrice(lineTotal)}</p>
+          <p className="price text-sm">{formatPrice(lineTotal)}</p>
         </div>
       )}
     </div>

@@ -4,7 +4,7 @@ import { getCheckoutData } from "./_lib/queries";
 import { requireUserSession } from "@/lib/auth/server";
 import { calculateOrderTotals } from "@/lib/checkout";
 import { calculateDiscount } from "@/lib/coupons/discount";
-import { ShinyText } from "@/components/ui/shiny-text";
+import { PageHeader } from "@/components/shared/page-header";
 
 export default async function CheckoutPage() {
   const session = await requireUserSession("/auth/sign-in?callbackUrl=/checkout");
@@ -22,18 +22,14 @@ export default async function CheckoutPage() {
   const { shipping, tax, total } = calculateOrderTotals(subtotal, discount);
 
   return (
-    <div className="container-wide py-8 md:py-12 animate-in fade-in duration-500">
-      <div className="mb-8 border-b pb-6">
-        <h1
-          className="text-3xl font-normal tracking-tight"
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
-          <ShinyText text="Checkout" shineColor="rgba(212, 175, 55, 0.95)" />
-        </h1>
-        <p className="mt-2 text-muted-foreground text-sm">
-          Review your delivery details and place your order.
-        </p>
-      </div>
+    <div className="container-wide pb-20 pt-10 md:pt-14">
+      <PageHeader
+        size="display"
+        eyebrow="Secure checkout"
+        title="Checkout"
+        description="Review your delivery details and place your order."
+        className="mb-10"
+      />
       <CheckoutForm
         addresses={addresses}
         items={cartData.items}

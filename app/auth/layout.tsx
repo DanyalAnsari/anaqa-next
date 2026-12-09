@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { BRAND } from "@/constants";
 
@@ -8,54 +9,48 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex">
-      {/* Left side - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-secondary/50 relative">
-        <div className="absolute inset-0 bg-cover bg-center opacity-20 bg-[url('/auth-bg.jpg')]" />
-        <div className="relative z-10 flex flex-col justify-between p-12 w-full">
-          <Link href="/" className="text-2xl font-medium tracking-tight">
+    <div className="flex min-h-svh">
+      <div className="relative hidden w-1/2 lg:block">
+        <Image
+          src="/auth-bg.jpg"
+          alt=""
+          fill
+          priority
+          sizes="50vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-black/30" />
+        <div className="relative z-10 flex h-full flex-col justify-between p-12 text-white">
+          <Link href="/" className="font-serif text-3xl">
             {BRAND}
           </Link>
-          <div className="max-w-md">
-            <blockquote className="text-lg italic text-muted-foreground">
-              &quot;Elegance is not about being noticed, it&apos;s about being
-              remembered.&quot;
+          <figure className="max-w-md">
+            <blockquote className="font-serif text-3xl font-light leading-tight">
+              “Elegance is not about being noticed, it&apos;s about being
+              remembered.”
             </blockquote>
-            <p className="mt-4 text-sm text-muted-foreground">
-              — Giorgio Armani
-            </p>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Premium modest fashion for the modern woman.
-          </p>
+            <figcaption className="mt-5 text-[11px] font-medium uppercase tracking-[0.18em] text-white/70">
+              Giorgio Armani
+            </figcaption>
+          </figure>
         </div>
       </div>
 
-      {/* Right side - Auth form */}
-      <div className="flex-1 flex flex-col">
-        <div className="flex items-center justify-between p-4 lg:p-6">
-          <Link
-            href="/"
-            className="lg:hidden text-xl font-medium tracking-tight"
-          >
+      <div className="flex flex-1 flex-col">
+        <div className="flex items-center justify-between p-5 lg:p-8">
+          <Link href="/" className="font-serif text-2xl lg:invisible">
             {BRAND}
           </Link>
-          <div className="ml-auto">
-            <ThemeToggle />
-          </div>
+          <ThemeToggle />
         </div>
 
-        {/* Content */}
-        <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
-          <div className="w-full max-w-md">{children}</div>
-        </div>
+        <main className="flex flex-1 items-center justify-center px-5 py-8 sm:px-8">
+          <div className="w-full max-w-sm">{children}</div>
+        </main>
 
-        {/* Footer */}
-        <div className="p-4 lg:p-6 text-center text-sm text-muted-foreground">
-          <p>
-            © {new Date().getFullYear()} {BRAND}. All rights reserved.
-          </p>
-        </div>
+        <p className="p-5 text-center text-xs text-muted-foreground lg:p-8">
+          © {new Date().getFullYear()} {BRAND}
+        </p>
       </div>
     </div>
   );

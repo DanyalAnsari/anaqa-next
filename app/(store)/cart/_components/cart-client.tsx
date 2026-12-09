@@ -4,8 +4,6 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Magnet } from "@/components/ui/magnet";
-import { StarBorder } from "@/components/ui/star-border";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,18 +41,16 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
   // Empty state
   if (items.length === 0) {
     return (
-      <div className="text-center py-16">
-        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-secondary flex items-center justify-center">
-          <ShoppingBag className="h-8 w-8 text-muted-foreground" />
-        </div>
-        <h2 className="text-xl font-medium mb-2">Your cart is empty</h2>
-        <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
-          Add some items to your cart to get started.
+      <div className="py-20 text-center">
+        <ShoppingBag className="mx-auto mb-6 size-10 text-muted-foreground" strokeWidth={1} />
+        <h2 className="mb-3 font-serif text-3xl">Your bag is empty</h2>
+        <p className="mx-auto mb-8 max-w-sm text-sm text-muted-foreground">
+          Pieces you add will wait for you here.
         </p>
-        <Button asChild className="rounded-full">
+        <Button asChild variant="outline" size="lg">
           <Link href="/shop">
-            Start Shopping
-            <ArrowRight className="ml-2 h-4 w-4" />
+            Explore the shop
+            <ArrowRight />
           </Link>
         </Button>
       </div>
@@ -75,50 +71,50 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
       {/* Cart Items */}
-      <div className="lg:col-span-2">
-        <div className="bg-card border rounded-2xl p-4 md:p-6 shadow-xs">
+      <div className="lg:col-span-8">
+        <div>
           {/* Clear cart button */}
-          <div className="flex justify-end mb-4">
+          <div className="mb-2 flex items-center justify-between border-b pb-3">
+            <p className="eyebrow">Pieces</p>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-muted-foreground"
+                  className="h-auto px-0 text-xs text-muted-foreground hover:bg-transparent hover:text-destructive"
                   disabled={isClearing}
                 >
                   {isClearing && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Clear Cart
+                  Clear bag
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Clear Cart?</AlertDialogTitle>
+                  <AlertDialogTitle>Clear your bag?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will remove all items from your cart. This action
-                    cannot be undone.
+                    Every piece will be removed from your bag. This cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleClearCart}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    className="bg-destructive text-white hover:bg-destructive/90"
                   >
-                    Clear Cart
+                    Clear bag
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
           </div>
 
-          <div className="rounded-xl border divide-y">
+          <div className="divide-y border-b">
             {items.map((item) => (
-              <div key={item.id} className="p-4">
+              <div key={item.id} className="py-6">
                 <CartItemRow item={item} variant="page" />
               </div>
             ))}
@@ -128,23 +124,18 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
         <div className="mt-6">
           <Link
             href="/shop"
-            className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center"
+            className="link-underline inline-flex items-center pb-0.5 text-[12px] font-medium uppercase tracking-[0.16em]"
           >
-            <ChevronRight className="h-4 w-4 mr-1 rotate-180" />
-            Continue Shopping
+            <ChevronRight className="mr-1 size-3.5 rotate-180" />
+            Continue shopping
           </Link>
         </div>
       </div>
 
       {/* Order Summary */}
-      <div className="lg:col-span-1">
-        <div className="bg-card border rounded-2xl p-6 lg:sticky lg:top-24 space-y-4 shadow-xs">
-          <h2
-            className="text-lg font-medium tracking-tight"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            Order Summary
-          </h2>
+      <div className="lg:col-span-4">
+        <div className="space-y-5 bg-surface-2 p-6 md:p-8 lg:sticky lg:top-32">
+          <h2 className="font-serif text-2xl">Summary</h2>
 
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
@@ -171,7 +162,7 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
               <span>{formatPrice(tax)}</span>
             </div>
             {discount > 0 && (
-              <div className="flex justify-between text-success font-medium">
+              <div className="flex justify-between text-brand">
                 <span>Discount</span>
                 <span>-{formatPrice(discount)}</span>
               </div>
@@ -181,31 +172,21 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
               <CouponForm />
             </div>
             <Separator />
-            <div className="flex justify-between font-semibold text-base pt-1">
+            <div className="flex items-baseline justify-between pt-1 font-medium">
               <span>Total</span>
-              <span>{formatPrice(total)}</span>
+              <span className="price text-xl">{formatPrice(total)}</span>
             </div>
           </div>
 
-          <Magnet padding={50} magnetStrength={3} className="w-full">
-            <StarBorder
-              as="div"
-              color="rgba(212, 175, 55, 0.85)"
-              trailColor="rgba(212, 175, 55, 0.25)"
-              duration={4000}
-              className="w-full rounded-full p-0 overflow-hidden"
-            >
-              <Button asChild className="w-full h-12 rounded-full" size="lg">
+          <Button asChild className="w-full" size="lg">
                 <Link href={isAuthenticated ? "/checkout" : "/auth/sign-in?callbackUrl=/checkout"}>
-                  {isAuthenticated ? "Proceed to Checkout" : "Sign in to Checkout"}
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  {isAuthenticated ? "Checkout" : "Sign in to checkout"}
+                  <ArrowRight />
                 </Link>
               </Button>
-            </StarBorder>
-          </Magnet>
 
           <p className="text-xs text-center text-muted-foreground">
-            Taxes and shipping calculated at checkout
+            Secure payment with Stripe
           </p>
         </div>
       </div>

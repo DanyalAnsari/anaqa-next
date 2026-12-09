@@ -7,8 +7,6 @@ import { Search, X, ArrowRight, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProductCard } from "@/components/shared/product-card";
-import { ShinyText } from "@/components/ui/shiny-text";
-import { Waves } from "@/components/ui/waves";
 
 interface Product {
   id: string;
@@ -79,43 +77,28 @@ export function SearchClient({
   };
 
   return (
-    <div className="animate-in fade-in duration-500 min-h-[80vh]">
-      {/* Search Header */}
-      <section className="relative overflow-hidden border-b bg-secondary/20 py-12 md:py-16">
-        <div className="absolute inset-0 pointer-events-none opacity-25">
-          <Waves
-            lineColor="rgba(212, 175, 55, 0.2)"
-            accentColor="rgba(212, 175, 55, 0.4)"
-            backgroundColor="transparent"
-            speed={0.6}
-            amplitude={20}
-            mouseInteraction={true}
-          />
-        </div>
-        <div className="container-wide relative z-10">
-          <div className="max-w-2xl mx-auto">
-            <h1
-              className="text-3xl md:text-5xl font-normal text-center mb-6 tracking-tight"
-              style={{ fontFamily: "var(--font-serif)" }}
-            >
-              Search <ShinyText text="Anaqa" shineColor="rgba(212, 175, 55, 0.95)" />
-            </h1>
+    <div className="min-h-[70vh]">
+      <section className="pb-10 pt-14 md:pb-14 md:pt-24">
+        <div className="container-wide">
+          <div className="max-w-3xl">
+            <p className="eyebrow mb-6">Search</p>
+            <h1 className="sr-only">Search</h1>
 
             <form onSubmit={handleSubmit} className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Search className="absolute left-0 top-1/2 size-6 -translate-y-1/2 text-muted-foreground" strokeWidth={1.25} />
               <Input
                 ref={inputRef}
                 type="search"
                 placeholder="Search for products..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="h-14 pl-12 pr-12 text-lg rounded-full border-2"
+                className="h-16 rounded-none border-0 border-b border-foreground/30 bg-transparent pl-10 pr-10 font-serif text-3xl shadow-none placeholder:font-serif focus-visible:border-foreground focus-visible:ring-0 md:h-20 md:text-5xl"
               />
               {query && (
                 <button
                   type="button"
                   onClick={clearSearch}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -126,13 +109,13 @@ export function SearchClient({
       </section>
 
       {/* Content */}
-      <section className="py-8 md:py-12">
+      <section className="pb-20">
         <div className="container-wide">
           {!hasSearched ? (
-            <div className="max-w-2xl mx-auto">
+            <div className="max-w-3xl">
               {/* Popular Searches */}
               <div className="mb-8">
-                <h2 className="text-sm font-medium text-muted-foreground mb-3 flex items-center">
+                <h2 className="eyebrow mb-4 flex items-center">
                   <TrendingUp className="h-4 w-4 mr-2" />
                   Popular Searches
                 </h2>
@@ -142,7 +125,7 @@ export function SearchClient({
                       key={term}
                       variant="secondary"
                       size="sm"
-                      className="rounded-full"
+                      
                       onClick={() => handleQuickSearch(term)}
                     >
                       {term}
@@ -153,21 +136,21 @@ export function SearchClient({
 
               {/* Browse by Category */}
               {categories.length > 0 && (
-                <div className="mt-12 pt-8 border-t">
-                  <h2 className="text-lg font-medium mb-4">
+                <div className="mt-14 border-t pt-8">
+                  <h2 className="eyebrow mb-6">
                     Or browse by category
                   </h2>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 border-l border-t md:grid-cols-3">
                     {categories.map((cat) => (
                       <Link
                         key={cat.id}
                         href={`/shop?category=${cat.slug}`}
-                        className="group p-4 bg-secondary/50 rounded-2xl hover:bg-secondary/80 border border-border/40 transition-all text-center shadow-xs"
+                        className="group flex items-center justify-between border-b border-r p-5 transition-colors hover:bg-surface-2"
                       >
-                        <span className="font-medium group-hover:text-foreground/80">
+                        <span className="font-serif text-lg">
                           {cat.name}
                         </span>
-                        <ArrowRight className="h-4 w-4 mx-auto mt-2 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <ArrowRight className="size-4 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
                       </Link>
                     ))}
                   </div>
@@ -186,7 +169,7 @@ export function SearchClient({
                   </strong>
                 </p>
                 {initialResults.length > 0 && (
-                  <Button variant="outline" asChild className="rounded-full">
+                  <Button variant="outline" asChild>
                     <Link
                       href={`/shop?search=${encodeURIComponent(initialQuery)}`}
                     >
@@ -199,22 +182,21 @@ export function SearchClient({
 
               {/* Results Grid */}
               {initialResults.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
                   {initialResults.map((p, idx) => (
                     <ProductCard key={p.id} product={p} priority={idx < 4} />
                   ))}
                 </div>
               ) : (
                 <div className="text-center py-16">
-                  <Search className="h-12 w-12 mx-auto mb-4 text-muted-foreground/30" />
-                  <h3 className="text-lg font-medium mb-2">No results found</h3>
+                  <h3 className="mb-2 font-serif text-3xl">Nothing found</h3>
                   <p className="text-muted-foreground mb-6">
                     No products found for &ldquo;{initialQuery}&rdquo;. Try a
                     different search term.
                   </p>
 
-                  <div className="mt-8 p-6 bg-secondary/30 rounded-2xl border border-border/40 max-w-lg mx-auto text-left shadow-xs">
-                    <h4 className="font-medium mb-3">Search suggestions:</h4>
+                  <div className="mx-auto mt-8 max-w-lg bg-surface-2 p-6 text-left">
+                    <h4 className="eyebrow mb-3">Try</h4>
                     <ul className="list-disc list-inside text-muted-foreground space-y-1 text-sm">
                       <li>Check the spelling of your search term</li>
                       <li>Try using more general keywords</li>
@@ -226,7 +208,7 @@ export function SearchClient({
                           key={term}
                           variant="outline"
                           size="sm"
-                          className="rounded-full"
+                          
                           onClick={() => handleQuickSearch(term)}
                         >
                           Try &ldquo;{term}&rdquo;

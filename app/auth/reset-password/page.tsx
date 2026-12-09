@@ -34,8 +34,8 @@ export default async function ResetPasswordPage() {
   return (
     <div className="fade-in">
       <Card className="border-none shadow-none bg-transparent">
-        <CardHeader className="text-center px-0">
-          <CardTitle className="text-2xl font-medium">New Password</CardTitle>
+        <CardHeader className="gap-3 px-0 text-left">
+          <CardTitle className="font-serif text-4xl font-light">New Password</CardTitle>
           <CardDescription>Enter your new password below</CardDescription>
         </CardHeader>
 
@@ -47,7 +47,7 @@ export default async function ResetPasswordPage() {
 
         <CardFooter className="flex-col gap-6 px-0">
           <Separator />
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Remember your password?{" "}
             <Link
               href="/auth/sign-in"

@@ -52,7 +52,7 @@ export function StoreFooter() {
     <footer className="mt-auto border-t bg-surface-2">
       <div className="container-wide grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-5">
-          <p className="overline">Newsletter</p>
+          <p className="eyebrow">Newsletter</p>
           <h2 className="display-md mt-4 max-w-sm">
             Letters from the atelier.
           </h2>
@@ -106,7 +106,7 @@ const LinkSection = ({
   links: Array<{ name: string; href: string }>;
 }) => (
   <div>
-    <h3 className="overline mb-5">{label}</h3>
+    <h3 className="eyebrow mb-5">{label}</h3>
     <ul className="space-y-3">
       {links.map((link) => (
         <li key={link.name}>

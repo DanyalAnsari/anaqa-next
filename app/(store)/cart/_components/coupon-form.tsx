@@ -70,10 +70,10 @@ export function CouponForm({
 
   if (couponCode) {
     return (
-      <div className={`rounded-xl border border-success/30 bg-success/10 p-3 flex items-center justify-between text-sm ${className}`}>
+      <div className={`rounded-sm border border-dashed border-foreground/30 px-3 py-2.5 flex items-center justify-between text-sm ${className}`}>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="border-success/30 text-success bg-success/15 font-mono tracking-wider font-semibold">
-            <Tag className="size-3 text-success" />
+          <Badge variant="outline" className="font-mono tracking-wider">
+            <Tag className="size-3" />
             {couponCode}
           </Badge>
           {isApplied ? (
@@ -93,7 +93,7 @@ export function CouponForm({
           size="sm"
           disabled={isPending}
           onClick={handleRemove}
-          className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full"
+          className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10"
           aria-label="Remove coupon"
         >
           {isPending ? (
@@ -124,7 +124,7 @@ export function CouponForm({
             }
           }}
           disabled={isPending}
-          className="pl-9 h-10 font-mono text-xs uppercase tracking-wider rounded-xl bg-background"
+          className="pl-9 h-10 font-mono text-xs uppercase tracking-wider bg-card"
           autoCapitalize="characters"
         />
       </div>
@@ -133,7 +133,7 @@ export function CouponForm({
         variant="outline"
         onClick={handleApply}
         disabled={isPending || !code.trim()}
-        className="h-10 px-4 rounded-xl shrink-0 font-medium text-xs"
+        className="shrink-0"
       >
         {isPending && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
         Apply

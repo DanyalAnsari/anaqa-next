@@ -90,7 +90,7 @@ export function ForgotPasswordForm() {
           </button>
         </p>
 
-        <Button variant="outline" className="w-full rounded-full" asChild>
+        <Button variant="outline" className="w-full" asChild>
           <Link href="/auth/sign-in">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to sign in
@@ -132,7 +132,7 @@ export function ForgotPasswordForm() {
       {/* Submit */}
       <Button
         type="submit"
-        className="w-full bg-foreground text-background hover:bg-foreground/90 cursor-pointer rounded-full h-11"
+        size="lg" className="w-full"
         disabled={busy}
       >
         {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

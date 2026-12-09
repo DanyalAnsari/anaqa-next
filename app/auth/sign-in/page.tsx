@@ -18,8 +18,8 @@ export default async function SignInPage() {
   return (
     <div className="fade-in">
       <Card className="border-none shadow-none bg-transparent">
-        <CardHeader className="text-center px-0">
-          <CardTitle className="text-2xl font-medium">Welcome Back</CardTitle>
+        <CardHeader className="gap-3 px-0 text-left">
+          <CardTitle className="font-serif text-4xl font-light">Welcome Back</CardTitle>
           <CardDescription>Sign in to your Anāqa account</CardDescription>
         </CardHeader>
 
@@ -29,7 +29,7 @@ export default async function SignInPage() {
 
         <CardFooter className="flex-col gap-6 px-0">
           <Separator />
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}
             <Link
               href="/auth/sign-up"

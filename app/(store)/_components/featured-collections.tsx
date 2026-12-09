@@ -1,101 +1,51 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { CollectionCard } from "@/components/shared/collection-card";
-import { Button } from "@/components/ui/button";
+import { SectionHeading } from "@/components/shared/section-heading";
 import { GsapReveal } from "@/components/ui/gsap-reveal";
+import { cn } from "@/lib/utils";
 import { getFeaturedCollections } from "../_lib/queries";
 
 export async function FeaturedCollections() {
-  const featuredCollections = await getFeaturedCollections(3);
+  const collections = await getFeaturedCollections(3);
+  if (collections.length === 0) return null;
+
+  const [lead, ...rest] = collections;
 
   return (
-    <section className="py-12 md:py-16 lg:py-20">
+    <section className="editorial-spacing">
       <div className="container-wide">
-        <div className="grid items-end gap-6 md:grid-cols-[1fr_auto] md:mb-12 mb-8">
-          <div>
-            <div className="mb-4 flex items-center gap-3">
-              <span className="h-px w-10 bg-brand" />
-              <span className="overline">Curated For You</span>
-            </div>
-            <h2 className="text-[clamp(1.8rem,4vw,3.2rem)] leading-[1.1] tracking-tight font-medium font-serif">
-              Shop by Collection
-            </h2>
-          </div>
-          <Link
-            href="/collections"
-            className="group hidden items-center gap-2 border-b border-foreground/15 pb-1.5 text-[11px] tracking-widest uppercase text-muted-foreground transition-all duration-300 hover:border-foreground/50 hover:text-foreground md:inline-flex"
-          >
-            All Collections{" "}
-            <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-        </div>
+        <SectionHeading
+          eyebrow="Collections"
+          title="Curated capsules"
+          link={{ href: "/collections", label: "All collections" }}
+        />
 
-        {featuredCollections.length >= 3 ? (
-          <GsapReveal
-            direction="up"
-            duration={0.8}
-            className="grid gap-3 md:gap-4 lg:grid-cols-[1.3fr_1fr] lg:h-[560px]"
-          >
-            <div className="h-full">
-              <CollectionCard
-                collection={featuredCollections[0]}
-                variant="overlay"
-                className="h-full min-h-[360px] lg:min-h-0 aspect-auto"
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-3 md:gap-4 h-full">
-              {featuredCollections.slice(1, 3).map((item) => (
-                <div key={item.id} className="h-full">
-                  <CollectionCard
-                    collection={item}
-                    variant="overlay"
-                    className="h-full min-h-[220px] lg:min-h-0 aspect-auto"
-                  />
-                </div>
+        <GsapReveal
+          stagger={0.12}
+          className={cn(
+            "grid gap-4 md:gap-6",
+            rest.length > 0 && "lg:grid-cols-12",
+          )}
+        >
+          <CollectionCard
+            collection={lead}
+            index={0}
+            variant="overlay"
+            className={cn(rest.length > 0 && "lg:col-span-7 lg:aspect-auto")}
+          />
+          {rest.length > 0 && (
+            <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:col-span-5 lg:grid-cols-1">
+              {rest.map((item, i) => (
+                <CollectionCard
+                  key={item.id}
+                  collection={item}
+                  index={i + 1}
+                  variant="overlay"
+                  className="lg:aspect-[5/4]"
+                />
               ))}
             </div>
-          </GsapReveal>
-        ) : featuredCollections.length === 2 ? (
-          <GsapReveal
-            direction="up"
-            duration={0.8}
-            className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 lg:h-[480px]"
-          >
-            {featuredCollections.map((item) => (
-              <div key={item.id} className="h-full">
-                <CollectionCard
-                  collection={item}
-                  variant="overlay"
-                  className="h-full min-h-[340px] lg:min-h-0 aspect-auto"
-                />
-              </div>
-            ))}
-          </GsapReveal>
-        ) : featuredCollections.length === 1 ? (
-          <div className="animate-fade-up lg:h-[460px]">
-            <CollectionCard
-              collection={featuredCollections[0]}
-              variant="overlay"
-              className="h-full min-h-[340px] lg:min-h-0 aspect-auto"
-            />
-          </div>
-        ) : (
-          <div className="flex h-64 items-center justify-center border border-border/40 surface-2">
-            <p className="text-sm text-muted-foreground">No collections yet.</p>
-          </div>
-        )}
-
-        <div className="mt-8 md:hidden">
-          <Button
-            variant="outline"
-            className="h-12 w-full rounded-full text-[11px] tracking-widest uppercase shadow-xs"
-            asChild
-          >
-            <Link href="/collections">
-              All Collections <ArrowRight className="ml-2 h-3.5 w-3.5" />
-            </Link>
-          </Button>
-        </div>
+          )}
+        </GsapReveal>
       </div>
     </section>
   );

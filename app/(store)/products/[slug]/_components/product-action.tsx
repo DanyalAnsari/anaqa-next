@@ -32,9 +32,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { addToWishlist, joinWaitlist } from "../_actions/product-actions";
 import { useCartStore } from "@/components/providers/cart-store-provider";
-import Magnet from "@/components/ui/magnet";
-import { ClickSpark } from "@/components/ui/click-spark";
-import { StarBorder } from "@/components/ui/star-border";
+import { useVariantSelection } from "./variant-selection";
 
 interface Variant {
   id: string;
@@ -91,9 +89,12 @@ export function ProductActions({ product }: ProductActionsProps) {
     return product.variants.find((v) => v.size === selectedSize) ?? null;
   }, [product.variants, selectedSize]);
 
+  const selection = useVariantSelection();
   const handleSelectSize = (size: string) => {
     setSelectedSize(size);
     setQuantity(1);
+    const variant = product.variants.find((v) => v.size === size);
+    if (variant) selection?.setVariantId(variant.id);
   };
 
   const maxQuantity = selectedVariant?.stock ?? 0;
@@ -128,10 +129,10 @@ export function ProductActions({ product }: ProductActionsProps) {
       });
       if (result.success) {
         setJustAdded(true);
-        toast.success("Added to cart!", {
-          description: `${product.name} has been added to your cart.`,
+        toast.success("Added to your bag", {
+          description: product.name,
           action: {
-            label: "View Cart",
+            label: "View bag",
             onClick: () => openCartDrawer(),
           },
         });
@@ -185,234 +186,176 @@ export function ProductActions({ product }: ProductActionsProps) {
 
   return (
     <div className="space-y-6">
-      {/* Size Selector */}
       {product.variants.length > 0 && (
-        <div className="space-y-3">
+        <fieldset className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Size</span>
+            <legend className="text-xs font-medium uppercase tracking-[0.14em]">
+              Size
+              {selectedSize && (
+                <span className="ml-2 normal-case tracking-normal text-muted-foreground">
+                  {selectedSize}
+                </span>
+              )}
+            </legend>
             <button
+              type="button"
               onClick={() => setShowSizeGuide(true)}
-              className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1"
+              className="flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
-              <Ruler className="h-4 w-4" />
-              Size Guide
+              <Ruler className="size-3.5" />
+              Size guide
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-2">
             {product.variants.map((variant) => {
               const isSelected = selectedSize === variant.size;
               const isAvailable = variant.stock > 0;
-              const isLowStock = isAvailable && variant.stock <= 3;
 
               return (
                 <button
+                  type="button"
                   key={variant.sku}
                   onClick={() => handleSelectSize(variant.size)}
                   className={cn(
-                    "relative min-w-12 px-4 py-2 text-sm border rounded-full transition-all",
+                    "h-11 rounded-sm border text-sm transition-colors",
                     isSelected
                       ? "border-foreground bg-foreground text-background"
                       : isAvailable
                         ? "border-border hover:border-foreground"
-                        : "border-dashed border-border/80 text-muted-foreground hover:border-foreground/60",
+                        : "border-border text-muted-foreground line-through decoration-1 hover:border-foreground/60",
                   )}
-                  aria-label={`Size ${variant.size}${!isAvailable ? " - Out of stock (click to notify)" : ""}`}
+                  aria-label={`Size ${variant.size}${!isAvailable ? ", out of stock, select to be notified" : ""}`}
                   aria-pressed={isSelected}
                 >
                   {variant.size}
-                  {!isAvailable && !isSelected && (
-                    <span className="sr-only"> (Out of stock)</span>
-                  )}
-                  {isLowStock && !isSelected && (
-                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-warning rounded-full" />
-                  )}
                 </button>
               );
             })}
           </div>
 
-          {/* Stock info */}
-          {selectedVariant && (
-            <div>
-              {selectedVariant.stock === 0 ? (
-                <span className="text-sm text-destructive font-medium">
-                  Out of Stock
-                </span>
-              ) : selectedVariant.stock <= 5 ? (
-                <span className="text-sm text-warning font-medium">
-                  Only {selectedVariant.stock} left in stock
-                </span>
-              ) : (
-                <span className="text-sm text-success font-medium">
-                  In Stock
-                </span>
-              )}
-            </div>
-          )}
-        </div>
+          <p className="min-h-5 text-xs" aria-live="polite">
+            {!selectedVariant ? (
+              product.variants.length > 1 && (
+                <span className="text-muted-foreground">Select a size to continue.</span>
+              )
+            ) : selectedVariant.stock === 0 ? (
+              <span className="text-destructive">Out of stock in this size.</span>
+            ) : selectedVariant.stock <= 5 ? (
+              <span className="text-warning">Only {selectedVariant.stock} left in this size.</span>
+            ) : (
+              <span className="text-muted-foreground">In stock, ready to ship.</span>
+            )}
+          </p>
+        </fieldset>
       )}
 
-      {/* Quantity */}
-      {selectedVariant && selectedVariant.stock > 0 && (
-        <div className="flex items-center">
-          <span className="text-sm font-medium mr-4">Quantity</span>
-          <div className="flex items-center border border-border/80 rounded-full p-0.5 bg-secondary/20">
-            <Button
-              variant="ghost"
-              size="icon"
+      <div className="flex gap-3">
+        {selectedVariant && selectedVariant.stock > 0 && (
+          <div className="flex h-12 items-center rounded-sm border" role="group" aria-label="Quantity">
+            <button
+              type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               disabled={quantity <= 1}
-              className="h-9 w-9 rounded-full"
+              aria-label="Decrease quantity"
+              className="flex size-11 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-40"
             >
-              <Minus className="h-4 w-4" />
-            </Button>
-            <div className="w-10 h-9 flex items-center justify-center text-sm font-medium">
+              <Minus className="size-3.5" />
+            </button>
+            <span className="w-6 text-center text-sm tabular-nums" aria-live="polite">
               {quantity}
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
+            </span>
+            <button
+              type="button"
               onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
               disabled={quantity >= maxQuantity}
-              className="h-9 w-9 rounded-full"
+              aria-label="Increase quantity"
+              className="flex size-11 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-40"
             >
-              <Plus className="h-4 w-4" />
-            </Button>
+              <Plus className="size-3.5" />
+            </button>
           </div>
-          {maxQuantity < 10 && (
-            <span className="ml-3 text-sm text-muted-foreground">
-              (Max {maxQuantity})
-            </span>
-          )}
-        </div>
-      )}
+        )}
 
-      {/* Action Buttons */}
-      <div className="space-y-3 pt-2">
         {isOutOfStock && selectedVariant ? (
-          waitlistSubscribed ? (
-            <Button
-              size="lg"
-              variant="outline"
-              className="w-full h-14 rounded-full"
-              disabled
-            >
-              <CheckCircle className="mr-2 h-5 w-5 text-success" />
-              You&apos;ll Be Notified
-            </Button>
-          ) : (
-            <Button
-              size="lg"
-              variant="secondary"
-              onClick={handleJoinWaitlist}
-              disabled={isJoiningWaitlist}
-              className="w-full h-14 text-base rounded-full"
-            >
-              {isJoiningWaitlist ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  Adding…
-                </>
-              ) : (
-                <>
-                  <Bell className="mr-2 h-5 w-5" />
-                  Notify Me When Available
-                </>
-              )}
-            </Button>
-          )
-        ) : (
-          <ClickSpark
-            sparkColor="rgba(212, 175, 55, 0.9)"
-            sparkSize={10}
-            sparkRadius={20}
-            sparkCount={9}
-            duration={450}
-          >
-            <Magnet padding={40} magnetStrength={3} wrapperClassName="w-full">
-              <StarBorder
-                as="div"
-                color="rgba(212, 175, 55, 0.85)"
-                trailColor="rgba(212, 175, 55, 0.25)"
-                duration={4000}
-                className="w-full rounded-full p-0 overflow-hidden"
-              >
-                <Button
-                  size="lg"
-                  onClick={handleAddToCart}
-                  className={cn(
-                    "w-full h-14 text-base rounded-full transition-all",
-                    justAdded && "bg-success hover:bg-success/90",
-                  )}
-                >
-                  {isAddingToCart ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Adding…
-                    </>
-                  ) : justAdded ? (
-                    <>
-                      <Check className="mr-2 h-5 w-5" />
-                      Added to Cart!
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingBag className="mr-2 h-5 w-5" />
-                      Add to Cart
-                    </>
-                  )}
-                </Button>
-              </StarBorder>
-            </Magnet>
-          </ClickSpark>
-        )}
-
-        {/* Secondary actions */}
-        <div className="flex gap-3">
           <Button
-            variant="outline"
             size="lg"
-            className="flex-1 h-12 rounded-full"
-            onClick={handleAddToWishlist}
-            disabled={isAddingToWishlist}
+            variant="outline"
+            onClick={handleJoinWaitlist}
+            disabled={isJoiningWaitlist || waitlistSubscribed}
+            className="flex-1"
           >
-            {isAddingToWishlist ? (
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+            {waitlistSubscribed ? (
+              <>
+                <CheckCircle /> You&apos;ll be notified
+              </>
+            ) : isJoiningWaitlist ? (
+              <>
+                <Loader2 className="animate-spin" /> Adding…
+              </>
             ) : (
-              <Heart className="mr-2 h-5 w-5" />
+              <>
+                <Bell /> Notify me when available
+              </>
             )}
-            Wishlist
           </Button>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" className="h-12 w-12 rounded-full">
-                <Share2 className="h-5 w-5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={handleCopyLink}>
-                <Copy className="mr-2 h-4 w-4" />
-                Copy Link
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        {/* Selection hint */}
-        {!selectedSize && product.variants.length > 1 && (
-          <p className="text-sm text-muted-foreground text-center">
-            Please select a size
-          </p>
+        ) : (
+          <Button
+            size="lg"
+            onClick={handleAddToCart}
+            disabled={isAddingToCart}
+            className="flex-1"
+          >
+            {isAddingToCart ? (
+              <>
+                <Loader2 className="animate-spin" /> Adding…
+              </>
+            ) : justAdded ? (
+              <>
+                <Check /> Added to bag
+              </>
+            ) : (
+              <>
+                <ShoppingBag /> Add to bag
+              </>
+            )}
+          </Button>
         )}
+      </div>
+
+      <div className="flex items-center gap-6 text-xs">
+        <button
+          type="button"
+          onClick={handleAddToWishlist}
+          disabled={isAddingToWishlist}
+          className="flex items-center gap-2 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
+        >
+          {isAddingToWishlist ? (
+            <Loader2 className="size-3.5 animate-spin" />
+          ) : (
+            <Heart className="size-3.5" />
+          )}
+          Save to wishlist
+        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger className="flex items-center gap-2 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            <Share2 className="size-3.5" />
+            Share
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-48">
+            <DropdownMenuItem onClick={handleCopyLink}>
+              <Copy />
+              Copy link
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Size Guide Dialog */}
       <Dialog open={showSizeGuide} onOpenChange={setShowSizeGuide}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Size Guide</DialogTitle>
+            <DialogTitle className="font-serif text-2xl font-normal">Size guide</DialogTitle>
             <DialogDescription>Measurements are approximate.</DialogDescription>
           </DialogHeader>
           <div className="py-4">

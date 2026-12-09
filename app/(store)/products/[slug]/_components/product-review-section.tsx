@@ -16,9 +16,9 @@ export default async function ProductReviewsSection({
   const { reviews, totalReviews, averageRating } = await getProductReviews(prod.id);
 
   return (
-    <section className="pb-8 md:pb-12">
-      <div className="container-wide">
-        <div className="mt-12 pt-8 border-t border-border">
+    <section id="reviews" className="scroll-mt-32 border-t">
+      <div className="container-wide editorial-spacing">
+        <div>
           <ProductReviews
             productId={prod.id}
             reviews={reviews.map((r) => ({

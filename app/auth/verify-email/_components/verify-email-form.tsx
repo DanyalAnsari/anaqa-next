@@ -128,14 +128,14 @@ export function VerifyEmailForm() {
       <div className="fade-in text-center">
         <Card className="border-none shadow-none bg-transparent">
           <CardContent className="pt-8">
-            <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-success/10 flex items-center justify-center">
+            <div className="mx-auto mb-6 flex size-14 items-center justify-center rounded-full border border-foreground">
               <CheckCircle className="h-8 w-8 text-success" />
             </div>
             <h1 className="text-2xl font-medium mb-2">Email Verified!</h1>
             <p className="text-muted-foreground mb-6">
               Your account is now fully activated.
             </p>
-            <Button className="w-full rounded-full" onClick={() => router.push("/")}>
+            <Button className="w-full" onClick={() => router.push("/")}>
               Continue to Anāqa
             </Button>
           </CardContent>
@@ -149,11 +149,11 @@ export function VerifyEmailForm() {
   return (
     <div className="fade-in">
       <Card className="border-none shadow-none bg-transparent">
-        <CardHeader className="text-center px-0">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-secondary flex items-center justify-center">
+        <CardHeader className="gap-3 px-0 text-left">
+          <div className="mb-4 flex size-12 items-center justify-center rounded-full border">
             <Mail className="h-8 w-8 text-muted-foreground" />
           </div>
-          <CardTitle className="text-2xl font-medium">
+          <CardTitle className="font-serif text-4xl font-light">
             Check Your Email
           </CardTitle>
           <CardDescription>
@@ -227,7 +227,7 @@ export function VerifyEmailForm() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-full"
+             
               onClick={handleResend}
               disabled={cooldown > 0 || isResending || isVerifying}
             >

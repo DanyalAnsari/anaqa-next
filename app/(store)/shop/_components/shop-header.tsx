@@ -11,7 +11,6 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-import ShinyText from "@/components/ui/shiny-text";
 
 interface Category {
   id: string;
@@ -27,7 +26,7 @@ export function ShopHeader({ categories }: { categories: Category[] }) {
   const categoryName = categories.find((c) => c.slug === categorySlug)?.name;
 
   return (
-    <section className="bg-secondary/30 py-8 md:py-12 border-b border-border/40">
+    <section className="pt-10 pb-8 md:pt-14 md:pb-10">
       <div className="container-wide">
         <Breadcrumb>
           <BreadcrumbList>
@@ -57,19 +56,12 @@ export function ShopHeader({ categories }: { categories: Category[] }) {
           </BreadcrumbList>
         </Breadcrumb>
 
-        <div className="max-w-2xl mt-4">
-          <h1 className="text-3xl md:text-4xl font-medium mb-2 font-serif">
-            <ShinyText
-              text={categoryName ?? "All Products"}
-              className="font-serif font-medium"
-              shineColor="rgba(212, 175, 55, 0.95)"
-              speed={3}
-            />
-          </h1>
-          <p className="text-muted-foreground">
+        <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <h1 className="display-lg">{categoryName ?? "The collection"}</h1>
+          <p className="max-w-sm text-sm text-muted-foreground md:text-right">
             {searchQuery
-              ? `Search results for "${searchQuery}"`
-              : "Discover our complete collection of premium modest fashion."}
+              ? `Results for “${searchQuery}”`
+              : "Modest pieces in natural fabrics, cut for movement and made to last."}
           </p>
         </div>
       </div>

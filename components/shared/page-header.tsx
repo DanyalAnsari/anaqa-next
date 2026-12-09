@@ -27,7 +27,7 @@ export function PageHeader({
       )}
     >
       <div className="min-w-0 space-y-3">
-        {eyebrow && <p className="overline">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1
           className={cn(
             size === "display" ? "display-lg" : "text-3xl md:text-4xl",

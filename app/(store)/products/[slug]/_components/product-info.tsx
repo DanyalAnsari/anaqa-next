@@ -1,5 +1,4 @@
-import { Badge } from "@/components/ui/badge";
-import { Star, Truck, RotateCcw, Shield } from "lucide-react";
+import { Star } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
 interface ProductInfoProps {
@@ -24,82 +23,54 @@ export function ProductInfo({ product }: ProductInfoProps) {
     : 0;
 
   return (
-    <div className="space-y-4">
-      {/* Badges */}
-      <div className="flex flex-wrap items-center gap-2">
-        {product.category && (
-          <Badge variant="secondary" className="text-xs">
-            {product.category.name}
-          </Badge>
-        )}
-        <Badge variant="outline" className="text-xs capitalize">
-          {product.gender}
-        </Badge>
+    <div>
+      <p className="eyebrow">
+        {[product.category?.name, product.gender].filter(Boolean).join(" · ")}
+      </p>
+
+      <h1 className="display-md mt-4">{product.name}</h1>
+
+      <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="price text-xl">{formatPrice(product.price)}</span>
         {hasDiscount && (
-          <Badge variant="destructive" className="text-xs">
-            {discountPercent}% OFF
-          </Badge>
+          <>
+            <span className="price text-muted-foreground line-through">
+              {formatPrice(product.comparePrice!)}
+            </span>
+            <span className="text-xs font-medium uppercase tracking-[0.14em] text-brand">
+              {discountPercent}% off
+            </span>
+          </>
         )}
       </div>
 
-      {/* Name */}
-      <div>
-        <h1 className="text-2xl md:text-3xl font-medium font-serif">{product.name}</h1>
-        {product.shortDescription && (
-          <p className="text-muted-foreground mt-1">
-            {product.shortDescription}
-          </p>
-        )}
-      </div>
-
-      {/* Rating */}
       {product.reviewCount > 0 && (
-        <div className="flex items-center gap-2">
-          <div className="flex items-center">
+        <a
+          href="#reviews"
+          className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <span className="flex" aria-hidden>
             {[1, 2, 3, 4, 5].map((i) => (
               <Star
                 key={i}
-                className={`h-4 w-4 ${
+                className={
                   i <= Math.round(product.averageRating)
-                    ? "text-foreground fill-foreground"
-                    : "text-muted-foreground/30"
-                }`}
+                    ? "size-3.5 fill-foreground text-foreground"
+                    : "size-3.5 text-foreground/25"
+                }
               />
             ))}
-          </div>
-          <span className="text-sm text-muted-foreground">
-            {product.averageRating.toFixed(1)} ({product.reviewCount} reviews)
           </span>
-        </div>
+          <span className="underline-offset-4 hover:underline">
+            {product.averageRating.toFixed(1)} · {product.reviewCount}{" "}
+            {product.reviewCount === 1 ? "review" : "reviews"}
+          </span>
+        </a>
       )}
 
-      {/* Price */}
-      <div className="flex items-baseline gap-3">
-        <span className="text-3xl font-medium">
-          {formatPrice(product.price)}
-        </span>
-        {hasDiscount && (
-          <span className="text-xl text-muted-foreground line-through">
-            {formatPrice(product.comparePrice!)}
-          </span>
-        )}
-      </div>
-
-      {/* Trust Badges */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-secondary/30 border border-border/40">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Truck className="h-4 w-4 shrink-0" />
-          <span>Free shipping over 200 SAR</span>
-        </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <RotateCcw className="h-4 w-4 shrink-0" />
-          <span>30-day returns</span>
-        </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Shield className="h-4 w-4 shrink-0" />
-          <span>Secure checkout</span>
-        </div>
-      </div>
+      {product.shortDescription && (
+        <p className="mt-6 text-muted-foreground">{product.shortDescription}</p>
+      )}
     </div>
   );
 }

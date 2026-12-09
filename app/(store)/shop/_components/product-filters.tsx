@@ -113,7 +113,7 @@ export function ProductFilters({
       >
         {/* Category */}
         <AccordionItem value="category">
-          <AccordionTrigger className="text-sm font-medium">
+          <AccordionTrigger className="py-4 text-[11px] font-medium uppercase tracking-[0.14em] hover:no-underline">
             Category
           </AccordionTrigger>
           <AccordionContent>
@@ -132,7 +132,7 @@ export function ProductFilters({
                   className={cn(
                     "block text-sm transition-colors",
                     currentParams.category === cat.slug
-                      ? "font-medium text-foreground"
+                      ? "text-foreground underline underline-offset-4"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -145,7 +145,7 @@ export function ProductFilters({
 
         {/* Gender */}
         <AccordionItem value="gender">
-          <AccordionTrigger className="text-sm font-medium">
+          <AccordionTrigger className="py-4 text-[11px] font-medium uppercase tracking-[0.14em] hover:no-underline">
             Gender
           </AccordionTrigger>
           <AccordionContent>
@@ -161,7 +161,7 @@ export function ProductFilters({
                   className={cn(
                     "block text-sm capitalize transition-colors",
                     currentParams.gender === g
-                      ? "font-medium text-foreground"
+                      ? "text-foreground underline underline-offset-4"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -174,7 +174,7 @@ export function ProductFilters({
 
         {/* Price Range */}
         <AccordionItem value="price">
-          <AccordionTrigger className="text-sm font-medium">
+          <AccordionTrigger className="py-4 text-[11px] font-medium uppercase tracking-[0.14em] hover:no-underline">
             Price Range
           </AccordionTrigger>
           <AccordionContent>
@@ -200,7 +200,7 @@ export function ProductFilters({
 
         {/* Sizes */}
         <AccordionItem value="sizes">
-          <AccordionTrigger className="text-sm font-medium">
+          <AccordionTrigger className="py-4 text-[11px] font-medium uppercase tracking-[0.14em] hover:no-underline">
             Sizes
           </AccordionTrigger>
           <AccordionContent>
@@ -210,7 +210,7 @@ export function ProductFilters({
                   key={size}
                   onClick={() => toggleSize(size)}
                   className={cn(
-                    "rounded-md border px-3 py-1.5 text-sm transition-colors",
+                    "min-w-10 rounded-sm border px-2.5 py-2 text-xs transition-colors",
                     selectedSizes.includes(size)
                       ? "border-foreground bg-foreground text-background"
                       : "border-border hover:border-foreground",
@@ -225,7 +225,7 @@ export function ProductFilters({
 
         {/* Availability */}
         <AccordionItem value="availability">
-          <AccordionTrigger className="text-sm font-medium">
+          <AccordionTrigger className="py-4 text-[11px] font-medium uppercase tracking-[0.14em] hover:no-underline">
             Availability
           </AccordionTrigger>
           <AccordionContent>

@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { notFound } from "next/navigation";
-import { ProductCard } from "@/components/shared/product-card";
 import Image from "next/image";
-import ShinyText from "@/components/ui/shiny-text";
-
-import { getCollectionDetail } from "./_lib/queries";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { ProductCard } from "@/components/shared/product-card";
 import { GsapReveal } from "@/components/ui/gsap-reveal";
+import { getCollectionDetail } from "./_lib/queries";
 
 interface CollectionDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -18,95 +16,69 @@ export default async function CollectionDetailPage({
   const { slug } = await params;
 
   const coll = await getCollectionDetail(slug);
-  if (!coll) {
-    notFound();
-  }
+  if (!coll) notFound();
 
-  const serialized = coll.products;
+  const products = coll.products;
 
   return (
-    <div className="animate-in fade-in duration-500">
-      {/* Hero */}
-      <section className="relative">
-        {coll.imageFilePath && (
-          <div className="absolute inset-0">
-            <Image
-              src={coll.imageFilePath}
-              alt={coll.name}
-              width={1920}
-              height={600}
-              priority
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40" />
-
-        <div className="relative container-wide py-16 md:py-24">
-          <nav className="mb-6 flex items-center space-x-2 text-sm text-muted-foreground">
-            <Link href="/" className="hover:text-foreground transition-colors">
-              Home
-            </Link>
-            <ChevronRight className="h-4 w-4" />
-            <Link
-              href="/collections"
-              className="hover:text-foreground transition-colors"
-            >
-              Collections
-            </Link>
-            <ChevronRight className="h-4 w-4" />
-            <span className="text-foreground">{coll.name}</span>
-          </nav>
-
-          <div className="max-w-2xl">
-            <h1 className="text-4xl md:text-5xl font-medium mb-4 font-serif">
-              <ShinyText
-                text={coll.name}
-                className="font-serif font-medium"
-                shineColor="rgba(212, 175, 55, 0.95)"
-                speed={3}
-              />
-            </h1>
+    <>
+      <section className="grid lg:min-h-[70svh] lg:grid-cols-2">
+        <div className="container-wide flex flex-col justify-between gap-12 py-10 md:py-14 lg:mx-0 lg:max-w-none lg:pr-16">
+          <Link
+            href="/collections"
+            className="inline-flex items-center gap-2 self-start text-[12px] font-medium uppercase tracking-[0.16em] text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" />
+            All collections
+          </Link>
+          <div>
+            <p className="eyebrow">
+              Collection · {products.length}{" "}
+              {products.length === 1 ? "piece" : "pieces"}
+            </p>
+            <h1 className="display-xl mt-5">{coll.name}</h1>
             {coll.description && (
-              <p className="text-lg text-muted-foreground">
+              <p className="mt-6 max-w-md text-muted-foreground md:text-lg">
                 {coll.description}
               </p>
             )}
           </div>
         </div>
+        {coll.imageFilePath && (
+          <div className="relative aspect-4/5 sm:aspect-video lg:aspect-auto">
+            <Image
+              src={coll.imageFilePath}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+        )}
       </section>
 
-      {/* Products */}
-      <section className="editorial-spacing">
+      <section className="editorial-spacing border-t">
         <div className="container-wide">
-          <div className="mb-8">
-            <p className="text-muted-foreground">
-              {serialized.length}{" "}
-              {serialized.length === 1 ? "product" : "products"}
-            </p>
-          </div>
-
-          {serialized.length === 0 ? (
-            <div className="text-center py-16">
-              <h3 className="text-lg font-medium mb-2">
-                No products in this collection yet
-              </h3>
-              <p className="text-muted-foreground">
-                Check back soon for new additions.
+          {products.length === 0 ? (
+            <div className="py-16 text-center">
+              <p className="font-serif text-3xl">Arriving soon</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Pieces for this collection are being finished in the atelier.
               </p>
             </div>
           ) : (
             <GsapReveal
-              stagger={0.07}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+              stagger={0.06}
+              className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 md:gap-y-14 lg:grid-cols-4"
             >
-              {serialized.map((p, idx) => (
+              {products.map((p, idx) => (
                 <ProductCard key={p.id} product={p} priority={idx < 4} />
               ))}
             </GsapReveal>
           )}
         </div>
       </section>
-    </div>
+    </>
   );
 }

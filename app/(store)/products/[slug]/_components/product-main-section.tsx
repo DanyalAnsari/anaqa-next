@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
-import { Separator } from "@/components/ui/separator";
+import { Truck, RotateCcw, ShieldCheck } from "lucide-react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,6 +15,7 @@ import { ProductGallery } from "./product-gallery";
 import { ProductActions } from "./product-action";
 import { ProductInfo } from "./product-info";
 import { ProductDetailTabs } from "./product-details-tab";
+import { VariantSelectionProvider } from "./variant-selection";
 
 type ProductPromise = ReturnType<typeof getProductBySlug>;
 
@@ -92,8 +93,8 @@ export default async function ProductMainSection({
 
   return (
     <>
-      <div className="bg-secondary/30 py-4">
-        <div className="container-wide">
+      <div className="container-wide pt-6 md:pt-8">
+        <div>
           <Breadcrumb>
             <BreadcrumbList>
               {breadcrumbs.map((item) => (
@@ -114,21 +115,37 @@ export default async function ProductMainSection({
         </div>
       </div>
 
-      <section className="py-8 md:py-12">
+      <section className="pb-16 pt-6 md:pb-24 md:pt-8">
         <div className="container-wide">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+          <VariantSelectionProvider>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-7">
             <ProductGallery
               variants={actionProduct.variants}
               initialVariantId={baseVariant?.id}
               productTitle={prod.name}
             />
+            </div>
 
-            <div className="lg:sticky lg:top-24 lg:self-start space-y-6">
+            <div className="space-y-8 lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
               <ProductInfo product={infoProduct} />
-              <Separator />
               <ProductActions product={actionProduct} />
+              <ul className="divide-y border-y text-sm">
+                {[
+                  { icon: Truck, text: "Complimentary shipping over 200 SAR" },
+                  { icon: RotateCcw, text: "Returns accepted within 30 days" },
+                  { icon: ShieldCheck, text: "Secure checkout with Stripe" },
+                ].map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex items-center gap-3 py-3 text-muted-foreground">
+                    <Icon className="size-4 shrink-0" strokeWidth={1.5} />
+                    {text}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
+
+          </VariantSelectionProvider>
 
           <ProductDetailTabs product={tabsProduct} />
         </div>

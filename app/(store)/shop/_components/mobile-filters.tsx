@@ -32,7 +32,7 @@ export function MobileFilters({
           <SlidersHorizontal className="h-4 w-4 mr-2" />
           Filters
           {activeFilterCount > 0 && (
-            <span className="ml-2 px-2 py-0.5 bg-foreground text-background rounded-full text-xs">
+            <span className="ml-1 flex size-5 items-center justify-center rounded-full bg-brand text-[10px] text-brand-foreground">
               {activeFilterCount}
             </span>
           )}

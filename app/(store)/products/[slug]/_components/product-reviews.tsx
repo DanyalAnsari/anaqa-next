@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Star, Send, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -35,24 +34,20 @@ export function ProductReviews({
   averageRating,
 }: ProductReviewsProps) {
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <h3 className="text-xl font-medium">
-          Customer Reviews
-          {totalReviews > 0 && (
-            <span className="text-muted-foreground font-normal ml-2">
-              ({totalReviews})
-            </span>
-          )}
-        </h3>
+    <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div className="space-y-8 lg:col-span-4">
+      <div>
+        <p className="eyebrow">Reviews</p>
+        <h2 className="display-md mt-4">In their words</h2>
       </div>
 
-      {/* Summary */}
       {totalReviews > 0 && (
-        <div className="flex items-center gap-4">
-          <div className="text-center">
-            <p className="text-3xl font-bold">{averageRating.toFixed(1)}</p>
-            <div className="flex items-center gap-0.5 mt-1">
+        <div className="flex items-end gap-4 border-y py-5">
+          <p className="font-serif text-5xl leading-none tabular-nums">
+            {averageRating.toFixed(1)}
+          </p>
+          <div className="pb-1">
+            <div className="flex items-center gap-0.5">
               {[1, 2, 3, 4, 5].map((star) => (
                 <Star
                   key={star}
@@ -65,37 +60,39 @@ export function ProductReviews({
                 />
               ))}
             </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              From {totalReviews} {totalReviews === 1 ? "review" : "reviews"}
+            </p>
           </div>
-          <Separator orientation="vertical" className="h-12" />
-          <p className="text-sm text-muted-foreground">
-            Based on {totalReviews} {totalReviews === 1 ? "review" : "reviews"}
-          </p>
         </div>
       )}
 
-      {/* Review Form */}
       <ReviewForm productId={productId} />
+      </div>
 
-      {/* Reviews List */}
+      <div className="lg:col-span-8">
       {reviews.length === 0 ? (
-        <div className="text-center py-8 text-muted-foreground border border-dashed rounded-lg">
-          <Star className="h-8 w-8 mx-auto mb-3 text-muted-foreground/40" />
-          <p>No reviews yet. Be the first to review this product!</p>
+        <div className="border-y py-16 text-center">
+          <p className="font-serif text-2xl">No reviews yet</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Be the first to share how this piece wears.
+          </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="divide-y border-y">
           {reviews.map((r) => (
             <ReviewCard key={r.id} review={r} />
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }
 
 function ReviewCard({ review }: { review: ReviewData }) {
   return (
-    <div className="border border-border/50 rounded-lg p-4 space-y-3">
+    <article className="space-y-3 py-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
@@ -113,12 +110,12 @@ function ReviewCard({ review }: { review: ReviewData }) {
               ))}
             </div>
             {review.isVerifiedPurchase && (
-              <Badge variant="secondary" className="text-xs">
+              <Badge variant="outline">
                 Verified Purchase
               </Badge>
             )}
           </div>
-          <h4 className="font-medium text-sm">{review.title}</h4>
+          <h3 className="font-serif text-lg">{review.title}</h3>
         </div>
         <span className="text-xs text-muted-foreground whitespace-nowrap">
           {new Date(review.createdAt).toLocaleDateString("en-US", {
@@ -131,8 +128,8 @@ function ReviewCard({ review }: { review: ReviewData }) {
       <p className="text-sm text-muted-foreground leading-relaxed">
         {review.comment}
       </p>
-      <p className="text-xs text-muted-foreground">— {review.userName}</p>
-    </div>
+      <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">{review.userName}</p>
+    </article>
   );
 }
 
@@ -183,9 +180,9 @@ function ReviewForm({ productId }: { productId: string }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="border border-border/50 rounded-lg p-4 space-y-4"
+      className="space-y-4"
     >
-      <h4 className="font-medium">Write a Review</h4>
+      <h3 className="text-xs font-medium uppercase tracking-[0.14em]">Write a review</h3>
 
       {/* Stars */}
       <div className="space-y-2">

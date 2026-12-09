@@ -15,26 +15,26 @@ interface ProductDetailTabsProps {
 
 export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
   return (
-    <div className="mt-12">
+    <div className="mt-16 max-w-3xl md:mt-24">
       {/* Desktop Tabs */}
       <div className="hidden md:block">
         <Tabs defaultValue="description">
-          <TabsList className="inline-flex items-center gap-1 rounded-full bg-secondary/60 p-1.5 border border-border/40">
+          <TabsList className="h-auto w-full justify-start gap-8 rounded-none border-b bg-transparent p-0">
             <TabsTrigger
               value="description"
-              className="rounded-full px-5 py-2 text-xs font-medium tracking-wide data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
+              className="flex-none rounded-none border-0 border-b-2 border-transparent px-0 pb-3 pt-0 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Description
             </TabsTrigger>
             <TabsTrigger
               value="details"
-              className="rounded-full px-5 py-2 text-xs font-medium tracking-wide data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
+              className="flex-none rounded-none border-0 border-b-2 border-transparent px-0 pb-3 pt-0 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Details & Care
             </TabsTrigger>
             <TabsTrigger
               value="shipping"
-              className="rounded-full px-5 py-2 text-xs font-medium tracking-wide data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
+              className="flex-none rounded-none border-0 border-b-2 border-transparent px-0 pb-3 pt-0 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground shadow-none data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
             >
               Shipping & Returns
             </TabsTrigger>
@@ -50,7 +50,7 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
                   {product.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-3 py-1 bg-secondary text-secondary-foreground text-sm rounded-full"
+                      className="rounded-sm border px-2.5 py-1 text-xs text-muted-foreground"
                     >
                       {tag}
                     </span>
@@ -63,14 +63,14 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
           <TabsContent value="details" className="pt-6">
             <div className="space-y-4 text-muted-foreground">
               <div>
-                <h4 className="font-medium text-foreground mb-2">Materials</h4>
+                <h4 className="mb-2 font-sans text-sm font-medium text-foreground">Materials</h4>
                 <p>
                   Premium quality fabrics carefully selected for comfort and
                   durability.
                 </p>
               </div>
               <div>
-                <h4 className="font-medium text-foreground mb-2">
+                <h4 className="mb-2 font-sans text-sm font-medium text-foreground">
                   Care Instructions
                 </h4>
                 <ul className="list-disc list-inside space-y-1">
@@ -87,7 +87,7 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
           <TabsContent value="shipping" className="pt-6">
             <div className="space-y-4 text-muted-foreground">
               <div>
-                <h4 className="font-medium text-foreground mb-2">Shipping</h4>
+                <h4 className="mb-2 font-sans text-sm font-medium text-foreground">Shipping</h4>
                 <ul className="list-disc list-inside space-y-1">
                   <li>Free standard shipping on orders over 200 SAR</li>
                   <li>Standard shipping (5–7 business days): 25 SAR</li>
@@ -95,7 +95,7 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
                 </ul>
               </div>
               <div>
-                <h4 className="font-medium text-foreground mb-2">Returns</h4>
+                <h4 className="mb-2 font-sans text-sm font-medium text-foreground">Returns</h4>
                 <ul className="list-disc list-inside space-y-1">
                   <li>30-day return policy</li>
                   <li>Items must be unworn with tags attached</li>
@@ -121,7 +121,7 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
                   {product.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-3 py-1 bg-secondary text-secondary-foreground text-sm rounded-full"
+                      className="rounded-sm border px-2.5 py-1 text-xs text-muted-foreground"
                     >
                       {tag}
                     </span>
@@ -136,7 +136,7 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
             <AccordionContent>
               <div className="space-y-4 text-muted-foreground">
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">
+                  <h4 className="mb-2 font-sans text-sm font-medium text-foreground">
                     Materials
                   </h4>
                   <p>
@@ -145,7 +145,7 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">
+                  <h4 className="mb-2 font-sans text-sm font-medium text-foreground">
                     Care Instructions
                   </h4>
                   <ul className="list-disc list-inside space-y-1">
@@ -164,14 +164,14 @@ export function ProductDetailTabs({ product }: ProductDetailTabsProps) {
             <AccordionContent>
               <div className="space-y-4 text-muted-foreground">
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">Shipping</h4>
+                  <h4 className="mb-2 font-sans text-sm font-medium text-foreground">Shipping</h4>
                   <ul className="list-disc list-inside space-y-1">
                     <li>Free standard shipping on orders over 200 SAR</li>
                     <li>Standard shipping (5–7 business days): 25 SAR</li>
                   </ul>
                 </div>
                 <div>
-                  <h4 className="font-medium text-foreground mb-2">Returns</h4>
+                  <h4 className="mb-2 font-sans text-sm font-medium text-foreground">Returns</h4>
                   <ul className="list-disc list-inside space-y-1">
                     <li>30-day return policy</li>
                     <li>Items must be unworn with tags attached</li>

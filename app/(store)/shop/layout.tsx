@@ -10,12 +10,9 @@ interface ShopLayoutProps {
 
 function HeaderFallback() {
   return (
-    <section className="bg-secondary/30 py-8 md:py-12">
-      <div className="container-wide">
-        <Skeleton className="h-4 w-48 mb-4" />
-        <Skeleton className="h-10 w-64 mb-2" />
-        <Skeleton className="h-5 w-96" />
-      </div>
+    <section className="container-wide pt-10 pb-8 md:pt-14">
+        <Skeleton className="mb-6 h-3 w-32" />
+        <Skeleton className="h-14 w-80" />
     </section>
   );
 }
@@ -36,20 +33,20 @@ function SidebarFallback() {
 
 export default function ShopLayout({ children }: ShopLayoutProps) {
   return (
-    <div className="animate-in fade-in duration-500">
+    <div>
       {/* Hero */}
       <Suspense fallback={<HeaderFallback />}>
         <ShopHeaderContent />
       </Suspense>
 
       {/* Main */}
-      <section className="py-8 md:py-12">
+      <section className="pb-20 pt-2">
         <div className="container-wide">
-          <div className="flex flex-col lg:flex-row gap-8">
+          <div className="flex flex-col gap-10 lg:flex-row lg:gap-14">
             {/* Sidebar */}
-            <aside className="hidden lg:block w-64 shrink-0">
-              <div className="sticky top-24">
-                <h2 className="text-lg font-medium mb-4">Filters</h2>
+            <aside className="hidden w-56 shrink-0 lg:block" aria-label="Filters">
+              <div className="sticky top-32">
+                <h2 className="eyebrow mb-2 flex h-10 items-center">Refine</h2>
                 <Suspense fallback={<SidebarFallback />}>
                   <FilterSidebarContent />
                 </Suspense>

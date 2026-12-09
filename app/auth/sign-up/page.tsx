@@ -17,8 +17,8 @@ export default async function SignUpPage() {
   return (
     <div className="fade-in">
       <Card className="border-none shadow-none bg-transparent">
-        <CardHeader className="text-center px-0">
-          <CardTitle className="text-2xl font-medium">Create Account</CardTitle>
+        <CardHeader className="gap-3 px-0 text-left">
+          <CardTitle className="font-serif text-4xl font-light">Create Account</CardTitle>
           <CardDescription>Join the Anāqa community</CardDescription>
         </CardHeader>
 
@@ -41,7 +41,7 @@ export default async function SignUpPage() {
 
           <Separator />
 
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link
               href="/auth/sign-in"

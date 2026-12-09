@@ -314,7 +314,7 @@
 
 @layer components {
 	/* Small caps label above headings */
-	.overline {
+	.eyebrow {
 		@apply font-sans text-[11px] font-medium uppercase text-muted-foreground;
 		letter-spacing: 0.18em;
 	}
@@ -322,7 +322,7 @@
 	/* Editorial display sizes */
 	.display-xl {
 		@apply font-serif font-light;
-		font-size: clamp(2.75rem, 6.5vw, 6rem);
+		font-size: clamp(2.75rem, 5.6vw, 5.25rem);
 		line-height: 0.98;
 		letter-spacing: -0.035em;
 	}
