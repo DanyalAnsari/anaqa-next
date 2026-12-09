@@ -128,8 +128,8 @@ export function VerifyEmailForm() {
       <div className="fade-in text-center">
         <Card className="border-none shadow-none bg-transparent">
           <CardContent className="pt-8">
-            <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-              <CheckCircle className="h-8 w-8 text-green-600 dark:text-green-400" />
+            <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-success/10 flex items-center justify-center">
+              <CheckCircle className="h-8 w-8 text-success" />
             </div>
             <h1 className="text-2xl font-medium mb-2">Email Verified!</h1>
             <p className="text-muted-foreground mb-6">

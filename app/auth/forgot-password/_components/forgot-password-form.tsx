@@ -68,12 +68,12 @@ export function ForgotPasswordForm() {
   if (emailSent) {
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-800 p-4 text-center">
-          <CheckCircle className="mx-auto h-8 w-8 text-green-600 dark:text-green-400 mb-2" />
-          <p className="font-medium text-green-900 dark:text-green-100">
+        <div className="rounded-2xl bg-success/10 border border-success/30 p-4 text-center">
+          <CheckCircle className="mx-auto h-8 w-8 text-success mb-2" />
+          <p className="font-medium text-success">
             Check your email
           </p>
-          <p className="mt-1 text-xs text-green-700 dark:text-green-300">
+          <p className="mt-1 text-xs text-success">
             We sent a password reset link to{" "}
             <span className="font-semibold">{sentEmail}</span>
           </p>

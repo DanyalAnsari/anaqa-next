@@ -62,7 +62,7 @@ export function ReviewsClient({ reviews }: ReviewsClientProps) {
               <SelectItem key={star} value={String(star)}>
                 <span className="flex items-center gap-1.5">
                   {star}{" "}
-                  <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                  <Star className="h-3 w-3 fill-foreground text-foreground" />
                 </span>
               </SelectItem>
             ))}

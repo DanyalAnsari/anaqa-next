@@ -20,7 +20,7 @@ export function RouteError({
       role="alert"
     >
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold">Unable to load this page</h2>
+        <h2 className="font-serif text-2xl">Unable to load this page</h2>
         <p className="text-muted-foreground text-sm">
           Please try again. If the problem persists, contact support.
         </p>

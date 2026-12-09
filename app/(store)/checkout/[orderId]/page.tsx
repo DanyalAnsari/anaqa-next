@@ -38,8 +38,8 @@ export default async function OrderConfirmationPage({
       <div className="container-narrow py-12 md:py-16">
         {/* Success Header */}
         <div className="text-center mb-12">
-          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-            <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400" />
+          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-success/10 flex items-center justify-center">
+            <CheckCircle className="h-10 w-10 text-success" />
           </div>
           <h1 className="text-3xl font-medium mb-2">Order Confirmed!</h1>
           <p className="text-muted-foreground">
@@ -144,7 +144,7 @@ export default async function OrderConfirmationPage({
                 <span>{formatPrice(Number(order.subtotal))}</span>
               </div>
               {Number(order.discount) > 0 && (
-                <div className="flex justify-between text-green-600">
+                <div className="flex justify-between text-success">
                   <span>Discount</span>
                   <span>-{formatPrice(Number(order.discount))}</span>
                 </div>

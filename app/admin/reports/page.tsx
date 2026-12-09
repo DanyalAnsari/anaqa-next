@@ -115,12 +115,12 @@ export default async function AdminReportsPage() {
                 <p className="text-xl font-bold">{report.inventory.totalUnitsInStock}</p>
                 <p className="text-2xs text-muted-foreground">Units in store</p>
               </div>
-              <div className="rounded-lg border p-3.5 space-y-1 bg-amber-500/5 border-amber-500/20">
+              <div className="rounded-lg border p-3.5 space-y-1 bg-warning/5 border-warning/30">
                 <div className="flex items-center gap-1.5">
-                  <AlertTriangle className="size-3.5 text-amber-600" />
-                  <p className="text-xs font-medium text-amber-700 dark:text-amber-400">Low Stock</p>
+                  <AlertTriangle className="size-3.5 text-warning" />
+                  <p className="text-xs font-medium text-warning">Low Stock</p>
                 </div>
-                <p className="text-xl font-bold text-amber-700 dark:text-amber-400">
+                <p className="text-xl font-bold text-warning">
                   {report.inventory.lowStockCount}
                 </p>
                 <p className="text-2xs text-muted-foreground">10 or fewer left</p>
@@ -137,7 +137,7 @@ export default async function AdminReportsPage() {
               </div>
               <div className="rounded-lg border p-3.5 space-y-1">
                 <p className="text-xs text-muted-foreground">Valuation</p>
-                <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 truncate">
+                <p className="text-lg font-bold text-success truncate">
                   {formatPrice(report.inventory.stockValuation)}
                 </p>
                 <p className="text-2xs text-muted-foreground">Estimated retail value</p>

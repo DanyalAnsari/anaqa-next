@@ -59,7 +59,7 @@ export function ProductReviews({
                   className={cn(
                     "h-4 w-4",
                     star <= Math.round(averageRating)
-                      ? "fill-yellow-400 text-yellow-400"
+                      ? "fill-foreground text-foreground"
                       : "fill-muted text-muted",
                   )}
                 />
@@ -106,7 +106,7 @@ function ReviewCard({ review }: { review: ReviewData }) {
                   className={cn(
                     "h-4 w-4",
                     star <= review.rating
-                      ? "fill-yellow-400 text-yellow-400"
+                      ? "fill-foreground text-foreground"
                       : "fill-muted text-muted",
                   )}
                 />
@@ -205,8 +205,8 @@ function ReviewForm({ productId }: { productId: string }) {
                 className={cn(
                   "h-6 w-6 transition-colors",
                   star <= (hovered || rating)
-                    ? "fill-yellow-400 text-yellow-400"
-                    : "text-muted-foreground/30 hover:fill-yellow-200 hover:text-yellow-200",
+                    ? "fill-foreground text-foreground"
+                    : "text-muted-foreground/30 hover:fill-foreground/60 hover:text-foreground/60",
                 )}
               />
             </button>

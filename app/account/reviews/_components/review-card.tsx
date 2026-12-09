@@ -158,7 +158,7 @@ export function ReviewCard({ review: r }: ReviewCardProps) {
                       className={cn(
                         "h-4 w-4",
                         star <= r.rating
-                          ? "fill-yellow-400 text-yellow-400"
+                          ? "fill-foreground text-foreground"
                           : "fill-muted text-muted",
                       )}
                     />
@@ -168,7 +168,7 @@ export function ReviewCard({ review: r }: ReviewCardProps) {
                   {r.isVerifiedPurchase && (
                     <Badge
                       variant="outline"
-                      className="text-xs gap-1 bg-green-500/10 text-green-600 border-green-500/20"
+                      className="text-xs gap-1 bg-success/10 text-success border-success/30"
                     >
                       <ShieldCheck className="h-3 w-3" />
                       Verified
@@ -177,7 +177,7 @@ export function ReviewCard({ review: r }: ReviewCardProps) {
                   {r.isApproved ? (
                     <Badge
                       variant="outline"
-                      className="text-xs gap-1 bg-blue-500/10 text-blue-600 border-blue-500/20"
+                      className="text-xs gap-1 bg-info/10 text-info border-info/30"
                     >
                       <CheckCircle className="h-3 w-3" />
                       Published
@@ -185,7 +185,7 @@ export function ReviewCard({ review: r }: ReviewCardProps) {
                   ) : (
                     <Badge
                       variant="outline"
-                      className="text-xs gap-1 bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+                      className="text-xs gap-1 bg-warning/10 text-warning border-warning/30"
                     >
                       <Clock className="h-3 w-3" />
                       Pending

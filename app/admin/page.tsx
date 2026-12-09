@@ -178,10 +178,10 @@ function LowStockAlert({ products }: { products: LowStockProductDTO[] }) {
   if (products.length === 0) return null;
 
   return (
-    <Card className="border-amber-500/30 bg-amber-500/5">
+    <Card className="border-warning/30 bg-warning/5">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base font-medium">
-          <AlertTriangle className="text-amber-600 dark:text-amber-400" />
+          <AlertTriangle className="text-warning" />
           Low Stock Alert
         </CardTitle>
       </CardHeader>
@@ -207,7 +207,7 @@ function LowStockAlert({ products }: { products: LowStockProductDTO[] }) {
               </div>
               <Progress
                 value={Math.min(Math.round((product.totalStock / 10) * 100), 100)}
-                className="h-1.5 bg-amber-500/20 *:data-[slot=progress-indicator]:bg-amber-500"
+                className="h-1.5 bg-warning/20 *:data-[slot=progress-indicator]:bg-warning"
               />
             </div>
           ))}
@@ -229,7 +229,7 @@ function TopProducts({ products }: { products: TopProductDTO[] }) {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base font-medium">
-            <TrendingUp className="text-emerald-600 dark:text-emerald-400" />
+            <TrendingUp className="text-success" />
             Top Selling Products
           </CardTitle>
         </CardHeader>
@@ -251,7 +251,7 @@ function TopProducts({ products }: { products: TopProductDTO[] }) {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base font-medium">
-          <TrendingUp className="text-emerald-600 dark:text-emerald-400" />
+          <TrendingUp className="text-success" />
           Top Selling Products
         </CardTitle>
       </CardHeader>

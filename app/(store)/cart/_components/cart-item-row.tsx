@@ -169,7 +169,7 @@ export function CartItemRow({ item, variant = "page" }: CartItemRowProps) {
         </div>
 
         {item.currentStock > 0 && item.currentStock <= 3 && (
-          <p className="text-xs text-orange-600 mt-1.5">
+          <p className="text-xs text-warning mt-1.5">
             Only {item.currentStock} left
           </p>
         )}

@@ -1,8 +1,5 @@
 import { type LucideIcon, TrendingDown, TrendingUp } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import SpotlightCard from "@/components/ui/spotlight-card";
 
 export interface StatCardProps {
   label: string;
@@ -42,8 +39,6 @@ function Sparkline({
     })
     .join(" ");
 
-  const isUp = data[data.length - 1] >= data[0];
-
   return (
     <svg
       width={width}
@@ -55,14 +50,9 @@ function Sparkline({
       <polyline
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.75"
+        strokeWidth="1.25"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={cn(
-          isUp
-            ? "text-emerald-600 dark:text-emerald-400"
-            : "text-rose-600 dark:text-rose-400"
-        )}
         points={points}
       />
     </svg>
@@ -83,69 +73,48 @@ export function StatCard({
   const isPositive = typeof change === "number" && change >= 0;
 
   return (
-    <SpotlightCard
-      className={cn(
-        "relative rounded-xl border border-border/60 bg-card p-0 transition-shadow hover:shadow-md",
-        className
-      )}
-      spotlightColor="rgba(212, 175, 55, 0.18)"
-    >
-      <div
-        className={cn(
-          "@container/card bg-linear-to-t from-primary/5 to-card p-6 shadow-xs dark:bg-card rounded-[inherit]"
-        )}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <CardDescription className="flex items-center gap-1.5 font-medium">
-            {Icon && <Icon className="size-4 text-muted-foreground" />}
-            {label}
-          </CardDescription>
-          {sparkline && sparkline.length >= 2 && (
-            <Sparkline data={sparkline} />
-          )}
-        </div>
-        <div className="mt-2 text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-          {value}
-        </div>
+    <div className={cn("flex flex-col bg-card p-5 md:p-6", className)}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+          {Icon && <Icon className="size-3.5" />}
+          {label}
+        </p>
         {typeof change === "number" && (
-          <div className="mt-1">
-            {hasChange ? (
-              <Badge variant="outline" className="gap-1 font-mono text-xs">
-                {isPositive ? (
-                  <TrendingUp className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                ) : (
-                  <TrendingDown className="size-3.5 text-rose-600 dark:text-rose-400" />
-                )}
-                {isPositive ? `+${change}%` : `-${Math.abs(change)}%`}
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="text-muted-foreground">
-                0%
-              </Badge>
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 text-xs font-medium tabular-nums",
+              !hasChange
+                ? "text-muted-foreground"
+                : isPositive
+                  ? "text-success"
+                  : "text-destructive",
             )}
-          </div>
-        )}
-        {(description || changeLabel) && (
-          <div className="mt-4 flex flex-col items-start gap-1 text-sm border-t border-border/40 pt-3">
-            {changeLabel ? (
-              <div className="line-clamp-1 flex items-center gap-1.5 font-medium text-xs">
-                {changeLabel}
-                {typeof change === "number" && hasChange && (
-                  isPositive ? (
-                    <TrendingUp className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                  ) : (
-                    <TrendingDown className="size-3.5 text-rose-600 dark:text-rose-400" />
-                  )
-                )}
-              </div>
-            ) : null}
-            {description && (
-              <div className="text-muted-foreground text-xs">{description}</div>
-            )}
-          </div>
+          >
+            {hasChange &&
+              (isPositive ? (
+                <TrendingUp className="size-3.5" />
+              ) : (
+                <TrendingDown className="size-3.5" />
+              ))}
+            {isPositive ? `+${change}%` : `-${Math.abs(change)}%`}
+          </span>
         )}
       </div>
-    </SpotlightCard>
+      <div className="mt-4 flex items-end justify-between gap-4">
+        <p className="font-serif text-3xl leading-none tracking-[-0.02em] tabular-nums md:text-4xl">
+          {value}
+        </p>
+        {sparkline && sparkline.length >= 2 && (
+          <Sparkline data={sparkline} className="text-foreground/50" />
+        )}
+      </div>
+      {(description || changeLabel) && (
+        <p className="mt-4 text-xs text-muted-foreground">
+          {changeLabel ? <span className="text-foreground">{changeLabel}. </span> : null}
+          {description}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -159,7 +128,7 @@ export function StatCardGrid({
   return (
     <section
       className={cn(
-        "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4",
+        "grid grid-cols-1 gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 xl:grid-cols-4",
         className
       )}
       aria-label="Store metrics"

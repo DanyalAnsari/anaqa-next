@@ -56,7 +56,7 @@ export function WaitlistItemCard({ item }: { item: WaitlistItemDTO }) {
                     Size: {item.variantSize}
                   </Badge>
                   {item.isBackInStock ? (
-                    <Badge className="text-xs gap-1 bg-green-500/10 text-green-600 border-green-500/20">
+                    <Badge className="text-xs gap-1 bg-success/10 text-success border-success/30">
                       <CheckCircle className="h-3 w-3" />
                       Back in Stock
                     </Badge>

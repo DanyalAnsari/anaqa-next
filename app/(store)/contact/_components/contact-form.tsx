@@ -43,8 +43,8 @@ export function ContactForm() {
   if (isSubmitted) {
     return (
       <div className="bg-card border border-border/50 rounded-2xl p-8 text-center shadow-xs">
-        <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-          <CheckCircle className="h-8 w-8 text-green-600 dark:text-green-400" />
+        <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-success/10 flex items-center justify-center">
+          <CheckCircle className="h-8 w-8 text-success" />
         </div>
         <h3 className="text-xl font-medium mb-2">Message Sent!</h3>
         <p className="text-muted-foreground mb-6">

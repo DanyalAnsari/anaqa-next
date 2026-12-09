@@ -56,7 +56,7 @@ export const columns: ColumnDef<CustomerItemDTO>[] = [
                 {customer.name || "Unnamed"}
               </p>
               {customer.emailVerified && (
-                <ShieldCheck className="h-3.5 w-3.5 text-green-500 shrink-0" />
+                <ShieldCheck className="h-3.5 w-3.5 text-success shrink-0" />
               )}
             </div>
             <p className="text-xs text-muted-foreground truncate">

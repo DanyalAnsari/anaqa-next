@@ -35,8 +35,8 @@ function SecurityItem({
     <div
       className={cn(
         "flex items-center justify-between p-4 rounded-xl border transition-colors",
-        status === "verified" && "border-green-500/20 bg-green-500/5",
-        status === "warning" && "border-yellow-500/20 bg-yellow-500/5",
+        status === "verified" && "border-success/30 bg-success/5",
+        status === "warning" && "border-warning/30 bg-warning/5",
         !status && "border-border/50 hover:bg-accent/30",
       )}
     >
@@ -44,16 +44,16 @@ function SecurityItem({
         <div
           className={cn(
             "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-            status === "verified" && "bg-green-500/10",
-            status === "warning" && "bg-yellow-500/10",
+            status === "verified" && "bg-success/10",
+            status === "warning" && "bg-warning/10",
             !status && "bg-primary/10",
           )}
         >
           <Icon
             className={cn(
               "h-5 w-5",
-              status === "verified" && "text-green-600",
-              status === "warning" && "text-yellow-600",
+              status === "verified" && "text-success",
+              status === "warning" && "text-warning",
               !status && "text-primary",
             )}
           />
@@ -85,7 +85,7 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
           user.emailVerified ? (
             <Badge
               variant="secondary"
-              className="bg-green-500/10 text-green-600 border-green-500/20"
+              className="bg-success/10 text-success border-success/30"
             >
               Verified
             </Badge>

@@ -81,12 +81,12 @@ export function ResetPasswordForm() {
   if (isSuccess) {
     return (
       <div className="space-y-4">
-        <div className="rounded-lg bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-800 p-4 text-center">
-          <CheckCircle className="mx-auto h-8 w-8 text-green-600 dark:text-green-400 mb-2" />
-          <h2 className="font-medium text-green-900 dark:text-green-100">
+        <div className="rounded-lg bg-success/10 border border-success/30 p-4 text-center">
+          <CheckCircle className="mx-auto h-8 w-8 text-success mb-2" />
+          <h2 className="font-medium text-success">
             Password Reset
           </h2>
-          <p className="mt-1 text-xs text-green-700 dark:text-green-300">
+          <p className="mt-1 text-xs text-success">
             Your password has been reset successfully. You can now sign in with your new
             password.
           </p>

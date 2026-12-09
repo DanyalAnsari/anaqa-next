@@ -155,7 +155,7 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
               <span className="text-muted-foreground">Shipping</span>
               <span>
                 {shipping === 0 ? (
-                  <span className="text-green-600">Free</span>
+                  <span className="text-success">Free</span>
                 ) : (
                   formatPrice(shipping)
                 )}
@@ -171,7 +171,7 @@ export function CartClient({ isAuthenticated }: CartClientProps) {
               <span>{formatPrice(tax)}</span>
             </div>
             {discount > 0 && (
-              <div className="flex justify-between text-emerald-600 font-medium">
+              <div className="flex justify-between text-success font-medium">
                 <span>Discount</span>
                 <span>-{formatPrice(discount)}</span>
               </div>

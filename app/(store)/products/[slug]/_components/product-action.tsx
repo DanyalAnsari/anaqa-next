@@ -225,7 +225,7 @@ export function ProductActions({ product }: ProductActionsProps) {
                     <span className="sr-only"> (Out of stock)</span>
                   )}
                   {isLowStock && !isSelected && (
-                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full" />
+                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-warning rounded-full" />
                   )}
                 </button>
               );
@@ -240,11 +240,11 @@ export function ProductActions({ product }: ProductActionsProps) {
                   Out of Stock
                 </span>
               ) : selectedVariant.stock <= 5 ? (
-                <span className="text-sm text-orange-600 dark:text-orange-400 font-medium">
+                <span className="text-sm text-warning font-medium">
                   Only {selectedVariant.stock} left in stock
                 </span>
               ) : (
-                <span className="text-sm text-green-600 dark:text-green-400 font-medium">
+                <span className="text-sm text-success font-medium">
                   In Stock
                 </span>
               )}
@@ -298,7 +298,7 @@ export function ProductActions({ product }: ProductActionsProps) {
               className="w-full h-14 rounded-full"
               disabled
             >
-              <CheckCircle className="mr-2 h-5 w-5 text-green-600" />
+              <CheckCircle className="mr-2 h-5 w-5 text-success" />
               You&apos;ll Be Notified
             </Button>
           ) : (
@@ -343,7 +343,7 @@ export function ProductActions({ product }: ProductActionsProps) {
                   onClick={handleAddToCart}
                   className={cn(
                     "w-full h-14 text-base rounded-full transition-all",
-                    justAdded && "bg-green-600 hover:bg-green-600",
+                    justAdded && "bg-success hover:bg-success/90",
                   )}
                 >
                   {isAddingToCart ? (

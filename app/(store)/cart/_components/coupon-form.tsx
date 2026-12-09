@@ -70,14 +70,14 @@ export function CouponForm({
 
   if (couponCode) {
     return (
-      <div className={`rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 flex items-center justify-between text-sm ${className}`}>
+      <div className={`rounded-xl border border-success/30 bg-success/10 p-3 flex items-center justify-between text-sm ${className}`}>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="border-emerald-600/40 text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 font-mono tracking-wider font-semibold">
-            <Tag className="size-3 text-emerald-600 dark:text-emerald-400" />
+          <Badge variant="outline" className="border-success/30 text-success bg-success/15 font-mono tracking-wider font-semibold">
+            <Tag className="size-3 text-success" />
             {couponCode}
           </Badge>
           {isApplied ? (
-            <span className="text-xs text-emerald-700 dark:text-emerald-300 font-medium inline-flex items-center gap-1">
+            <span className="text-xs text-success font-medium inline-flex items-center gap-1">
               <Check className="size-3" />
               Applied
             </span>

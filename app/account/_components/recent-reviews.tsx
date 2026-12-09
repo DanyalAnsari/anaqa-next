@@ -54,7 +54,7 @@ export async function RecentReviews({ userId }: { userId: string }) {
                       className={cn(
                         "h-3.5 w-3.5",
                         star <= r.rating
-                          ? "fill-yellow-400 text-yellow-400"
+                          ? "fill-foreground text-foreground"
                           : "fill-muted text-muted",
                       )}
                     />
@@ -63,7 +63,7 @@ export async function RecentReviews({ userId }: { userId: string }) {
                 {r.isApproved ? (
                   <Badge
                     variant="outline"
-                    className="text-xs gap-1 bg-blue-500/10 text-blue-600 border-blue-500/20"
+                    className="text-xs gap-1 bg-info/10 text-info border-info/30"
                   >
                     <CheckCircle className="h-2.5 w-2.5" />
                     Published
@@ -71,7 +71,7 @@ export async function RecentReviews({ userId }: { userId: string }) {
                 ) : (
                   <Badge
                     variant="outline"
-                    className="text-xs gap-1 bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+                    className="text-xs gap-1 bg-warning/10 text-warning border-warning/30"
                   >
                     <Clock className="h-2.5 w-2.5" />
                     Pending

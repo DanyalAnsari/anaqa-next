@@ -14,7 +14,7 @@ export async function FeaturedCollections() {
         <div className="grid items-end gap-6 md:grid-cols-[1fr_auto] md:mb-12 mb-8">
           <div>
             <div className="mb-4 flex items-center gap-3">
-              <span className="hairline-gold" />
+              <span className="h-px w-10 bg-brand" />
               <span className="overline">Curated For You</span>
             </div>
             <h2 className="text-[clamp(1.8rem,4vw,3.2rem)] leading-[1.1] tracking-tight font-medium font-serif">

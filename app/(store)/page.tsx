@@ -10,7 +10,6 @@ import {
   Shield,
   Sparkles,
 } from "lucide-react";
-import { NewsletterSection } from "@/components/shared/newsletter-section";
 import { CategoryGrid } from "./_components/category-grid";
 import { FeaturedCollections } from "./_components/featured-collections";
 import { FeaturedProducts } from "./_components/featured-products";
@@ -62,7 +61,7 @@ export default function HomePage() {
           <div className="lg:pb-16">
             {/* Season label */}
             <div className="flex items-center gap-3 mb-10 animate-fade-up">
-              <span className="block w-8 h-px bg-gold" />
+              <span className="block w-8 h-px bg-brand" />
               <ShinyText
                 text="Spring · Summer 2024"
                 className="overline text-foreground/80 tracking-[0.2em]"
@@ -89,7 +88,7 @@ export default function HomePage() {
                   "Discerning Spirit",
                   "Refined Soul",
                 ]}
-                mainClassName="text-gold inline-flex overflow-hidden py-0.5 justify-start font-serif font-normal"
+                mainClassName="text-brand inline-flex overflow-hidden py-0.5 justify-start font-serif font-normal"
                 staggerFrom="last"
                 initial={{ y: "100%", opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -120,7 +119,7 @@ export default function HomePage() {
                   color="rgba(212, 175, 55, 0.85)"
                   trailColor="rgba(212, 175, 55, 0.25)"
                   duration={4000}
-                  className="rounded-full p-0 inline-block overflow-hidden shadow-luxury-sm"
+                  className="rounded-full p-0 inline-block overflow-hidden shadow-sm"
                 >
                   <Button
                     asChild
@@ -181,7 +180,7 @@ export default function HomePage() {
 
           {/* Floating detail card — editorial touch with BorderGlow */}
           <BorderGlow
-            className="absolute bottom-14 left-14 glass-luxury px-6 py-5 max-w-56 animate-fade-up delay-600 rounded-2xl border border-gold/30 shadow-luxury-md"
+            className="absolute bottom-14 left-14 glass px-6 py-5 max-w-56 animate-fade-up delay-450 rounded-2xl border border-brand/30 shadow-md"
             glowColor="40 90% 70%"
             glowIntensity={1.2}
             glowRadius={30}
@@ -246,7 +245,7 @@ export default function HomePage() {
             {/* Left */}
             <div className="space-y-5">
               <div className="flex items-center gap-3">
-                <span className="hairline-gold" />
+                <span className="h-px w-10 bg-brand" />
                 <span className="overline">Our Philosophy</span>
               </div>
               <p className="text-sm text-muted-foreground leading-[1.85] max-w-[26ch]">
@@ -298,7 +297,7 @@ export default function HomePage() {
           06 · EDITORIAL BANNER
           Full-bleed. Split: image left, dark panel right with rounded-3xl.
        */}
-      <section className="relative min-h-140 lg:min-h-160 grid lg:grid-cols-2 overflow-hidden mx-4 sm:mx-6 lg:mx-8 my-8 md:my-14 rounded-3xl border border-border/40 shadow-luxury-md">
+      <section className="relative min-h-140 lg:min-h-160 grid lg:grid-cols-2 overflow-hidden mx-4 sm:mx-6 lg:mx-8 my-8 md:my-14 rounded-3xl border border-border/40 shadow-md">
         {/* Image half */}
         <div className="relative min-h-75 lg:min-h-0">
           <div className="absolute inset-0 bg-cover bg-center transition-transform duration-[2s] ease-luxury hover:scale-[1.03] bg-[url('/workshop.jpg')]" />
@@ -315,7 +314,7 @@ export default function HomePage() {
           </div>
           <div className="relative z-10 max-w-md space-y-6">
             <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-gold" />
+              <span className="h-px w-8 bg-brand" />
               <span className="text-[11px] uppercase tracking-[0.18em] text-background/40 font-medium">
                 The Essentials
               </span>
@@ -371,12 +370,12 @@ export default function HomePage() {
               return (
                 <SpotlightCard
                   key={prop.title}
-                  className="group flex flex-col items-center text-center gap-3.5 p-6 rounded-2xl border border-border/50 bg-background/50 hover:border-gold/30 transition-all shadow-xs hover:shadow-sm"
+                  className="group flex flex-col items-center text-center gap-3.5 p-6 rounded-2xl border border-border/50 bg-background/50 hover:border-brand/30 transition-all shadow-xs hover:shadow-sm"
                   spotlightColor="rgba(212, 175, 55, 0.25)"
                 >
                   <div className="relative">
-                    <Icon className="h-5 w-5 text-muted-foreground group-hover:text-gold transition-colors duration-300" />
-                    <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-gold opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <Icon className="h-5 w-5 text-muted-foreground group-hover:text-brand transition-colors duration-300" />
+                    <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-brand opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
                   <div>
                     <h3 className="text-[13px] font-medium tracking-wide mb-1">
@@ -402,7 +401,7 @@ export default function HomePage() {
             {/* Left — attribution & rating */}
             <div className="space-y-5">
               <div className="flex items-center gap-3">
-                <span className="hairline-gold" />
+                <span className="h-px w-10 bg-brand" />
                 <span className="overline">Client Voices</span>
               </div>
               <h2 className="text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.15] font-medium font-serif tracking-tight">
@@ -420,7 +419,7 @@ export default function HomePage() {
               <div className="flex items-center gap-3 pt-2">
                 <div className="flex gap-0.5">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <span key={i} className="text-gold text-sm">
+                    <span key={i} className="text-brand text-sm">
                       ★
                     </span>
                   ))}
@@ -442,12 +441,12 @@ export default function HomePage() {
                 autoplay={true}
                 className="max-w-full"
               >
-                <Card className="p-6 md:p-7 flex flex-col justify-between border border-border/60 bg-card/90 backdrop-blur-sm shadow-luxury-md rounded-lg">
+                <Card className="p-6 md:p-7 flex flex-col justify-between border border-border/60 bg-card/90 backdrop-blur-sm shadow-md rounded-lg">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex gap-0.5">
                         {Array.from({ length: 5 }).map((_, i) => (
-                          <span key={i} className="text-gold text-xs">★</span>
+                          <span key={i} className="text-brand text-xs">★</span>
                         ))}
                       </div>
                       <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Riyadh</span>
@@ -457,7 +456,7 @@ export default function HomePage() {
                     </blockquote>
                   </div>
                   <div className="flex items-center gap-3 pt-4 border-t border-border/40">
-                    <div className="w-7 h-7 rounded-full bg-gold/15 text-gold font-serif text-[11px] font-semibold flex items-center justify-center border border-gold/30">
+                    <div className="w-7 h-7 rounded-full bg-brand/15 text-brand font-serif text-[11px] font-semibold flex items-center justify-center border border-brand/30">
                       SM
                     </div>
                     <div>
@@ -467,12 +466,12 @@ export default function HomePage() {
                   </div>
                 </Card>
 
-                <Card className="p-6 md:p-7 flex flex-col justify-between border border-border/60 bg-card/90 backdrop-blur-sm shadow-luxury-md rounded-lg">
+                <Card className="p-6 md:p-7 flex flex-col justify-between border border-border/60 bg-card/90 backdrop-blur-sm shadow-md rounded-lg">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex gap-0.5">
                         {Array.from({ length: 5 }).map((_, i) => (
-                          <span key={i} className="text-gold text-xs">★</span>
+                          <span key={i} className="text-brand text-xs">★</span>
                         ))}
                       </div>
                       <span className="text-[10px] uppercase tracking-widest text-muted-foreground">London</span>
@@ -482,7 +481,7 @@ export default function HomePage() {
                     </blockquote>
                   </div>
                   <div className="flex items-center gap-3 pt-4 border-t border-border/40">
-                    <div className="w-7 h-7 rounded-full bg-gold/15 text-gold font-serif text-[11px] font-semibold flex items-center justify-center border border-gold/30">
+                    <div className="w-7 h-7 rounded-full bg-brand/15 text-brand font-serif text-[11px] font-semibold flex items-center justify-center border border-brand/30">
                       FA
                     </div>
                     <div>
@@ -492,12 +491,12 @@ export default function HomePage() {
                   </div>
                 </Card>
 
-                <Card className="p-6 md:p-7 flex flex-col justify-between border border-border/60 bg-card/90 backdrop-blur-sm shadow-luxury-md rounded-lg">
+                <Card className="p-6 md:p-7 flex flex-col justify-between border border-border/60 bg-card/90 backdrop-blur-sm shadow-md rounded-lg">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex gap-0.5">
                         {Array.from({ length: 5 }).map((_, i) => (
-                          <span key={i} className="text-gold text-xs">★</span>
+                          <span key={i} className="text-brand text-xs">★</span>
                         ))}
                       </div>
                       <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Dubai</span>
@@ -507,7 +506,7 @@ export default function HomePage() {
                     </blockquote>
                   </div>
                   <div className="flex items-center gap-3 pt-4 border-t border-border/40">
-                    <div className="w-7 h-7 rounded-full bg-gold/15 text-gold font-serif text-[11px] font-semibold flex items-center justify-center border border-gold/30">
+                    <div className="w-7 h-7 rounded-full bg-brand/15 text-brand font-serif text-[11px] font-semibold flex items-center justify-center border border-brand/30">
                       LH
                     </div>
                     <div>
@@ -525,7 +524,6 @@ export default function HomePage() {
       {/* 
           10 Â· NEWSLETTER
        */}
-      <NewsletterSection />
     </div>
   );
 }

@@ -8,7 +8,7 @@ export default function ProductRating({ rating }: { rating: number }) {
           key={i}
           className={`h-4 w-4 ${
             i <= Math.round(rating)
-              ? "text-yellow-500 fill-yellow-500"
+              ? "text-foreground fill-foreground"
               : "text-muted-foreground/30"
           }`}
         />

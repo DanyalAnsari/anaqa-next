@@ -54,13 +54,13 @@ export function UserMenu({ user, isAdmin }: UserMenuProps) {
           variant="ghost"
           size="icon"
           aria-label="Account menu"
-          className="relative size-9 rounded-full ring-1 ring-border/60 hover:ring-gold/60 transition-all p-0 overflow-hidden"
+          className="relative size-9 rounded-full ring-1 ring-border/60 hover:ring-foreground/40 transition-all p-0 overflow-hidden"
         >
           <Avatar size="sm" className="size-8">
             {user.image && (
               <AvatarImage src={user.image} alt={user.name || "User avatar"} />
             )}
-            <AvatarFallback className="bg-primary/10 text-primary text-xs font-medium">
+            <AvatarFallback className="bg-secondary text-foreground text-[11px] font-medium">
               {initials}
             </AvatarFallback>
           </Avatar>

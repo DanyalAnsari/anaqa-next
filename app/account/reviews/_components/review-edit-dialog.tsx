@@ -107,8 +107,8 @@ export function ReviewEditDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <Alert className="bg-yellow-500/5 border-yellow-500/20">
-          <AlertDescription className="text-xs text-yellow-600">
+        <Alert className="bg-warning/5 border-warning/30">
+          <AlertDescription className="text-xs text-warning">
             Edited reviews are re-submitted for moderation and may take a short
             time to appear publicly.
           </AlertDescription>
@@ -143,8 +143,8 @@ export function ReviewEditDialog({
                           className={cn(
                             "h-7 w-7 transition-colors",
                             star <= field.value
-                              ? "fill-yellow-400 text-yellow-400"
-                              : "fill-muted text-muted hover:fill-yellow-200 hover:text-yellow-200",
+                              ? "fill-foreground text-foreground"
+                              : "fill-muted text-muted hover:fill-foreground/60 hover:text-foreground/60",
                           )}
                         />
                       </button>
@@ -206,7 +206,7 @@ export function ReviewEditDialog({
                       className={cn(
                         "text-xs tabular-nums",
                         charCount > 900
-                          ? "text-yellow-600"
+                          ? "text-warning"
                           : charCount > 1000
                             ? "text-destructive"
                             : "text-muted-foreground",

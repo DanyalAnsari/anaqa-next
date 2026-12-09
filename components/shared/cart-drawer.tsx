@@ -42,13 +42,12 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
       <SheetContent className="w-full sm:max-w-lg flex flex-col p-0">
-        <SheetHeader className="px-6 py-4 border-b">
-          <SheetTitle className="flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5" />
-            Shopping Bag
+        <SheetHeader className="border-b px-6 py-5">
+          <SheetTitle className="flex items-baseline gap-3 font-serif text-2xl font-normal">
+            Your bag
             {itemCount > 0 && (
-              <span className="text-sm font-normal text-muted-foreground">
-                ({itemCount} {itemCount === 1 ? "item" : "items"})
+              <span className="font-sans text-xs text-muted-foreground tabular-nums">
+                {itemCount} {itemCount === 1 ? "piece" : "pieces"}
               </span>
             )}
           </SheetTitle>
@@ -57,8 +56,8 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
         {items.length === 0 ? (
           <EmptyState
             title="Your bag is empty"
-            description="Looks like you haven't added any items yet."
-            actionLabel="Start Shopping"
+            description="Pieces you add will be kept here while you browse."
+            actionLabel="Explore the shop"
             actionHref="/shop"
             action={closeDrawer}
           />
@@ -74,7 +73,7 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
             </ScrollArea>
 
             {/* Footer */}
-            <div className="border-t p-6 space-y-4 bg-background">
+            <div className="space-y-5 border-t bg-surface-2 p-6">
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
@@ -84,14 +83,14 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
                   <span className="text-muted-foreground">Shipping</span>
                   <span>
                     {shipping === 0 ? (
-                      <span className="text-green-600">Free</span>
+                      <span className="text-success">Free</span>
                     ) : (
                       formatPrice(shipping)
                     )}
                   </span>
                 </div>
                 {discount > 0 && (
-                  <div className="flex justify-between text-emerald-600 font-medium">
+                  <div className="flex justify-between text-brand">
                     <span>Discount</span>
                     <span>-{formatPrice(discount)}</span>
                   </div>
@@ -101,26 +100,21 @@ export function CartDrawer({ isAuthenticated }: CartDrawerProps) {
                   <CouponForm variant="drawer" />
                 </div>
                 <Separator />
-                <div className="flex justify-between font-semibold">
+                <div className="flex items-baseline justify-between pt-1 font-medium">
                   <span>Estimated Total</span>
-                  <span>{formatPrice(total)}</span>
+                  <span className="price text-lg">{formatPrice(total)}</span>
                 </div>
               </div>
 
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1 rounded-full"
-                  onClick={closeDrawer}
-                  asChild
-                >
-                  <Link href="/cart">View Cart</Link>
-                </Button>
-                <Button className="flex-1 rounded-full" onClick={closeDrawer} asChild>
+              <div className="flex flex-col gap-3">
+                <Button size="lg" className="w-full" onClick={closeDrawer} asChild>
                   <Link href={isAuthenticated ? "/checkout" : "/auth/sign-in?callbackUrl=/checkout"}>
                     {isAuthenticated ? "Checkout" : "Sign in to Checkout"}
-                    <ArrowRight className="ml-2 h-4 w-4" />
+                    <ArrowRight />
                   </Link>
+                </Button>
+                <Button variant="link" className="mx-auto text-xs" onClick={closeDrawer} asChild>
+                  <Link href="/cart">View full bag</Link>
                 </Button>
               </div>
             </div>
@@ -148,15 +142,13 @@ const EmptyState = ({
 }: EmptyStateProps) => {
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-6">
-      <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center mb-4">
-        <ShoppingBag className="h-10 w-10 text-muted-foreground" />
-      </div>
-      <h3 className="text-lg font-medium mb-2">{title}</h3>
-      <p className="text-muted-foreground text-center mb-6">{description}</p>
-      <Button onClick={action} asChild className="rounded-full">
+      <ShoppingBag className="mb-6 size-10 text-muted-foreground" strokeWidth={1} />
+      <h3 className="mb-2 font-serif text-2xl">{title}</h3>
+      <p className="mb-8 max-w-xs text-center text-sm text-muted-foreground">{description}</p>
+      <Button onClick={action} asChild variant="outline">
         <Link href={actionHref}>
           {actionLabel}
-          <ArrowRight className="ml-2 h-4 w-4" />
+          <ArrowRight />
         </Link>
       </Button>
     </div>

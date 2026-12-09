@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
   TooltipContent,
@@ -26,11 +25,11 @@ export function CartButton() {
           className="relative"
           onClick={openCartDrawer}
         >
-          <ShoppingBag className="h-5 w-5" />
+          <ShoppingBag className="size-[18px]" strokeWidth={1.5} />
           {cartItemCount > 0 && (
-            <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs">
+            <span className="absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-medium leading-none text-brand-foreground tabular-nums">
               {cartItemCount > 99 ? "99+" : cartItemCount}
-            </Badge>
+            </span>
           )}
         </Button>
       </TooltipTrigger>

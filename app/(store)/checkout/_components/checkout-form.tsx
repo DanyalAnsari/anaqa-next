@@ -87,7 +87,7 @@ export function CheckoutForm({
       <input type="hidden" name="expectedTotal" value={total.toFixed(2)} />
       <div className="flex flex-col gap-6">
         {wasCanceled && (
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">
+          <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
             Payment was canceled. You can try again or select Cash on delivery.
           </div>
         )}
@@ -249,7 +249,7 @@ export function CheckoutForm({
               <span>{formatPrice(tax)}</span>
             </div>
             {discount > 0 && (
-              <div className="flex justify-between text-emerald-600 font-medium">
+              <div className="flex justify-between text-success font-medium">
                 <span>Discount {couponCode ? `(${couponCode})` : ""}</span>
                 <span>-{formatPrice(discount)}</span>
               </div>

@@ -56,7 +56,7 @@ export default async function AccountOverviewPage() {
         {isVerified ? (
           <Badge
             variant="secondary"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-green-500/10 text-green-600 border-green-500/20"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-success/10 text-success border-success/30"
           >
             <CheckCircle className="h-3.5 w-3.5" />
             Verified Account

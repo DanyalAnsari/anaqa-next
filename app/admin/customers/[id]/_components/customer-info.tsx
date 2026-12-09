@@ -64,9 +64,9 @@ export function CustomerInfo({ customer }: { customer: CustomerDetailDTO }) {
                     {customer.name || "Unnamed"}
                   </h2>
                   {customer.emailVerified ? (
-                    <ShieldCheck className="h-4 w-4 text-green-500" />
+                    <ShieldCheck className="h-4 w-4 text-success" />
                   ) : (
-                    <ShieldAlert className="h-4 w-4 text-yellow-500" />
+                    <ShieldAlert className="h-4 w-4 text-foreground" />
                   )}
                   <Badge
                     variant={customer.role === "admin" ? "default" : "outline"}
@@ -130,29 +130,29 @@ export function CustomerInfo({ customer }: { customer: CustomerDetailDTO }) {
             label: "Orders",
             value: customer.ordersCount,
             icon: ShoppingBag,
-            color: "text-blue-600",
-            bg: "bg-blue-100 dark:bg-blue-900/30",
+            color: "text-info",
+            bg: "bg-info/10",
           },
           {
             label: "Total Spent",
             value: formatCurrency(customer.totalSpent),
             icon: ShoppingBag,
-            color: "text-green-600",
-            bg: "bg-green-100 dark:bg-green-900/30",
+            color: "text-success",
+            bg: "bg-success/10",
           },
           {
             label: "Reviews",
             value: customer.reviewsCount,
             icon: Star,
-            color: "text-yellow-600",
-            bg: "bg-yellow-100 dark:bg-yellow-900/30",
+            color: "text-warning",
+            bg: "bg-warning/10",
           },
           {
             label: "Wishlist",
             value: customer.wishlistCount,
             icon: Heart,
-            color: "text-red-600",
-            bg: "bg-red-100 dark:bg-red-900/30",
+            color: "text-destructive",
+            bg: "bg-destructive/10",
           },
         ].map((stat) => (
           <Card key={stat.label}>

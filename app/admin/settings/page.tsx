@@ -71,22 +71,22 @@ export default async function SettingsPage({ searchParams }: PageProps) {
               label: "Total",
               value: stats.total,
               icon: Users,
-              color: "text-blue-600",
-              bg: "bg-blue-100 dark:bg-blue-900/30",
+              color: "text-info",
+              bg: "bg-info/10",
             },
             {
               label: "Active",
               value: stats.active,
               icon: UserCheck,
-              color: "text-green-600",
-              bg: "bg-green-100 dark:bg-green-900/30",
+              color: "text-success",
+              bg: "bg-success/10",
             },
             {
               label: "Unsubscribed",
               value: stats.unsubscribed,
               icon: Mail,
-              color: "text-red-600",
-              bg: "bg-red-100 dark:bg-red-900/30",
+              color: "text-destructive",
+              bg: "bg-destructive/10",
             },
           ].map((s) => (
             <Card key={s.label}>

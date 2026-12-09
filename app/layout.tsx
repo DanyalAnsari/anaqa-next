@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display, Roboto_Mono } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
 import { BRAND } from "@/constants";
 
-const interSans = Inter({
-	variable: "--font-inter-sans",
+const geistSans = Geist({
+	variable: "--font-geist-sans",
 	subsets: ["latin"],
 });
 
-const playfairDisplaySerif = Playfair_Display({
-	variable: "--font-playfair-display-serif",
+const fraunces = Fraunces({
+	variable: "--font-fraunces",
 	subsets: ["latin"],
+	axes: ["opsz", "SOFT"],
+	style: ["normal", "italic"],
 });
 
-const robotoMono = Roboto_Mono({
-	variable: "--font-roboto-mono",
+const geistMono = Geist_Mono({
+	variable: "--font-geist-mono",
 	subsets: ["latin"],
 });
 
@@ -33,7 +35,7 @@ export default async function RootLayout({
 	return (
 		<html lang="en" data-scroll-behaviour="smooth" suppressHydrationWarning>
 			<body
-				className={`${interSans.variable} ${playfairDisplaySerif.variable} ${robotoMono.variable} antialiased`}
+				className={`${geistSans.variable} ${fraunces.variable} ${geistMono.variable} antialiased`}
 			>
 				<Providers>
 					{children}

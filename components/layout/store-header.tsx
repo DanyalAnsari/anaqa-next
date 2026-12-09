@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { User, Search } from "lucide-react";
+import { Search, User } from "lucide-react";
 
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
+import { DesktopNav } from "./desktop-nav";
 import { BRAND } from "@/constants";
 import { CartButton } from "./cart-button";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { isAdmin as checkIsAdmin } from "@/lib/auth/roles";
 
-const navigation = [
+export const storeNavigation = [
   { name: "Shop", href: "/shop" },
   { name: "Collections", href: "/collections" },
   { name: "About", href: "/about" },
@@ -27,54 +23,44 @@ export async function StoreHeader() {
   const isAdmin = checkIsAdmin(user?.role);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-      <div className="container-wide">
-        {/* Announcement Bar */}
-        <div className="hidden md:flex items-center justify-center py-2 text-xs text-muted-foreground border-b border-border/40">
-          Free shipping on orders over 200 SAR • Easy 30-day returns
-        </div>
+    <header className="sticky top-0 z-50 w-full">
+      <div className="bg-foreground py-2 text-center text-[11px] font-medium uppercase tracking-[0.18em] text-background">
+        Complimentary shipping over 200 SAR
+        <span className="mx-3 opacity-40" aria-hidden>
+          /
+        </span>
+        30-day returns
+      </div>
 
-        {/* Main Header */}
-        <div className="flex h-16 items-center justify-between">
-          {/* Mobile Menu */}
-          <MobileNav navigation={navigation} user={user} isAdmin={isAdmin} />
+      <div className="glass border-b">
+        <div className="container-wide grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[4.5rem]">
+          <div className="flex items-center">
+            <MobileNav navigation={storeNavigation} user={user} isAdmin={isAdmin} />
+            <DesktopNav navigation={storeNavigation} />
+          </div>
 
-          {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <span className="text-2xl font-medium tracking-tight">{BRAND}</span>
+          <Link
+            href="/"
+            className="font-serif text-[1.7rem] leading-none tracking-[-0.02em] md:text-[2rem]"
+          >
+            {BRAND}
           </Link>
 
-          {/* Desktop Navigation */}
-          <DesktopNav navigation={navigation} />
+          <div className="flex items-center justify-end gap-0.5">
+            <Button variant="ghost" size="icon" aria-label="Search" asChild>
+              <Link href="/search">
+                <Search className="size-[18px]" strokeWidth={1.5} />
+              </Link>
+            </Button>
 
-          {/* Actions */}
-          <div className="flex items-center space-x-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Search" asChild>
-                  <Link href="/search">
-                    <Search className="h-5 w-5" />
-                  </Link>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Search</TooltipContent>
-            </Tooltip>
+            <ThemeToggle className="hidden sm:inline-flex" />
 
-            <ThemeToggle />
-
-            {/* User Menu */}
             {user ? (
               <UserMenu user={user} isAdmin={isAdmin} />
             ) : (
-              <Button
-                variant="ghost"
-                size="sm"
-                asChild
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider h-8 px-3 rounded-full hover:bg-secondary/80 hover:text-gold transition-colors"
-              >
+              <Button variant="ghost" size="icon" aria-label="Sign in" asChild>
                 <Link href="/auth/sign-in">
-                  <User className="h-3.5 w-3.5" />
-                  Sign In
+                  <User className="size-[18px]" strokeWidth={1.5} />
                 </Link>
               </Button>
             )}
@@ -84,25 +70,5 @@ export async function StoreHeader() {
         </div>
       </div>
     </header>
-  );
-}
-
-function DesktopNav({
-  navigation,
-}: {
-  navigation: { name: string; href: string }[];
-}) {
-  return (
-    <nav className="hidden md:flex items-center space-x-8">
-      {navigation.map((item) => (
-        <Link
-          key={item.name}
-          href={item.href}
-          className="link font-medium relative py-2"
-        >
-          {item.name}
-        </Link>
-      ))}
-    </nav>
   );
 }

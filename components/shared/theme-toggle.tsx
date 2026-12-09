@@ -76,7 +76,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       <Button
         variant="ghost"
         size="icon"
-        className={`relative size-9 overflow-hidden rounded-full ${className ?? ""}`}
+        className={`relative size-9 overflow-hidden ${className ?? ""}`}
         aria-label="Toggle theme"
       >
         <div className="size-4 opacity-0" />
@@ -92,11 +92,11 @@ export function ThemeToggle({ className }: { className?: string }) {
           size="icon"
           onClick={toggleTheme}
           aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
-          className={`relative size-9 overflow-hidden rounded-full transition-transform active:scale-90 hover:bg-secondary/60 ${className ?? ""}`}
+          className={`relative size-9 overflow-hidden transition-transform active:scale-95 ${className ?? ""}`}
         >
           {/* Sun icon */}
           <Sun
-            className={`size-4 text-amber-500 transition-all duration-500 ${
+            className={`size-[18px] transition-all duration-500 ${
               isDark
                 ? "rotate-90 scale-0 opacity-0 absolute"
                 : "rotate-0 scale-100 opacity-100"
@@ -104,7 +104,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           />
           {/* Moon icon */}
           <Moon
-            className={`size-4 text-sky-300 transition-all duration-500 ${
+            className={`size-[18px] transition-all duration-500 ${
               isDark
                 ? "rotate-0 scale-100 opacity-100"
                 : "-rotate-90 scale-0 opacity-0 absolute"

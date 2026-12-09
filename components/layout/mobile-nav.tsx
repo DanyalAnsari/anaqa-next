@@ -16,7 +16,6 @@ import { cn } from "@/lib/utils";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { User } from "@/lib/auth-client";
 import type { UserDTO } from "@/lib/auth/dto";
-import { Separator } from "../ui/separator";
 import { BRAND } from "@/constants";
 
 interface MobileNavProps {
@@ -35,24 +34,23 @@ export function MobileNav({ navigation, user, isAdmin }: MobileNavProps) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild className="md:hidden">
         <Button variant="ghost" size="icon" aria-label="Open menu">
-          <Menu className="h-5 w-5" />
+          <Menu className="size-5" strokeWidth={1.5} />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[240px] sm:w-[300px]">
-        <SheetHeader>
-          <SheetTitle className="text-left text-2xl font-medium tracking-tight">
+      <SheetContent side="left" className="w-[85vw] max-w-sm gap-0 p-0">
+        <SheetHeader className="border-b px-6 py-5">
+          <SheetTitle className="text-left font-serif text-3xl font-normal">
             {BRAND}
           </SheetTitle>
         </SheetHeader>
-        <Separator />
-        <nav className="mt-8 flex flex-col space-y-1 pl-4">
+        <nav className="flex flex-col px-6 py-6" aria-label="Main">
           {navigation.map((item) => (
             <Link
               key={item.name}
               href={item.href}
               onClick={() => setOpen(false)}
               className={cn(
-                "text-lg font-medium py-2 transition-colors",
+                "border-b py-4 font-serif text-2xl transition-colors",
                 activeLink(item.href)
                   ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -62,7 +60,7 @@ export function MobileNav({ navigation, user, isAdmin }: MobileNavProps) {
             </Link>
           ))}
 
-          <div className="h-px bg-border my-4" />
+          <div className="h-8" />
 
           {user ? (
             <>
@@ -114,7 +112,7 @@ const UserLink = ({
   label: string;
   action: () => void;
 }) => (
-  <Link href={href} className="text-lg font-medium link py-2" onClick={action}>
+  <Link href={href} className="py-2.5 text-sm uppercase tracking-[0.14em] link" onClick={action}>
     {label}
   </Link>
 );

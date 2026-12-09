@@ -27,32 +27,32 @@ const STATUS_CONFIG: Record<
 > = {
   pending: {
     label: "Pending",
-    className: "bg-yellow-500/10 text-yellow-600 border-yellow-500/20",
+    className: "bg-warning/10 text-warning border-warning/30",
     icon: Clock,
   },
   confirmed: {
     label: "Confirmed",
-    className: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+    className: "bg-info/10 text-info border-info/30",
     icon: CheckCircle,
   },
   processing: {
     label: "Processing",
-    className: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20",
+    className: "bg-info/10 text-info border-info/30",
     icon: Loader2,
   },
   shipped: {
     label: "Shipped",
-    className: "bg-purple-500/10 text-purple-600 border-purple-500/20",
+    className: "bg-info/10 text-info border-info/30",
     icon: Truck,
   },
   delivered: {
     label: "Delivered",
-    className: "bg-green-500/10 text-green-600 border-green-500/20",
+    className: "bg-success/10 text-success border-success/30",
     icon: PackageCheck,
   },
   cancelled: {
     label: "Cancelled",
-    className: "bg-red-500/10 text-red-600 border-red-500/20",
+    className: "bg-destructive/10 text-destructive border-destructive/30",
     icon: XCircle,
   },
 };

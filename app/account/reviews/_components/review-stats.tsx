@@ -29,7 +29,7 @@ export function ReviewStats({ reviews }: ReviewStatsProps) {
                     className={cn(
                       "h-4 w-4",
                       star <= Math.round(avg)
-                        ? "fill-yellow-400 text-yellow-400"
+                        ? "fill-foreground text-foreground"
                         : "fill-muted text-muted",
                     )}
                   />
@@ -51,10 +51,10 @@ export function ReviewStats({ reviews }: ReviewStatsProps) {
                   <span className="text-xs text-muted-foreground w-3 text-right">
                     {star}
                   </span>
-                  <Star className="h-3 w-3 fill-yellow-400 text-yellow-400 shrink-0" />
+                  <Star className="h-3 w-3 fill-foreground text-foreground shrink-0" />
                   <div className="flex-1 h-2 bg-secondary rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-300 bg-yellow-400"
+                      className="h-full rounded-full transition-all duration-300 bg-warning"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

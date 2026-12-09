@@ -293,11 +293,11 @@ export default async function OrderDetailPage({
                   <span>{formatPrice(order.subtotal)}</span>
                 </div>
                 {order.discount > 0 && (
-                  <div className="flex justify-between text-green-600">
+                  <div className="flex justify-between text-success">
                     <span className="flex items-center gap-1">
                       Discount
                       {order.couponCode && (
-                        <code className="text-xs bg-green-500/10 px-1.5 py-0.5 rounded">
+                        <code className="text-xs bg-success/10 px-1.5 py-0.5 rounded">
                           {order.couponCode}
                         </code>
                       )}

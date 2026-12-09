@@ -11,7 +11,7 @@ export async function CategoryGrid() {
       <div className="container-wide">
         <div className="mb-10 md:mb-14">
           <div className="mb-4 flex items-center gap-3">
-            <span className="hairline-gold" />
+            <span className="h-px w-10 bg-brand" />
             <span className="overline">Browse</span>
           </div>
           <h2 className="text-[clamp(1.8rem,3.5vw,3rem)] leading-[1.1] tracking-tight font-medium font-serif">
@@ -46,7 +46,7 @@ export async function CategoryGrid() {
                   {item.name}
                 </h3>
                 <div className="mt-2.5 flex translate-y-1 items-center gap-2 opacity-0 transition-all duration-400 delay-75 group-hover:translate-y-0 group-hover:opacity-100">
-                  <span className="h-px w-5 bg-gold" />
+                  <span className="h-px w-5 bg-brand" />
                   <span className="text-[11px] tracking-[0.22em] text-white/70 uppercase font-medium">
                     Explore
                   </span>

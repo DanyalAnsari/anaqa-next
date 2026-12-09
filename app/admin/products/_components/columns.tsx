@@ -83,10 +83,10 @@ export const columns: ColumnDef<ProductListItemDTO>[] = [
         <span
           className={
             stock === 0
-              ? "text-red-500"
+              ? "text-destructive"
               : stock < 10
-                ? "text-yellow-600"
-                : "text-green-600"
+                ? "text-warning"
+                : "text-success"
           }
         >
           {stock} units

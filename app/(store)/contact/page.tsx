@@ -55,7 +55,7 @@ export default function ContactPage() {
 
               <div className="space-y-4">
                 <SpotlightCard
-                  className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-gold/30 shadow-xs"
+                  className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-brand/30 shadow-xs"
                   spotlightColor="rgba(212, 175, 55, 0.2)"
                 >
                   <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
@@ -71,7 +71,7 @@ export default function ContactPage() {
                 </SpotlightCard>
 
                 <SpotlightCard
-                  className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-gold/30 shadow-xs"
+                  className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-brand/30 shadow-xs"
                   spotlightColor="rgba(212, 175, 55, 0.2)"
                 >
                   <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
@@ -87,7 +87,7 @@ export default function ContactPage() {
                 </SpotlightCard>
 
                 <SpotlightCard
-                  className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-gold/30 shadow-xs"
+                  className="flex items-start gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-brand/30 shadow-xs"
                   spotlightColor="rgba(212, 175, 55, 0.2)"
                 >
                   <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
