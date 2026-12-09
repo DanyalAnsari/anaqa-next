@@ -34,10 +34,10 @@ function SecurityItem({
   return (
     <div
       className={cn(
-        "flex items-center justify-between p-4 rounded-xl border transition-colors",
+        "flex items-center justify-between p-4 rounded-sm border transition-colors",
         status === "verified" && "border-success/30 bg-success/5",
         status === "warning" && "border-warning/30 bg-warning/5",
-        !status && "border-border/50 hover:bg-accent/30",
+        !status && "border-border hover:bg-accent/30",
       )}
     >
       <div className="flex items-center gap-4">

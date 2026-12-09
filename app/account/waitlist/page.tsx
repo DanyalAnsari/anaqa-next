@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   description: "Get notified when out-of-stock items return.",
 };
 
-import { ShinyText } from "@/components/ui/shiny-text";
+import { PageHeader } from "@/components/shared/page-header";
 
 export default async function WaitlistPage() {
   const session = await requireUserSession("/auth/sign-in");
@@ -30,19 +30,9 @@ export default async function WaitlistPage() {
   const notifiedWaitlists = waitlistItems.filter((i) => i.notified);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="border-b pb-6">
-        <h1
-          className="text-2xl md:text-3xl font-normal tracking-tight"
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
-          My <ShinyText text="Waitlist" shineColor="rgba(212, 175, 55, 0.95)" />
-        </h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Get notified when your favorite out-of-stock items become available.
-        </p>
-      </div>
+      <PageHeader title="My Waitlist" description="Get notified when your favorite out-of-stock items become available." />
 
       {waitlistItems.length === 0 ? (
         <Empty>

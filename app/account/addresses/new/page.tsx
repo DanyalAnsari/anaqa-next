@@ -22,8 +22,8 @@ export default async function NewAddressPage() {
             Back to Addresses
           </Link>
         </Button>
-        <h1 className="text-3xl font-bold tracking-tight">Add New Address</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="mt-2 text-3xl md:text-4xl">Add New Address</h1>
+        <p className="mt-3 text-sm text-muted-foreground">
           Add a new shipping address to your account for faster checkout.
         </p>
       </div>

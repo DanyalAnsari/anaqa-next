@@ -39,8 +39,8 @@ export default async function EditAddressPage({
             Back to Addresses
           </Link>
         </Button>
-        <h1 className="text-3xl font-bold tracking-tight">Edit Address</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="mt-2 text-3xl md:text-4xl">Edit Address</h1>
+        <p className="mt-3 text-sm text-muted-foreground">
           Update the delivery details for your{" "}
           <span className="font-medium text-foreground capitalize">
             &ldquo;{existingAddress.label}&rdquo;

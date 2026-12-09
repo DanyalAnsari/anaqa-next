@@ -87,7 +87,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button asChild className="gap-2 rounded-full">
+          <Button asChild>
             <Link href="/shop">
               Start Shopping
               <ArrowRight className="h-4 w-4" />
@@ -108,7 +108,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
             placeholder="Search by order number or product..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-background/50 rounded-full"
+            className="pl-10 bg-card rounded-full"
           />
           {searchQuery && (
             <Button
@@ -122,7 +122,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
           )}
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-full sm:w-48 bg-background/50 rounded-full">
+          <SelectTrigger className="w-full sm:w-48 bg-card rounded-full">
             <SelectValue placeholder="All statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -179,7 +179,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
         <>
           {/* Desktop Table */}
           <div className="hidden md:block">
-            <Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden rounded-2xl shadow-xs">
+            <Card className="border-border bg-card overflow-hidden rounded-md">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/30 hover:bg-muted/30">
@@ -246,9 +246,9 @@ export function OrdersClient({ orders }: OrdersClientProps) {
               >
                 <Card
                   className={cn(
-                    "transition-all duration-200 rounded-2xl shadow-xs",
-                    "border-border/50 bg-background/50 backdrop-blur-sm",
-                    "hover:border-primary/30 hover:shadow-sm",
+                    "transition-all duration-200 rounded-md",
+                    "border-border bg-card",
+                    "hover:border-primary/30 hover:",
                     "active:scale-[0.99]",
                   )}
                 >
@@ -267,7 +267,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
 
                     <div className="flex items-center gap-3">
                       {order.items[0]?.imageUrl ? (
-                        <div className="w-12 h-14 bg-secondary/30 rounded-xl overflow-hidden shrink-0">
+                        <div className="w-12 h-14 bg-secondary/30 rounded-sm overflow-hidden shrink-0">
                           <Image
                             src={order.items[0].imageUrl}
                             alt={order.items[0].title}
@@ -277,7 +277,7 @@ export function OrdersClient({ orders }: OrdersClientProps) {
                           />
                         </div>
                       ) : (
-                        <div className="w-12 h-14 bg-secondary/30 rounded-xl flex items-center justify-center shrink-0">
+                        <div className="w-12 h-14 bg-secondary/30 rounded-sm flex items-center justify-center shrink-0">
                           <Package className="h-5 w-5 text-muted-foreground/30" />
                         </div>
                       )}

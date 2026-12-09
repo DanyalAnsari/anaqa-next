@@ -20,25 +20,15 @@ export const metadata: Metadata = {
   description: "View products you've saved for later.",
 };
 
-import { ShinyText } from "@/components/ui/shiny-text";
+import { PageHeader } from "@/components/shared/page-header";
 
 export default async function WishlistPage() {
   const session = await requireUserSession("/auth/sign-in");
   const items = await getUserWishlist(session.user.id);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="border-b pb-6">
-        <h1
-          className="text-2xl md:text-3xl font-normal tracking-tight"
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
-          My <ShinyText text="Wishlist" shineColor="rgba(212, 175, 55, 0.95)" />
-        </h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Items you&apos;ve saved for later.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader title="My Wishlist" description="Items you&apos;ve saved for later." />
 
       {items.length === 0 ? (
         <Empty>

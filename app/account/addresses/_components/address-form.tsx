@@ -136,7 +136,7 @@ export function AddressForm({
   };
 
   return (
-    <Card className="border-border/50 bg-background/50 backdrop-blur-sm">
+    <Card className="border-border bg-card">
       <CardHeader className="py-4 border-b border-border/10 bg-muted/30">
         <CardTitle className="text-lg font-medium">
           {isEditing ? "Address Details" : "New Address Information"}

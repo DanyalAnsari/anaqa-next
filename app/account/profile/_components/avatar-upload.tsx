@@ -209,7 +209,8 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
         {hasAvatar && (
           <Button
             type="button"
-            variant="destructive"
+            variant="outline"
+            className="text-destructive hover:border-destructive hover:bg-destructive hover:text-white"
             size="sm"
             onClick={() => setShowDeleteDialog(true)}
             disabled={isPending}
@@ -235,7 +236,7 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
               "flex flex-col items-center gap-4 rounded-lg border-2 border-dashed py-6 transition-colors",
               isDragging
                 ? "border-primary bg-primary/5"
-                : "border-border/50 bg-background/50",
+                : "border-border bg-card",
             )}
             onDrop={handleDrop}
             onDragOver={handleDragOver}

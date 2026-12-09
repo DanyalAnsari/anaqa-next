@@ -15,7 +15,7 @@ export function ReviewStats({ reviews }: ReviewStatsProps) {
   );
 
   return (
-    <Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden">
+    <Card className="border-border bg-card overflow-hidden">
       <CardContent className="p-5">
         <div className="flex flex-col sm:flex-row sm:items-center gap-6">
           {/* Average Rating */}

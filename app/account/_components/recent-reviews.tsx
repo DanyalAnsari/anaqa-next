@@ -31,19 +31,19 @@ export async function RecentReviews({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y">
       {reviews.map((r) => (
         <Link
           key={r.id}
           href={`/products/${r.productSlug}`}
           className={cn(
-            "group block p-4 border border-border/50 rounded-xl",
-            "hover:border-primary/50 hover:bg-accent/30 transition-all",
+            "group block py-4",
+            "transition-colors",
           )}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <p className="font-semibold text-sm group-hover:text-primary transition-colors line-clamp-1">
+              <p className="text-sm font-medium group-hover:underline underline-offset-4 transition-colors line-clamp-1">
                 {r.productName}
               </p>
               <div className="flex items-center gap-2 mt-1.5">

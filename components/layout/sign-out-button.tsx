@@ -63,7 +63,7 @@ export function SignOutButton({
         ) : (
           <LogOut className="mr-2 h-4 w-4" />
         )}
-        {isLoading ? "Signing out…" : "Sign Out"}
+        {isLoading ? "Signing out…" : "Sign out"}
       </DropdownMenuItem>
     );
   }
@@ -73,9 +73,9 @@ export function SignOutButton({
       <button
         onClick={handleSignOut}
         disabled={isLoading}
-        className="text-lg font-medium py-2 text-muted-foreground hover:text-foreground transition-colors text-left"
+        className="py-2.5 text-left text-sm uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
       >
-        {isLoading ? "Signing out…" : "Sign Out"}
+        {isLoading ? "Signing out…" : "Sign out"}
       </button>
     );
   }
@@ -85,14 +85,14 @@ export function SignOutButton({
       variant="ghost"
       onClick={handleSignOut}
       disabled={isLoading}
-      className="w-full justify-start text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+      className="h-10 w-full justify-start rounded-none border-l-2 border-transparent pl-4 font-normal text-muted-foreground hover:bg-transparent hover:text-destructive"
     >
       {isLoading ? (
         <Loader2 className="h-4 w-4 mr-3 animate-spin" />
       ) : (
         <LogOut className="h-4 w-4 mr-3" />
       )}
-      {isLoading ? "Signing out…" : "Sign Out"}
+      {isLoading ? "Signing out…" : "Sign out"}
     </Button>
   );
 }

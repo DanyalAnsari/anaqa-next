@@ -27,7 +27,7 @@ export function AccountBreadcrumb() {
   // If at /account
   if (segments.length <= 1) {
     return (
-      <Breadcrumb className="mb-6">
+      <Breadcrumb className="mb-8 md:mb-10">
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
@@ -52,7 +52,7 @@ export function AccountBreadcrumb() {
   const isDeepNested = segments.length > 2;
 
   return (
-    <Breadcrumb className="mb-6">
+    <Breadcrumb className="mb-8 md:mb-10">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>

@@ -12,7 +12,6 @@ import {
   Star,
   LayoutDashboard,
 } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
 import { useFloatingSidebar } from "@/components/ui/floating-sidebar";
 
 export const accountNavigation = [
@@ -31,7 +30,7 @@ export function AccountNav() {
 
   return (
     <nav
-      className="flex flex-col space-y-1"
+      className="flex flex-col"
       role="navigation"
       aria-label="Account navigation"
     >
@@ -49,14 +48,13 @@ export function AccountNav() {
             href={item.href}
             onClick={() => setIsOpen(false)}
             className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "justify-start h-10 rounded-xl",
+              "flex h-10 items-center border-l-2 pl-4 text-sm transition-colors",
               active
-                ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary font-medium"
-                : "text-muted-foreground hover:text-foreground hover:bg-secondary/80",
+                ? "border-foreground font-medium text-primary"
+                : "border-transparent text-muted-foreground hover:border-foreground/30 hover:text-foreground",
             )}
           >
-            <Icon className={cn("h-4 w-4 mr-3", active && "text-primary")} />
+            <Icon className="mr-3 size-4" strokeWidth={1.5} />
             <span>{item.name}</span>
           </Link>
         );

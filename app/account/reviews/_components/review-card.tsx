@@ -70,8 +70,8 @@ export function ReviewCard({ review: r }: ReviewCardProps) {
       <Card
         className={cn(
           "group transition-all duration-200",
-          "border-border/50 bg-background/50 backdrop-blur-sm",
-          "hover:border-primary/30 hover:shadow-sm",
+          "border-border bg-card",
+          "hover:border-primary/30 hover:",
         )}
       >
         <CardContent className="p-5">

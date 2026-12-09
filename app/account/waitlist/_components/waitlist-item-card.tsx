@@ -15,8 +15,8 @@ export function WaitlistItemCard({ item }: { item: WaitlistItemDTO }) {
     <Card
       className={cn(
         "transition-all duration-200",
-        "border-border/50 bg-background/50 backdrop-blur-sm",
-        "hover:border-primary/30 hover:shadow-sm",
+        "border-border bg-card",
+        "hover:border-primary/30 hover:",
         item.notified && "opacity-60",
       )}
     >

@@ -68,20 +68,20 @@ export function FloatingSidebar({
           <SheetTrigger asChild>
             <Button
               variant="outline"
-              className="w-full justify-between bg-background border-border shadow-sm h-11 px-4"
+              className="h-11 w-full justify-between px-4"
             >
               <span className="flex items-center gap-2 font-medium text-sm">
                 <Menu className="h-4 w-4 text-muted-foreground" />
                 {mobileTitle}
               </span>
-              <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded font-mono">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                 Menu
               </span>
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-80 p-0">
             <SheetHeader className="p-4 border-b border-border">
-              <SheetTitle className="text-left font-semibold text-base">
+              <SheetTitle className="text-left font-serif text-2xl font-normal">
                 {mobileTitle}
               </SheetTitle>
             </SheetHeader>
@@ -95,14 +95,12 @@ export function FloatingSidebar({
       {/* Desktop Sticky Sidebar */}
       <aside
         className={cn(
-          "hidden md:block sticky top-24 h-fit max-h-[calc(100vh-8rem)]",
-          "rounded-xl border border-border bg-background/80 backdrop-blur-sm",
-          "shadow-sm overflow-hidden",
+          "hidden md:block sticky top-32 h-fit max-h-[calc(100vh-9rem)]",
           className,
         )}
       >
         <ScrollArea className="h-full max-h-[calc(100vh-8rem)]">
-          <div className="p-4">{children}</div>
+          <div>{children}</div>
         </ScrollArea>
       </aside>
     </>

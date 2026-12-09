@@ -80,9 +80,9 @@ export function AddressCard({ address: addr }: AddressCardProps) {
     <>
       <Card
         className={cn(
-          "relative group transition-all duration-200 rounded-2xl shadow-xs",
-          "border-border/50 bg-background/50 backdrop-blur-sm",
-          "hover:border-primary/30 hover:shadow-sm",
+          "relative group transition-all duration-200 rounded-md",
+          "border-border bg-card",
+          "hover:border-primary/30 hover:",
           addr.isDefault && "border-primary/40 ring-1 ring-primary/10",
         )}
       >
@@ -92,7 +92,7 @@ export function AddressCard({ address: addr }: AddressCardProps) {
             <div className="flex items-center gap-2.5">
               <div
                 className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-sm",
                   addr.isDefault
                     ? "bg-primary/15 text-primary"
                     : "bg-secondary text-muted-foreground",

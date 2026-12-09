@@ -31,7 +31,7 @@ export async function RecentOrders({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y">
       {orders.map((order) => {
         const itemCount = order.itemCount;
         return (
@@ -39,13 +39,13 @@ export async function RecentOrders({ userId }: { userId: string }) {
             key={order.id}
             href={`/account/orders/${order.id}`}
             className={cn(
-              "group flex items-center justify-between p-4",
-              "border border-border/50 rounded-xl",
-              "hover:border-primary/50 hover:bg-accent/30 transition-all",
+              "group flex items-center justify-between py-4",
+              
+              "transition-colors",
             )}
           >
             <div className="space-y-1">
-              <p className="font-semibold text-sm group-hover:text-primary transition-colors flex items-center gap-2">
+              <p className="text-sm font-medium group-hover:underline underline-offset-4 transition-colors flex items-center gap-2">
                 {order.orderNumber}
                 <ArrowRight className="h-3 w-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
               </p>
@@ -55,7 +55,7 @@ export async function RecentOrders({ userId }: { userId: string }) {
               </p>
             </div>
             <div className="text-right space-y-1">
-              <p className="font-semibold text-sm">
+              <p className="price text-sm">
                 {formatPrice(order.total)}
               </p>
               <OrderStatusBadge

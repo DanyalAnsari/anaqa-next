@@ -17,7 +17,6 @@ import {
 import { formatPrice, formatDate } from "@/lib/utils";
 import { OrderStatusBadge } from "../_components/order-status-badge";
 import { getOrderById } from "../_lib/queries";
-import { ShinyText } from "@/components/ui/shiny-text";
 import { Metadata } from "next";
 
 interface OrderDetailPageProps {
@@ -63,12 +62,7 @@ export default async function OrderDetailPage({
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <h1
-              className="text-2xl md:text-3xl font-normal tracking-tight"
-              style={{ fontFamily: "var(--font-serif)" }}
-            >
-              Order <ShinyText text="Details" shineColor="rgba(212, 175, 55, 0.95)" />
-            </h1>
+            <h1 className="text-3xl md:text-4xl">Order Details</h1>
             <OrderStatusBadge status={order.status} />
           </div>
           <Button variant="outline" size="sm" asChild className="gap-2">
@@ -82,7 +76,7 @@ export default async function OrderDetailPage({
 
       {/* Info Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Card className="border-border/50 bg-background/50 backdrop-blur-sm">
+        <Card className="border-border bg-card">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 text-muted-foreground mb-2">
               <Package className="h-4 w-4" />
@@ -104,7 +98,7 @@ export default async function OrderDetailPage({
           </CardContent>
         </Card>
 
-        <Card className="border-border/50 bg-background/50 backdrop-blur-sm">
+        <Card className="border-border bg-card">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 text-muted-foreground mb-2">
               <Truck className="h-4 w-4" />
@@ -125,7 +119,7 @@ export default async function OrderDetailPage({
           </CardContent>
         </Card>
 
-        <Card className="border-border/50 bg-background/50 backdrop-blur-sm">
+        <Card className="border-border bg-card">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 text-muted-foreground mb-2">
               <CreditCard className="h-4 w-4" />
@@ -149,7 +143,7 @@ export default async function OrderDetailPage({
         {/* Items + Timeline */}
         <div className="lg:col-span-2 space-y-8">
           {/* Order Items */}
-          <Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden">
+          <Card className="border-border bg-card overflow-hidden">
             <CardHeader className="pb-3 border-b border-border/10 bg-muted/30">
               <CardTitle className="text-lg font-medium">
                 Items ({items.length})
@@ -199,7 +193,7 @@ export default async function OrderDetailPage({
 
           {/* Status Timeline */}
           {statusHistory.length > 0 && (
-            <Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden">
+            <Card className="border-border bg-card overflow-hidden">
               <CardHeader className="pb-3 border-b border-border/10 bg-muted/30">
                 <CardTitle className="text-lg font-medium flex items-center gap-2">
                   <Clock className="h-5 w-5 text-primary" />
@@ -261,7 +255,7 @@ export default async function OrderDetailPage({
 
           {/* Customer Note */}
           {order.customerNote && (
-            <Card className="border-border/50 bg-background/50 backdrop-blur-sm">
+            <Card className="border-border bg-card">
               <CardHeader className="pb-3 border-b border-border/10 bg-muted/30">
                 <CardTitle className="text-lg font-medium flex items-center gap-2">
                   <MessageSquare className="h-5 w-5 text-primary" />
@@ -280,7 +274,7 @@ export default async function OrderDetailPage({
         {/* Sidebar — Summary + Address */}
         <div className="space-y-6">
           {/* Order Summary */}
-          <Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden">
+          <Card className="border-border bg-card overflow-hidden">
             <CardHeader className="pb-3 border-b border-border/10 bg-muted/30">
               <CardTitle className="text-lg font-medium">
                 Order Summary
@@ -327,7 +321,7 @@ export default async function OrderDetailPage({
           </Card>
 
           {/* Shipping Address */}
-          <Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden">
+          <Card className="border-border bg-card overflow-hidden">
             <CardHeader className="pb-3 border-b border-border/10 bg-muted/30">
               <CardTitle className="text-lg font-medium flex items-center gap-2">
                 <MapPin className="h-5 w-5 text-primary" />

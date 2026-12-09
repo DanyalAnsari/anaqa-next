@@ -18,31 +18,21 @@ export const metadata: Metadata = {
 	description: "Manage your personal profile and account security settings.",
 };
 
-import { ShinyText } from "@/components/ui/shiny-text";
+import { PageHeader } from "@/components/shared/page-header";
 
 export default async function ProfilePage() {
 	const session = await requireUserSession("/auth/sign-in");
 	const user = session.user;
 
 	return (
-		<div className="space-y-8 animate-in fade-in duration-500">
+		<div className="space-y-8">
 			{/* Header */}
-			<div className="border-b pb-6">
-				<h1
-					className="text-2xl md:text-3xl font-normal tracking-tight"
-					style={{ fontFamily: "var(--font-serif)" }}
-				>
-					Profile <ShinyText text="Settings" shineColor="rgba(212, 175, 55, 0.95)" />
-				</h1>
-				<p className="text-muted-foreground text-sm mt-1">
-					Manage your account settings, security, and preferences.
-				</p>
-			</div>
+			<PageHeader title="Profile Settings" description="Manage your account settings, security, and preferences." />
 
 			<Tabs defaultValue="profile" className="space-y-6">
-				<TabsList className="bg-secondary/50 rounded-full p-1 h-11">
-					<TabsTrigger value="profile" className="rounded-full px-5">Profile</TabsTrigger>
-					<TabsTrigger value="security" className="rounded-full px-5">Security</TabsTrigger>
+				<TabsList variant="line" className="w-full justify-start border-b">
+					<TabsTrigger value="profile" className="flex-none px-4">Profile</TabsTrigger>
+					<TabsTrigger value="security" className="flex-none px-4">Security</TabsTrigger>
 				</TabsList>
 
 				<TabsContent
@@ -50,9 +40,9 @@ export default async function ProfilePage() {
 					className="space-y-8 focus-visible:outline-none focus-visible:ring-0"
 				>
 					{/* Personal Information */}
-					<Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden rounded-2xl shadow-xs">
-						<CardHeader className="py-4 border-b border-border/10 bg-muted/30">
-							<CardTitle className="text-lg font-medium">
+					<Card className="border-border bg-card overflow-hidden rounded-md">
+						<CardHeader className="border-b pb-4">
+							<CardTitle className="font-serif text-2xl font-normal">
 								Personal Information
 							</CardTitle>
 							<CardDescription>
@@ -72,9 +62,9 @@ export default async function ProfilePage() {
 					className="space-y-8 focus-visible:outline-none focus-visible:ring-0"
 				>
 					{/* Security Settings */}
-					<Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden rounded-2xl shadow-xs">
-						<CardHeader className="py-4 border-b border-border/10 bg-muted/30">
-							<CardTitle className="text-lg font-medium">Security</CardTitle>
+					<Card className="border-border bg-card overflow-hidden rounded-md">
+						<CardHeader className="border-b pb-4">
+							<CardTitle className="font-serif text-2xl font-normal">Security</CardTitle>
 							<CardDescription>
 								Manage your password and security settings.
 							</CardDescription>
@@ -85,7 +75,7 @@ export default async function ProfilePage() {
 					</Card>
 
 					{/* Danger Zone */}
-					<Card className="border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden rounded-2xl shadow-xs">
+					<Card className="border-border bg-card overflow-hidden rounded-md">
 						<CardHeader className="py-4 border-b border-destructive/10 bg-destructive/5">
 							<CardTitle className="text-lg font-medium text-destructive">
 								Danger Zone

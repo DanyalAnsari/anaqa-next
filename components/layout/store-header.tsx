@@ -26,10 +26,12 @@ export async function StoreHeader() {
     <header className="sticky top-0 z-50 w-full">
       <div className="bg-foreground py-2 text-center text-[11px] font-medium uppercase tracking-[0.18em] text-background">
         Complimentary shipping over 200 SAR
-        <span className="mx-3 opacity-40" aria-hidden>
-          /
+        <span className="hidden sm:inline">
+          <span className="mx-3 opacity-40" aria-hidden>
+        /
         </span>
         30-day returns
+          </span>
       </div>
 
       <div className="glass border-b">

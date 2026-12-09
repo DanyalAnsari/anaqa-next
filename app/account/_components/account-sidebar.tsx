@@ -22,24 +22,24 @@ export async function AccountSidebar() {
       <FloatingSidebarHeader>
         {/* User info */}
         <div className="flex items-center space-x-3">
-          <Avatar className="h-12 w-12 border-2 border-primary/10">
+          <Avatar className="size-11">
             <AvatarImage
               src={user?.image ?? undefined}
               alt={user?.name ?? "User"}
             />
-            <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+            <AvatarFallback className="bg-secondary font-serif text-lg text-foreground">
               {user?.name ? user.name[0].toUpperCase() : "U"}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-sm truncate leading-none">
+            <p className="truncate font-serif text-lg leading-tight">
               {user?.name || "User"}
             </p>
             <p className="text-xs mt-1.5 text-muted-foreground truncate">
               {user?.email}
             </p>
             {user?.emailVerified && (
-              <Badge variant="secondary" className="mt-2 text-xs gap-1">
+              <Badge variant="outline" className="mt-2">
                 <CheckCircle className="h-3 w-3" />
                 Verified
               </Badge>
@@ -48,13 +48,13 @@ export async function AccountSidebar() {
         </div>
       </FloatingSidebarHeader>
 
-      <Separator className="my-2" />
+      <Separator className="mb-4" />
 
       <FloatingSidebarContent>
         <AccountNav />
       </FloatingSidebarContent>
 
-      <Separator className="my-2" />
+      <Separator className="mt-4" />
 
       <FloatingSidebarFooter>
         <SignOutButton />

@@ -53,7 +53,7 @@ export function ReviewsClient({ reviews }: ReviewsClientProps) {
           value={ratingFilter}
           onValueChange={(v) => setRatingFilter(v as RatingFilter)}
         >
-          <SelectTrigger className="w-full sm:w-44 bg-background/50">
+          <SelectTrigger className="w-full sm:w-44 bg-card">
             <SelectValue placeholder="All Ratings" />
           </SelectTrigger>
           <SelectContent>
@@ -73,7 +73,7 @@ export function ReviewsClient({ reviews }: ReviewsClientProps) {
           value={statusFilter}
           onValueChange={(v) => setStatusFilter(v as StatusFilter)}
         >
-          <SelectTrigger className="w-full sm:w-44 bg-background/50">
+          <SelectTrigger className="w-full sm:w-44 bg-card">
             <SelectValue placeholder="All Status" />
           </SelectTrigger>
           <SelectContent>

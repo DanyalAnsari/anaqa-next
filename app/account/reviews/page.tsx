@@ -10,25 +10,15 @@ export const metadata: Metadata = {
   description: "View and manage your product reviews.",
 };
 
-import { ShinyText } from "@/components/ui/shiny-text";
+import { PageHeader } from "@/components/shared/page-header";
 
 export default async function ReviewsPage() {
   const session = await requireUserSession("/auth/sign-in");
   const reviews = await getUserReviews(session.user.id);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="border-b pb-6">
-        <h1
-          className="text-2xl md:text-3xl font-normal tracking-tight"
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
-          My <ShinyText text="Reviews" shineColor="rgba(212, 175, 55, 0.95)" />
-        </h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          View and manage your product reviews and ratings.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader title="My Reviews" description="View and manage your product reviews and ratings." />
 
       {reviews.length === 0 ? (
         <ReviewsEmptyState variant="initial" />

@@ -8,7 +8,6 @@ import {
   Star,
   User,
 } from "lucide-react";
-import { SpotlightCard } from "@/components/ui/spotlight-card";
 
 const quickLinks = [
   {
@@ -51,33 +50,31 @@ const quickLinks = [
 
 export function QuickLinks() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <nav
+      aria-label="Account shortcuts"
+      className="grid grid-cols-1 border-l border-t sm:grid-cols-2 lg:grid-cols-3"
+    >
       {quickLinks.map((link) => {
         const Icon = link.icon;
         return (
-          <Link key={link.name} href={link.href} className="block group">
-            <SpotlightCard
-              spotlightColor="rgba(212, 175, 55, 0.15)"
-              className="h-full border-border/50 bg-background/50 backdrop-blur-sm p-4 hover:border-brand/40 transition-colors rounded-2xl shadow-xs"
-            >
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/15 transition-colors">
-                  <Icon className="h-5 w-5 text-primary" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-sm flex items-center gap-2 group-hover:text-brand transition-colors">
-                    {link.name}
-                    <ArrowRight className="h-4 w-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-brand" />
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-                    {link.description}
-                  </p>
-                </div>
-              </div>
-            </SpotlightCard>
+          <Link
+            key={link.name}
+            href={link.href}
+            className="group flex items-start gap-4 border-b border-r p-5 transition-colors hover:bg-surface-2"
+          >
+            <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+            <div className="min-w-0 flex-1">
+              <h3 className="flex items-center justify-between gap-2 font-sans text-sm font-medium">
+                {link.name}
+                <ArrowRight className="size-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+              </h3>
+              <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
+                {link.description}
+              </p>
+            </div>
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

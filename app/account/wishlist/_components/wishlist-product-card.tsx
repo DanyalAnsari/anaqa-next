@@ -52,7 +52,7 @@ export function WishlistProductCard({ item }: WishlistProductCardProps) {
         size="icon"
         className={cn(
           "absolute top-2 right-2 z-20 h-8 w-8 rounded-full",
-          "bg-background/80 backdrop-blur-sm shadow-sm",
+          "bg-background/80",
           "opacity-0 group-hover:opacity-100 transition-opacity",
           "hover:bg-destructive/10 hover:text-destructive",
         )}

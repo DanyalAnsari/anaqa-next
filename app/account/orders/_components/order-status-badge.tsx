@@ -1,9 +1,8 @@
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import {
   Clock,
   CheckCircle,
-  Loader2,
+  Package,
   Truck,
   PackageCheck,
   XCircle,
@@ -17,44 +16,18 @@ type OrderStatus =
   | "delivered"
   | "cancelled";
 
+type BadgeVariant = "warning" | "info" | "brand" | "success" | "destructive";
+
 const STATUS_CONFIG: Record<
   OrderStatus,
-  {
-    label: string;
-    className: string;
-    icon: React.ElementType;
-  }
+  { label: string; variant: BadgeVariant; icon: React.ElementType }
 > = {
-  pending: {
-    label: "Pending",
-    className: "bg-warning/10 text-warning border-warning/30",
-    icon: Clock,
-  },
-  confirmed: {
-    label: "Confirmed",
-    className: "bg-info/10 text-info border-info/30",
-    icon: CheckCircle,
-  },
-  processing: {
-    label: "Processing",
-    className: "bg-info/10 text-info border-info/30",
-    icon: Loader2,
-  },
-  shipped: {
-    label: "Shipped",
-    className: "bg-info/10 text-info border-info/30",
-    icon: Truck,
-  },
-  delivered: {
-    label: "Delivered",
-    className: "bg-success/10 text-success border-success/30",
-    icon: PackageCheck,
-  },
-  cancelled: {
-    label: "Cancelled",
-    className: "bg-destructive/10 text-destructive border-destructive/30",
-    icon: XCircle,
-  },
+  pending: { label: "Pending", variant: "warning", icon: Clock },
+  confirmed: { label: "Confirmed", variant: "info", icon: CheckCircle },
+  processing: { label: "Processing", variant: "info", icon: Package },
+  shipped: { label: "Shipped", variant: "brand", icon: Truck },
+  delivered: { label: "Delivered", variant: "success", icon: PackageCheck },
+  cancelled: { label: "Cancelled", variant: "destructive", icon: XCircle },
 };
 
 interface OrderStatusBadgeProps {
@@ -81,18 +54,9 @@ export function OrderStatusBadge({
   const Icon = config.icon;
 
   return (
-    <Badge
-      variant="outline"
-      className={cn(
-        "text-xs gap-1 font-medium",
-        config.className,
-        extraClassName,
-      )}
-    >
+    <Badge variant={config.variant} className={extraClassName}>
       {showIcon && (
-        <Icon
-          className={cn("h-3 w-3", status === "processing" && "animate-spin")}
-        />
+        <Icon />
       )}
       {config.label}
     </Badge>
